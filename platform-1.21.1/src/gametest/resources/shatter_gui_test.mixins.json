@@ -8,6 +8,8 @@
     "KeyboardHandlerInvoker",
     "MinecraftTickMixin",
     "MouseHandlerInvoker",
+    "RealInputBlockMixin",
+    "RealMouseBlockMixin",
     "ServerTickMixin",
     "WindowAccessor",
     "WindowMixin"
