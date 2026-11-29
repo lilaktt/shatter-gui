@@ -69,6 +69,6 @@ class ThemesTest {
     void brokenRulesAreSkipped() {
         List<Themes.Rule> rules = Themes.parse("{\"rules\": [{\"id\": \"a\"}, 5, {\"id\": \"b\", \"match\": [\"x\"], \"effect\": \"glass\"}]}");
         assertEquals(1, rules.size());
-        assertEquals("b", rules.getFirst().id());
+        assertEquals("b", rules.get(0).id());
     }
 }

@@ -82,7 +82,7 @@ final class GradientEditor extends Container {
         sorted.sort((a, b) -> Float.compare(a.t(), b.t()));
         JsonElement out;
         if (sorted.size() == 1) {
-            out = new JsonPrimitive(Gradient.format(sorted.getFirst().color()));
+            out = new JsonPrimitive(Gradient.format(sorted.get(0).color()));
         } else {
             JsonArray array = new JsonArray();
             for (Stop s : sorted) {

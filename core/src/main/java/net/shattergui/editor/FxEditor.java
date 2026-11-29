@@ -114,7 +114,7 @@ public final class FxEditor extends Container {
 
     private void openInitial() {
         List<String> ids = files.ids();
-        String id = ids.contains(state.lastEffect) ? state.lastEffect : ids.isEmpty() ? null : ids.getFirst();
+        String id = ids.contains(state.lastEffect) ? state.lastEffect : ids.isEmpty() ? null : ids.get(0);
         if (id != null) {
             open(id);
         } else {
@@ -700,7 +700,7 @@ public final class FxEditor extends Container {
             if (ids.isEmpty()) {
                 newEffect("empty");
             } else {
-                open(ids.getFirst());
+                open(ids.get(0));
             }
         }
         status(EditorUi.tr("status.deleted", id), true);

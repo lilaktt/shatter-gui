@@ -61,7 +61,7 @@ class DiagnosticsTest {
         }
         List<String> all = RecentWarnings.all();
         assertEquals(RecentWarnings.KEPT, all.size());
-        assertEquals("WARN line 5 second", all.getFirst());
+        assertEquals("WARN line 5 second", all.get(0));
         RecentWarnings.clear();
     }
 

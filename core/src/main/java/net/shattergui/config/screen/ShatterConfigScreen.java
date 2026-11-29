@@ -149,7 +149,7 @@ public final class ShatterConfigScreen extends UiScreen {
             customs.add(def.copy(def.id(), def.name()));
             customsAtStart.add(def.toJsonString());
         }
-        this.selectedCustom = customs.isEmpty() ? null : customs.getFirst().id();
+        this.selectedCustom = customs.isEmpty() ? null : customs.get(0).id();
         this.selectedEffect = known(work.effect);
         this.frameValues = work.values();
 
@@ -1640,7 +1640,7 @@ public final class ShatterConfigScreen extends UiScreen {
         if (def.id().equals(selectedEffect)) {
             selectedEffect = known(work.effect);
         }
-        selectedCustom = customs.isEmpty() ? null : customs.getFirst().id();
+        selectedCustom = customs.isEmpty() ? null : customs.get(0).id();
         setStatus(tr("ui.shatter_gui.custom.deleted", def.name()), true);
         rebuild();
     }

@@ -180,14 +180,14 @@ class FxDocTest {
                     FxParser.Result result = FxParser.parse(root.toString());
                     assertTrue(result.ok(), field.key() + ": " + result.problems().all());
                     float expected = probe > field.max() ? field.max() : field.min();
-                    assertEquals(expected, result.def().layers.getFirst().value(param).at(0.5f, 0.5f), 1e-5, field.key());
+                    assertEquals(expected, result.def().layers.get(0).value(param).at(0.5f, 0.5f), 1e-5, field.key());
                 }
             }
         }
         String json = "{\"schema\": 2, \"id\": \"x\", \"layers\": [], \"emitters\": [{\"particle\": \"flame\", \"rate\": 999, "
                 + "\"life\": 999, \"size\": 9, \"spread\": 9}], \"appearance\": {\"emissive\": 9}}";
         FxParser.Result result = FxParser.parse(json);
-        var emitter = result.def().emitters.getFirst();
+        var emitter = result.def().emitters.get(0);
         assertEquals(FxSchema.field("emitter.rate").max(), emitter.rate().at(0, 0), 1e-5);
         assertEquals(FxSchema.field("emitter.life").max(), emitter.life().at(0, 0), 1e-5);
         assertEquals(FxSchema.field("emitter.size").max(), emitter.size().at(0, 0), 1e-5);

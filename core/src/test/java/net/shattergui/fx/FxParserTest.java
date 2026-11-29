@@ -205,12 +205,12 @@ class FxParserTest {
                 "expected one of"));
         FxParser.Result flame = parse(with("\"emitters\": [{\"particle\": \"flame\"}]"));
         assertTrue(flame.ok());
-        assertEquals("minecraft:flame", flame.def().emitters.getFirst().particle());
+        assertEquals("minecraft:flame", flame.def().emitters.get(0).particle());
         assertTrue(hasError(parse(with("\"sounds\": [{\"volume\": 1}]")), "sounds[0].sound", "required"));
         assertTrue(hasError(parse(with("\"sounds\": [{\"sound\": \"a:b\", \"at\": \"middle\"}]")), "sounds[0].at", "expected one of"));
         FxParser.Result timed = parse(with("\"sounds\": [{\"sound\": \"a:b\", \"at\": 0.5}]"));
         assertTrue(timed.ok());
-        assertEquals("time", timed.def().sounds.getFirst().at());
+        assertEquals("time", timed.def().sounds.get(0).at());
     }
 
     @Test

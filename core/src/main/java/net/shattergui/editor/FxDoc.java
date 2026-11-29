@@ -407,7 +407,7 @@ public final class FxDoc {
             parent.append(t instanceof Integer ? "[" + t + "]" : (parent.isEmpty() ? "" : ".") + t);
         }
         JsonElement container = parent.isEmpty() ? root : get(root, parent.toString());
-        Object last = tokens.getLast();
+        Object last = tokens.get(tokens.size() - 1);
         if (container == null) {
             return;
         }

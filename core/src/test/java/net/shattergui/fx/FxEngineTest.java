@@ -245,7 +245,7 @@ class FxEngineTest {
             sims.add(sim);
         }
         assertTrue(FxSimulation.liveSpritesTotal() <= FxLimits.MAX_SPRITES_TOTAL, "global cap");
-        FxSimulation first = sims.getFirst();
+        FxSimulation first = sims.get(0);
         first.hurry(3);
         for (int i = 0; i < 5; i++) {
             first.tick();

@@ -59,7 +59,7 @@ public class Dropdown<T> extends Widget {
             }
         }
         List<Option<T>> all = options.get();
-        return all.isEmpty() ? null : all.getFirst();
+        return all.isEmpty() ? null : all.get(0);
     }
 
     @Override

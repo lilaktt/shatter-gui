@@ -150,7 +150,7 @@ final class TextureLibrary {
         FxTextures.Tex tex = FxTextures.decodeLoose(name, bytes, warnings);
         if (tex == null) {
             return new Entry(name, size, modified, dims[0], dims[1], null, EditorUi.tr("textures.broken",
-                    warnings.isEmpty() ? "?" : warnings.getFirst()));
+                    warnings.isEmpty() ? "?" : warnings.get(0)));
         }
         return new Entry(name, size, modified, tex.width, tex.height, tex, null);
     }
