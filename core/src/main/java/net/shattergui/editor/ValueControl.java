@@ -2,6 +2,7 @@ package net.shattergui.editor;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import net.shattergui.Clamp;
 import net.shattergui.fx.Easing;
 import net.shattergui.fx.FxSchema;
 import net.shattergui.platform.Platform;
@@ -128,7 +129,7 @@ final class ValueControl extends Column {
     static Row labelled(String key, net.shattergui.ui.Widget control) {
         Row row = new Row(4);
         Text caption = EditorUi.tr(key);
-        int width = Math.clamp(Platform.get().texts().font().width(caption) + 4, 30, 72);
+        int width = Clamp.of(Platform.get().texts().font().width(caption) + 4, 30, 72);
         row.fixed(new net.shattergui.ui.Label(caption, net.shattergui.ui.Label.Style.DIM), width);
         row.flex(control, 1);
         return row;

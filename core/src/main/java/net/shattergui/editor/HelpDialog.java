@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Anim;
 import net.shattergui.ui.Button;
@@ -136,7 +137,7 @@ public final class HelpDialog extends UiScreen.Overlay {
     @Override
     public boolean scroll(double mx, double my, double amount) {
         float max = Math.max(0, textH - (textBottom() - textTop()));
-        scroll = (float) Math.clamp(scroll - amount * Theme.LINE * 2, 0, max);
+        scroll = (float) Clamp.of(scroll - amount * Theme.LINE * 2, 0, max);
         return true;
     }
 

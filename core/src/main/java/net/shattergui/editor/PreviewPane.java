@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Platform;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Button;
@@ -197,8 +198,8 @@ final class PreviewPane extends Container {
             float d = p.duration() / p.length();
             Draw.rect(ui, tx + Math.round(tw * d), cy - 4, 1, 8, Theme.TEXT_FAINT);
             float f = p.time() / p.length();
-            Draw.roundRect(ui, tx, cy - 2, Math.round(tw * Math.clamp(f, 0f, 1f)), 4, 2, Theme.accent());
-            int kx = tx + Math.round(tw * Math.clamp(f, 0f, 1f));
+            Draw.roundRect(ui, tx, cy - 2, Math.round(tw * Clamp.of(f, 0f, 1f)), 4, 2, Theme.accent());
+            int kx = tx + Math.round(tw * Clamp.of(f, 0f, 1f));
             Draw.circle(ui, kx, cy, dragging || ui.isHovered(this) ? 5 : 4, 0xFFF5F6FA);
             ui.textFit(Text.literal(time), x + w - labelW, y + (h - 8) / 2, labelW, Theme.TEXT_DIM);
         }
@@ -206,7 +207,7 @@ final class PreviewPane extends Container {
         private void seek(double mx) {
             int labelW = Math.min(Platform.get().texts().font().width("00.00 / 00.00 s") + 4, w / 2);
             int tw = Math.max(10, w - labelW - 6);
-            float f = (float) Math.clamp((mx - x - 2) / tw, 0, 1);
+            float f = (float) Clamp.of((mx - x - 2) / tw, 0, 1);
             editor.preview.setPlaying(false);
             editor.preview.seek(f * editor.preview.length());
         }

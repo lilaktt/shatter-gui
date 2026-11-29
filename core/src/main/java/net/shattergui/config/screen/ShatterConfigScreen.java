@@ -1,5 +1,6 @@
 package net.shattergui.config.screen;
 
+import net.shattergui.Clamp;
 import net.shattergui.links.ProjectLinks;
 import net.shattergui.ModKeys;
 import net.shattergui.ShatterMod;
@@ -297,7 +298,7 @@ public final class ShatterConfigScreen extends UiScreen {
         boolean compact = width < 600;
         nav.compact(compact);
         sideW = compact ? 28 : 118;
-        previewW = width < 560 ? Math.max(118, width / 4) : Math.clamp(Math.round(width * 0.27f), 150, 260);
+        previewW = width < 560 ? Math.max(118, width / 4) : Clamp.of(Math.round(width * 0.27f), 150, 260);
         headerBottom = margin + 26;
         footerTop = height - margin - 26;
         bodyTop = headerBottom + 4;

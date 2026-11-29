@@ -1,5 +1,6 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.CharInput;
 import net.shattergui.platform.KeyInput;
 import net.shattergui.platform.Keys;
@@ -224,7 +225,7 @@ public class TextField extends Widget {
     }
 
     private void move(int to, boolean select) {
-        cursor = Math.clamp(to, 0, value.length());
+        cursor = Clamp.of(to, 0, value.length());
         if (!select) {
             anchor = cursor;
         }

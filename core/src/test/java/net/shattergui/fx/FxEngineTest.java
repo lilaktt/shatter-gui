@@ -1,5 +1,6 @@
 package net.shattergui.fx;
 
+import net.shattergui.Clamp;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -27,7 +28,7 @@ class FxEngineTest {
 
         @Override
         public float sampleMask(String texture, float u, float v) {
-            return masks ? Math.clamp(u, 0f, 1f) : Float.NaN;
+            return masks ? Clamp.of(u, 0f, 1f) : Float.NaN;
         }
 
         @Override

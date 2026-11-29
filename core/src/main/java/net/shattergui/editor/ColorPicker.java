@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.fx.Gradient;
 import net.shattergui.ui.Container;
 import net.shattergui.ui.Draw;
@@ -153,12 +154,12 @@ final class ColorPicker extends Container {
     public void mouseDrag(double mx, double my) {
         int argb = getter.getAsInt();
         float[] hsv = hsv(argb);
-        float fx = (float) Math.clamp((mx - x) / Math.max(1, w - 1), 0, 1);
+        float fx = (float) Clamp.of((mx - x) / Math.max(1, w - 1), 0, 1);
         int alpha = argb >>> 24;
         switch (drag) {
             case 0 -> {
                 sat = fx;
-                float value = (float) Math.clamp(1 - (my - squareY()) / (SQUARE_H - 1), 0, 1);
+                float value = (float) Clamp.of(1 - (my - squareY()) / (SQUARE_H - 1), 0, 1);
                 set((alpha << 24) | rgb(hue, sat, value));
             }
             case 1 -> {

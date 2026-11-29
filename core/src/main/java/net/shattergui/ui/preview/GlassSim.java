@@ -1,5 +1,6 @@
 package net.shattergui.ui.preview;
 
+import net.shattergui.Clamp;
 import net.shattergui.params.ParamValues;
 import net.shattergui.params.Params;
 
@@ -14,8 +15,8 @@ final class GlassSim extends Sim {
         float burst = params.f(Params.GLASS_BURST) * (calm ? 0.5f : 1f);
         float spin = params.f(Params.GLASS_SPIN) * (calm ? 0.3f : 1f);
         float shardScale = (float) Math.sqrt(params.shardScale());
-        int cols = Math.clamp(Math.round(params.i(Params.GLASS_COLUMNS) * shardScale), 1, stage.small() ? 10 : 22);
-        int rows = Math.clamp(Math.round(params.i(Params.GLASS_ROWS) * shardScale), 1, stage.small() ? 8 : 18);
+        int cols = Clamp.of(Math.round(params.i(Params.GLASS_COLUMNS) * shardScale), 1, stage.small() ? 10 : 22);
+        int rows = Clamp.of(Math.round(params.i(Params.GLASS_ROWS) * shardScale), 1, stage.small() ? 8 : 18);
         float px = stage.blockPx();
         gravity = params.f(Params.GLASS_GRAVITY) * px;
         drag = params.f(Params.GLASS_AIR_DRAG);

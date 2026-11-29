@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import net.shattergui.Clamp;
 
 public final class FxSimulation {
     public interface Host {
@@ -131,7 +132,7 @@ public final class FxSimulation {
         }
 
         public float progress(float partialTick) {
-            return Math.clamp((age - 1 + partialTick) / life, 0f, 1f);
+            return Clamp.of((age - 1 + partialTick) / life, 0f, 1f);
         }
     }
 
@@ -173,7 +174,7 @@ public final class FxSimulation {
         this.height = height;
         this.host = host;
         this.random = random;
-        this.duration = Math.clamp(Math.round(def.duration * durationScale), FxLimits.MIN_DURATION, FxLimits.MAX_DURATION * 2);
+        this.duration = Clamp.of(Math.round(def.duration * durationScale), FxLimits.MIN_DURATION, FxLimits.MAX_DURATION * 2);
         this.span = Math.max(1f, duration * (1f - def.trigger.spread()));
         this.motionScale = reduceMotion ? 0.5f : 1f;
         this.spinScale = reduceMotion ? 0.3f : 1f;
@@ -261,7 +262,7 @@ public final class FxSimulation {
             for (int i = 0; i < values.length; i++) {
                 Fracture.Piece c = cut.get(i);
                 float n = fbm(c.cu() * 9 * aspect, c.cv() * 9, seed + 17) - 0.5f;
-                values[i] = Math.clamp(values[i] + n * trig.noise(), 0f, 1f);
+                values[i] = Clamp.of(values[i] + n * trig.noise(), 0f, 1f);
             }
         }
         return values;
@@ -407,7 +408,7 @@ public final class FxSimulation {
     }
 
     public void strength(float factor) {
-        motionScale *= Math.clamp(factor, 0f, 4f);
+        motionScale *= Clamp.of(factor, 0f, 4f);
     }
 
     public void reverse() {
@@ -418,7 +419,7 @@ public final class FxSimulation {
         if (recording != null) {
             return;
         }
-        playback = Math.clamp(ticks, 1, duration);
+        playback = Clamp.of(ticks, 1, duration);
         emitting = false;
         Recording rec = new Recording(pieces.size(), duration);
         rec.store(0, pieces, edgeX, edgeY);
@@ -449,7 +450,7 @@ public final class FxSimulation {
     }
 
     private float forwardAt(float t) {
-        return Math.clamp(duration - t * duration / (float) playback, 0f, duration);
+        return Clamp.of(duration - t * duration / (float) playback, 0f, duration);
     }
 
     public boolean gone(Piece p) {
@@ -469,7 +470,7 @@ public final class FxSimulation {
             pEdgeY = prev[1];
             edgeX = now[0];
             edgeY = now[1];
-            sounds(Math.clamp((float) time / playback, 0f, 1f));
+            sounds(Clamp.of((float) time / playback, 0f, 1f));
             return;
         }
         tickForward(true);
@@ -480,7 +481,7 @@ public final class FxSimulation {
         pEdgeX = edgeX;
         pEdgeY = edgeY;
         updateEdge();
-        float g = Math.clamp((float) time / duration, 0f, 1f);
+        float g = Clamp.of((float) time / duration, 0f, 1f);
         int n = pieces.size();
         int first = n == 0 ? 0 : Math.floorMod(time * 7919, n);
         for (int i = 0; i < n; i++) {
@@ -536,7 +537,7 @@ public final class FxSimulation {
         }
 
         private int index(float tick, float[] blend) {
-            int i = Math.clamp((int) (tick / stride), 0, count - 1);
+            int i = Clamp.of((int) (tick / stride), 0, count - 1);
             while (i > 0 && ticks[i] > tick) {
                 i--;
             }
@@ -604,7 +605,7 @@ public final class FxSimulation {
             return;
         }
         float local = (time - p.start) / span;
-        float progress = Math.clamp(local, 0f, 1f);
+        float progress = Clamp.of(local, 0f, 1f);
         float scale = 1f;
         float absorb = 1f;
         boolean pathControlled = false;
@@ -869,7 +870,7 @@ public final class FxSimulation {
             p.vy += nx * swirl * strength;
         }
         float radius = layer.value("absorb").at(wt, r) * (float) Math.hypot(width, height);
-        return radius <= 1e-5f ? 1f : Math.clamp(dist / radius, 0f, 1f);
+        return radius <= 1e-5f ? 1f : Clamp.of(dist / radius, 0f, 1f);
     }
 
     private void followPath(Piece p, FxDef.Layer layer, int l, float wt, float r) {
@@ -900,7 +901,7 @@ public final class FxSimulation {
         if (n == 1) {
             return all[0];
         }
-        float f = Math.clamp(t, 0f, 1f) * (n - 1);
+        float f = Clamp.of(t, 0f, 1f) * (n - 1);
         int i = Math.min(n - 2, (int) Math.floor(f));
         float s = f - i;
         float[] p0 = all[Math.max(0, i - 1)];
@@ -920,7 +921,7 @@ public final class FxSimulation {
         if (edge == null) {
             return;
         }
-        float g = Math.clamp((float) time / duration, 0f, 1f);
+        float g = Clamp.of((float) time / duration, 0f, 1f);
         float distance = edge.distance() * Math.max(width, height);
         float f = 0;
         if (edge.exit() && g > edge.exitStart()) {
@@ -1131,11 +1132,11 @@ public final class FxSimulation {
     }
 
     public float progress(Piece p, float partialTick) {
-        return Math.clamp((shownTime(partialTick) - p.start) / span, 0f, 1f);
+        return Clamp.of((shownTime(partialTick) - p.start) / span, 0f, 1f);
     }
 
     public float globalProgress(float partialTick) {
-        return Math.clamp(shownTime(partialTick) / duration, 0f, 1f);
+        return Clamp.of(shownTime(partialTick) / duration, 0f, 1f);
     }
 
     public float mosaic(float partialTick) {
@@ -1153,11 +1154,11 @@ public final class FxSimulation {
         int rgb = look.color().at(look.colorGlobal() ? globalProgress(partialTick) : progress);
         if (!look.palette().isEmpty()) {
             int tinted = multiply(rgb, look.palette().get((int) (hash(p.index * 613 + 29) * look.palette().size())));
-            rgb = Gradient.lerp(rgb, tinted, Math.clamp(progress / 0.15f, 0f, 1f));
+            rgb = Gradient.lerp(rgb, tinted, Clamp.of(progress / 0.15f, 0f, 1f));
         }
         float alpha = (rgb >>> 24) / 255f * look.alpha().at(progress, p.rnd) * maskFactor(p, progress)
                 * restFactor(p, partialTick);
-        return (Math.round(Math.clamp(alpha, 0f, 1f) * 255) << 24) | (rgb & 0xFFFFFF);
+        return (Math.round(Clamp.of(alpha, 0f, 1f) * 255) << 24) | (rgb & 0xFFFFFF);
     }
 
     private static int multiply(int a, int b) {
@@ -1186,7 +1187,7 @@ public final class FxSimulation {
         if (p.restTime < 0) {
             return 1f;
         }
-        return Math.clamp(1f - (shownTime(partialTick) - p.restTime) / REST_FADE_TICKS, 0f, 1f);
+        return Clamp.of(1f - (shownTime(partialTick) - p.restTime) / REST_FADE_TICKS, 0f, 1f);
     }
 
     private float maskFactor(Piece p, float progress) {
@@ -1196,7 +1197,7 @@ public final class FxSimulation {
         }
         float th = mask.threshold().at(progress, p.rnd);
         float s = mask.softness();
-        return Math.clamp((p.maskValue - th * (1 + s)) / s + 1, 0f, 1f);
+        return Clamp.of((p.maskValue - th * (1 + s)) / s + 1, 0f, 1f);
     }
 
     public float scale(Piece p, float partialTick) {

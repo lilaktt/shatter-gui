@@ -1,6 +1,7 @@
 package net.shattergui.ui;
 
 import java.util.Locale;
+import net.shattergui.Clamp;
 
 public final class Theme {
     public enum Accent {
@@ -97,7 +98,7 @@ public final class Theme {
     }
 
     public static int mix(int a, int b, float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         int aa = a >>> 24;
         int ba = b >>> 24;
         int r = Math.round(((a >> 16) & 0xFF) + (((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t);
@@ -108,7 +109,7 @@ public final class Theme {
     }
 
     public static int fade(int argb, float alpha) {
-        int a = Math.round((argb >>> 24) * Math.clamp(alpha, 0f, 1f));
+        int a = Math.round((argb >>> 24) * Clamp.of(alpha, 0f, 1f));
         return (a << 24) | (argb & 0xFFFFFF);
     }
 }

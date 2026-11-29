@@ -1,6 +1,7 @@
 package net.shattergui.fx;
 
 import java.util.List;
+import net.shattergui.Clamp;
 
 public final class Gradient {
     public static final Gradient WHITE = new Gradient(new float[]{0}, new int[]{0xFFFFFFFF});
@@ -17,7 +18,7 @@ public final class Gradient {
     }
 
     public int at(float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         if (t <= times[0]) {
             return colors[0];
         }

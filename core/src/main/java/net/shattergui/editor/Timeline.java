@@ -1,6 +1,7 @@
 package net.shattergui.editor;
 
 import com.google.gson.JsonElement;
+import net.shattergui.Clamp;
 import net.shattergui.fx.FxSchema;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Button;
@@ -73,7 +74,7 @@ final class Timeline extends Container {
     }
 
     private int labelW() {
-        return Math.clamp(Math.round(w * 0.2f), 56, 130);
+        return Clamp.of(Math.round(w * 0.2f), 56, 130);
     }
 
     private int tx0() {
@@ -89,7 +90,7 @@ final class Timeline extends Container {
     }
 
     private float fAt(double mx) {
-        return (float) Math.clamp((mx - tx0()) / tw(), 0, 1);
+        return (float) Clamp.of((mx - tx0()) / tw(), 0, 1);
     }
 
     private int laneH() {
@@ -151,7 +152,7 @@ final class Timeline extends Container {
         ui.textSmall(EditorUi.tr("timeline.title").getString(), x + 4, y + 3, labelW() - 6, Theme.TEXT_DIM);
         List<Track> tracks = tracks();
         int maxScroll = Math.max(0, tracks.size() * ROW - rowsH());
-        rowScroll = Math.clamp(rowScroll, 0, maxScroll);
+        rowScroll = Clamp.of(rowScroll, 0, maxScroll);
         ui.pushClip(x, rowsY(), w, rowsH());
         if (tracks.isEmpty()) {
             ui.textFit(EditorUi.tr("timeline.empty"), tx0() + 4, rowsY() + 3, tw() - 8, Theme.TEXT_FAINT);
@@ -178,7 +179,7 @@ final class Timeline extends Container {
                     || laneWindow.startsWith("emitters") ? windowFraction() : -1;
         }
         super.draw(ui);
-        float f = Math.clamp(editor.preview.time() / Math.max(1, duration), 0f, 1f);
+        float f = Clamp.of(editor.preview.time() / Math.max(1, duration), 0f, 1f);
         int px = Math.round(sx(f));
         Draw.rect(ui, px, y, 1, h, editor.preview.time() > duration ? 0x60FFFFFF : 0xE0FFFFFF);
         Draw.rect(ui, px - 2, y, 5, 3, Theme.accent());
@@ -245,7 +246,7 @@ final class Timeline extends Container {
     private float soundTime(String path) {
         JsonElement at = editor.doc.get(path + ".at");
         if (at != null && at.isJsonPrimitive() && at.getAsJsonPrimitive().isNumber()) {
-            return Math.clamp(at.getAsFloat(), 0f, 1f);
+            return Clamp.of(at.getAsFloat(), 0f, 1f);
         }
         return "end".equals(editor.doc.str(path + ".at", "start")) ? 1f : 0f;
     }
@@ -325,7 +326,7 @@ final class Timeline extends Container {
             case END -> setWindow(startFrom, Math.max(f, startFrom + MIN_WINDOW));
             case MOVE -> {
                 float len = startTo - startFrom;
-                float from = Math.clamp(f - grab, 0f, 1f - len);
+                float from = Clamp.of(f - grab, 0f, 1f - len);
                 setWindow(from, from + len);
             }
             default -> {
@@ -335,8 +336,8 @@ final class Timeline extends Container {
 
     private void setWindow(float from, float to) {
         String path = dragTrack.path();
-        float a = Math.round(Math.clamp(from, 0f, 1f) * 100) / 100f;
-        float b = Math.round(Math.clamp(to, 0f, 1f) * 100) / 100f;
+        float a = Math.round(Clamp.of(from, 0f, 1f) * 100) / 100f;
+        float b = Math.round(Clamp.of(to, 0f, 1f) * 100) / 100f;
         editor.doc.edit(path + ".window", r -> {
             FxDoc.put(r, path + ".from", FxDoc.number(a));
             FxDoc.put(r, path + ".to", FxDoc.number(b));

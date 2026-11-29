@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import net.shattergui.Clamp;
 
 final class Node {
     private final JsonElement element;
@@ -111,7 +112,7 @@ final class Node {
             return def;
         }
         if (value < min || value > max) {
-            float clamped = (float) Math.clamp(value, min, max);
+            float clamped = (float) Clamp.of(value, min, max);
             problems.warn(path, "out of range " + fmt(min) + ".." + fmt(max) + ", clamped to " + fmt(clamped));
             return clamped;
         }

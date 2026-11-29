@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Platform;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Anim;
@@ -136,7 +137,7 @@ final class ImportDialog extends UiScreen.Overlay {
 
     @Override
     public boolean scroll(double mx, double my, double amount) {
-        scroll = (float) Math.clamp(scroll - amount * ROW, 0, Math.max(0, files.size() * ROW + 4 - listH()));
+        scroll = (float) Clamp.of(scroll - amount * ROW, 0, Math.max(0, files.size() * ROW + 4 - listH()));
         return true;
     }
 }

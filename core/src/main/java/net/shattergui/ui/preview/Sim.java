@@ -1,5 +1,6 @@
 package net.shattergui.ui.preview;
 
+import net.shattergui.Clamp;
 import net.shattergui.params.ParamValues;
 import net.shattergui.ui.Draw;
 import net.shattergui.ui.Theme;
@@ -244,7 +245,7 @@ public abstract class Sim {
             float cos = (float) Math.cos(p.angle);
             float sin = (float) Math.sin(p.angle);
             float fx = (float) Math.cos(p.flip);
-            int color = (Math.round(Math.clamp(p.alpha, 0f, 1f) * 255) << 24) | (p.tint & 0xFFFFFF);
+            int color = (Math.round(Clamp.of(p.alpha, 0f, 1f) * 255) << 24) | (p.tint & 0xFFFFFF);
             for (int k = 0; k < 3; k++) {
                 if (p.sx != null) {
                     buffer[n * 4] = ox + p.sx[k];
@@ -294,7 +295,7 @@ public abstract class Sim {
     }
 
     protected static float smoothstep(float a, float b, float x) {
-        float t = Math.clamp((x - a) / (b - a), 0f, 1f);
+        float t = Clamp.of((x - a) / (b - a), 0f, 1f);
         return t * t * (3 - 2 * t);
     }
 

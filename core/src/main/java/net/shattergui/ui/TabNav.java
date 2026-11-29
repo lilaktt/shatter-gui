@@ -1,5 +1,6 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.KeyInput;
 import net.shattergui.platform.Keys;
 import net.shattergui.platform.Text;
@@ -133,7 +134,7 @@ public class TabNav extends Widget {
             }
         }
         if (tip == null && !tabs.isEmpty()) {
-            tip = tabs.get(Math.clamp(keyboard >= 0 ? keyboard : selected, 0, tabs.size() - 1));
+            tip = tabs.get(Clamp.of(keyboard >= 0 ? keyboard : selected, 0, tabs.size() - 1));
         }
         if (tip != null) {
             tooltip(tip.label(), tip.description());

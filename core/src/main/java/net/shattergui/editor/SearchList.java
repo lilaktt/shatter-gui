@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Container;
 import net.shattergui.ui.Draw;
@@ -77,7 +78,7 @@ final class SearchList extends Container {
             revealed = true;
             int index = shown.indexOf(chosen);
             if (index >= 0) {
-                scroll = Math.clamp(index * ROW - (listH() - 4) / 2f, 0, maxScroll());
+                scroll = Clamp.of(index * ROW - (listH() - 4) / 2f, 0, maxScroll());
             }
         }
         super.draw(ui);
@@ -124,7 +125,7 @@ final class SearchList extends Container {
         if (maxScroll() <= 0) {
             return false;
         }
-        scroll = (float) Math.clamp(scroll - amount * ROW * 2, 0, maxScroll());
+        scroll = (float) Clamp.of(scroll - amount * ROW * 2, 0, maxScroll());
         return true;
     }
 }

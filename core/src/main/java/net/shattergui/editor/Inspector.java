@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import net.shattergui.Clamp;
 import net.shattergui.fx.Easing;
 import net.shattergui.fx.FxDef;
 import net.shattergui.fx.FxLimits;
@@ -412,8 +413,8 @@ final class Inspector extends Container {
             editor.status(EditorUi.tr("sound.unknown"), false);
             return;
         }
-        float pitch = Math.clamp(editor.doc.num(p + ".pitch", 1), 0.5f, 2f);
-        float volume = Math.clamp(editor.doc.num(p + ".volume", 1), 0f, 1f);
+        float pitch = Clamp.of(editor.doc.num(p + ".pitch", 1), 0.5f, 2f);
+        float volume = Clamp.of(editor.doc.num(p + ".volume", 1), 0f, 1f);
         Platform.get().sounds().play(id, pitch, volume);
     }
 

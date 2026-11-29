@@ -1,5 +1,6 @@
 package net.shattergui.ui.preview;
 
+import net.shattergui.Clamp;
 import net.shattergui.ui.Ui;
 
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ final class ReversedSim extends Sim {
     }
 
     private void apply(float shown) {
-        float t = Math.clamp(shown / length, 0f, 1f);
+        float t = Clamp.of(shown / length, 0f, 1f);
         float at = window * (1f - t);
         int i0 = Math.min(window, (int) Math.floor(at));
         int i1 = Math.min(window, i0 + 1);

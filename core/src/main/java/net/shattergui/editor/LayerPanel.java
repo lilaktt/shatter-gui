@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.fx.FxDef;
 import net.shattergui.fx.FxLimits;
 import net.shattergui.fx.FxParser;
@@ -384,7 +385,7 @@ final class LayerPanel extends Container {
             if (dragged == this) {
                 int count = editor.doc.size(selection.list());
                 int index = selection.index() + (int) Math.round((my - pressY) / (ROW_H + 1));
-                dropIndex = Math.clamp(index, 0, Math.max(0, count - 1));
+                dropIndex = Clamp.of(index, 0, Math.max(0, count - 1));
             }
         }
 

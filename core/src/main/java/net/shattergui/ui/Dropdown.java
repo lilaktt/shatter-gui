@@ -1,5 +1,6 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.KeyInput;
 import net.shattergui.platform.Keys;
 import net.shattergui.platform.Text;
@@ -189,7 +190,7 @@ public class Dropdown<T> extends Widget {
             int px = Math.min(Dropdown.this.x, screenWidth - popupW - 4);
             int below = Dropdown.this.y + Dropdown.this.h + 2;
             int py = below + popupH <= screenHeight - 4 ? below : Dropdown.this.y - popupH - 2;
-            py = Math.clamp(py, 4, Math.max(4, screenHeight - popupH - 4));
+            py = Clamp.of(py, 4, Math.max(4, screenHeight - popupH - 4));
             this.x = Math.max(4, px);
             this.y = py;
             this.w = popupW;
@@ -284,7 +285,7 @@ public class Dropdown<T> extends Widget {
 
         @Override
         public boolean scroll(double mx, double my, double amount) {
-            scroll = (float) Math.clamp(scroll - amount * itemH, 0, maxScroll());
+            scroll = (float) Clamp.of(scroll - amount * itemH, 0, maxScroll());
             return true;
         }
 
@@ -325,7 +326,7 @@ public class Dropdown<T> extends Widget {
             } else if (top + itemH > scroll + h - 4) {
                 scroll = top + itemH - (h - 4);
             }
-            scroll = Math.clamp(scroll, 0, maxScroll());
+            scroll = Clamp.of(scroll, 0, maxScroll());
         }
 
         @Override

@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.KeyInput;
 import net.shattergui.platform.Platform;
 import net.shattergui.platform.Text;
@@ -93,10 +94,10 @@ final class Tour extends UiScreen.Overlay {
         int cy;
         if (want[0] + want[2] + cw + 10 < screenWidth) {
             cx = Math.round(want[0] + want[2] + 8);
-            cy = Math.round(Math.clamp(want[1], 8, screenHeight - ch - 8));
+            cy = Math.round(Clamp.of(want[1], 8, screenHeight - ch - 8));
         } else if (want[0] - cw - 10 > 0) {
             cx = Math.round(want[0] - cw - 8);
-            cy = Math.round(Math.clamp(want[1], 8, screenHeight - ch - 8));
+            cy = Math.round(Clamp.of(want[1], 8, screenHeight - ch - 8));
         } else {
             cx = (screenWidth - cw) / 2;
             cy = Math.round(want[1] + want[3] + 8 + ch < screenHeight ? want[1] + want[3] + 8 : Math.max(8, want[1] - ch - 8));

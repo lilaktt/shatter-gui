@@ -5,6 +5,7 @@ import com.google.gson.JsonPrimitive;
 
 import java.util.List;
 import java.util.Locale;
+import net.shattergui.Clamp;
 
 public abstract sealed class Param<T> permits Param.Float, Param.Int, Param.Bool, Param.Choice {
     private final String group;
@@ -94,7 +95,7 @@ public abstract sealed class Param<T> permits Param.Float, Param.Int, Param.Bool
             if (!Double.isFinite(value)) {
                 return def();
             }
-            return (float) Math.clamp(value, min, max);
+            return (float) Clamp.of(value, min, max);
         }
     }
 
@@ -133,7 +134,7 @@ public abstract sealed class Param<T> permits Param.Float, Param.Int, Param.Bool
             if (!Double.isFinite(value)) {
                 return def();
             }
-            return (int) Math.clamp(Math.round(value), min, max);
+            return (int) Clamp.of(Math.round(value), min, max);
         }
     }
 

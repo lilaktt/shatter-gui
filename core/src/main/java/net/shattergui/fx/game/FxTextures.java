@@ -1,5 +1,6 @@
 package net.shattergui.fx.game;
 
+import net.shattergui.Clamp;
 import net.shattergui.ShatterMod;
 import net.shattergui.fx.FxDef;
 import net.shattergui.fx.FxLimits;
@@ -42,8 +43,8 @@ public final class FxTextures {
             if (brightness == null) {
                 return Float.NaN;
             }
-            float x = Math.clamp(u, 0f, 1f) * (width - 1);
-            float y = Math.clamp(v, 0f, 1f) * (height - 1);
+            float x = Clamp.of(u, 0f, 1f) * (width - 1);
+            float y = Clamp.of(v, 0f, 1f) * (height - 1);
             int x0 = (int) x;
             int y0 = (int) y;
             int x1 = Math.min(width - 1, x0 + 1);

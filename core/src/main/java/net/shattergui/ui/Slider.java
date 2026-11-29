@@ -1,5 +1,6 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.KeyInput;
 import net.shattergui.platform.Keys;
 import net.shattergui.platform.Text;
@@ -75,7 +76,7 @@ public class Slider extends Container {
     }
 
     private double fraction() {
-        return max > min ? (Math.clamp(getter.getAsDouble(), min, max) - min) / (max - min) : 0;
+        return max > min ? (Clamp.of(getter.getAsDouble(), min, max) - min) / (max - min) : 0;
     }
 
     @Override
@@ -137,7 +138,7 @@ public class Slider extends Container {
 
     public void setValue(double value) {
         if (Double.isFinite(value)) {
-            setter.accept(Math.clamp(value, min, max));
+            setter.accept(Clamp.of(value, min, max));
         }
     }
 
@@ -163,18 +164,18 @@ public class Slider extends Container {
         if (apply) {
             Double raw = parser.apply(field.value());
             if (raw != null && Double.isFinite(raw)) {
-                setter.accept(Math.clamp(raw, min, max));
+                setter.accept(Clamp.of(raw, min, max));
             }
         }
     }
 
     private void setFrom(double mx) {
-        double f = Math.clamp((mx - trackX()) / Math.max(1, trackW()), 0, 1);
+        double f = Clamp.of((mx - trackX()) / Math.max(1, trackW()), 0, 1);
         double value = min + (max - min) * f;
         if (step > 0) {
             value = min + Math.round((value - min) / step) * step;
         }
-        setter.accept(Math.clamp(value, min, max));
+        setter.accept(Clamp.of(value, min, max));
     }
 
     @Override
@@ -216,11 +217,11 @@ public class Slider extends Container {
             s *= 10;
         }
         if (key == Keys.KEY_LEFT) {
-            setter.accept(Math.clamp(getter.getAsDouble() - s, min, max));
+            setter.accept(Clamp.of(getter.getAsDouble() - s, min, max));
             return true;
         }
         if (key == Keys.KEY_RIGHT) {
-            setter.accept(Math.clamp(getter.getAsDouble() + s, min, max));
+            setter.accept(Clamp.of(getter.getAsDouble() + s, min, max));
             return true;
         }
         if (key == Keys.KEY_RETURN || key == Keys.KEY_NUMPADENTER) {

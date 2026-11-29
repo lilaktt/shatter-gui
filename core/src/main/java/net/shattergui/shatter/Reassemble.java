@@ -1,5 +1,7 @@
 package net.shattergui.shatter;
 
+import net.shattergui.Clamp;
+
 public final class Reassemble {
     public static final float MIN_ALIVE = 0.5f;
     public static final float MIN_OPACITY = 0.35f;
@@ -20,28 +22,28 @@ public final class Reassemble {
     }
 
     public static float ease(float t) {
-        float x = Math.clamp(t, 0f, 1f);
+        float x = Clamp.of(t, 0f, 1f);
         return x < 0.5f ? 4f * x * x * x : 1f - (float) Math.pow(-2f * x + 2f, 3) / 2f;
     }
 
     public static float alpha(float start, float eased) {
-        float s = Math.clamp(start, 0f, 1f);
-        return s + (1f - s) * Math.clamp(eased, 0f, 1f);
+        float s = Clamp.of(start, 0f, 1f);
+        return s + (1f - s) * Clamp.of(eased, 0f, 1f);
     }
 
     public static float appear(float eased) {
-        float x = Math.clamp((eased - APPEAR_FROM) / (1f - APPEAR_FROM), 0f, 1f);
+        float x = Clamp.of((eased - APPEAR_FROM) / (1f - APPEAR_FROM), 0f, 1f);
         return x * x * (3f - 2f * x);
     }
 
     public static float fade(double ticksSinceLanded) {
-        return (float) Math.clamp(1.0 - ticksSinceLanded / FADE_TICKS, 0.0, 1.0);
+        return (float) Clamp.of(1.0 - ticksSinceLanded / FADE_TICKS, 0.0, 1.0);
     }
 
     public static int light(int start, float eased) {
         int block = (start >> 4) & 0xF;
         int sky = (start >> 20) & 0xF;
-        float e = Math.clamp(eased, 0f, 1f);
+        float e = Clamp.of(eased, 0f, 1f);
         int b = Math.round(block + (15 - block) * e);
         int s = Math.round(sky + (15 - sky) * e);
         return (s << 20) | (b << 4);

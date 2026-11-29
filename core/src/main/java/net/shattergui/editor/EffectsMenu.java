@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.KeyInput;
 import net.shattergui.platform.Platform;
 import net.shattergui.platform.Text;
@@ -125,7 +126,7 @@ final class EffectsMenu extends UiScreen.Overlay {
     public void place(int screenWidth, int screenHeight) {
         w = Math.max(150, anchor.w);
         h = Math.min(items.size() * ITEM_H + 4, Math.max(40, screenHeight - anchor.y - anchor.h - 8));
-        x = Math.clamp(anchor.x, 4, Math.max(4, screenWidth - w - 4));
+        x = Clamp.of(anchor.x, 4, Math.max(4, screenWidth - w - 4));
         y = anchor.y + anchor.h + 2;
     }
 
@@ -194,7 +195,7 @@ final class EffectsMenu extends UiScreen.Overlay {
 
     @Override
     public boolean scroll(double mx, double my, double amount) {
-        scroll = (float) Math.clamp(scroll - amount * ITEM_H, 0, maxScroll());
+        scroll = (float) Clamp.of(scroll - amount * ITEM_H, 0, maxScroll());
         return true;
     }
 

@@ -2,6 +2,7 @@ package net.shattergui.editor;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.shattergui.Clamp;
 import net.shattergui.fx.FxSchema;
 import net.shattergui.fx.Value;
 import net.shattergui.ui.Draw;
@@ -68,12 +69,12 @@ final class CurveEditor extends net.shattergui.ui.Widget {
     }
 
     private float tAt(double mx) {
-        return (float) Math.clamp((mx - ix()) / iw(), 0, 1);
+        return (float) Clamp.of((mx - ix()) / iw(), 0, 1);
     }
 
     private float vAt(double my) {
         float f = (float) (1 - (my - iy()) / ih());
-        return Math.clamp(lo + f * (hi - lo), field.min(), field.max());
+        return Clamp.of(lo + f * (hi - lo), field.min(), field.max());
     }
 
     private void range(ValueForms.Form form, Value value, float[][] keys) {
@@ -147,7 +148,7 @@ final class CurveEditor extends net.shattergui.ui.Widget {
                 EditorUi.lines(ui, new float[]{sx(anchors[k][0]), sy(anchors[k][1]), sx(handles[k][0]), sy(handles[k][1])}, 2, 1f,
                         0x90FFFFFF);
                 int hx = Math.round(sx(handles[k][0]));
-                int hy = Math.round(sy(Math.clamp(handles[k][1], lo, hi)));
+                int hy = Math.round(sy(Clamp.of(handles[k][1], lo, hi)));
                 Draw.rect(ui, hx - 3, hy - 3, 6, 6, dragHandle == k ? 0xFFFFFFFF : Theme.accent());
                 Draw.rect(ui, hx - 2, hy - 2, 4, 4, 0xFF15161C);
             }
@@ -214,7 +215,7 @@ final class CurveEditor extends net.shattergui.ui.Widget {
         if (form == ValueForms.Form.BEZIER) {
             float[] p = ValueForms.bezier(json);
             for (int k = 0; k < 2; k++) {
-                if (Math.abs(mx - sx(p[k * 2])) <= GRAB && Math.abs(my - sy(Math.clamp(p[k * 2 + 1], lo, hi))) <= GRAB) {
+                if (Math.abs(mx - sx(p[k * 2])) <= GRAB && Math.abs(my - sy(Clamp.of(p[k * 2 + 1], lo, hi))) <= GRAB) {
                     dragHandle = k;
                     return true;
                 }
@@ -293,9 +294,9 @@ final class CurveEditor extends net.shattergui.ui.Widget {
         JsonElement json = json();
         if (dragHandle >= 0 && ValueForms.formOf(json) == ValueForms.Form.BEZIER) {
             float[] p = ValueForms.bezier(json);
-            p[dragHandle * 2] = Math.clamp(tAt(mx), 0f, 1f);
+            p[dragHandle * 2] = Clamp.of(tAt(mx), 0f, 1f);
             float f = (float) (1 - (my - iy()) / ih());
-            p[dragHandle * 2 + 1] = Math.clamp(lo + f * (hi - lo), -1f, 2f);
+            p[dragHandle * 2 + 1] = Clamp.of(lo + f * (hi - lo), -1f, 2f);
             editor.doc.edit(path + ".bezier", r -> {
                 JsonElement target = FxDoc.get(r, path);
                 if (target != null && target.isJsonObject()) {
@@ -313,7 +314,7 @@ final class CurveEditor extends net.shattergui.ui.Widget {
         }
         float min = dragKey > 0 ? keys[dragKey - 1][0] : 0;
         float max = dragKey < keys.length - 1 ? keys[dragKey + 1][0] : 1;
-        keys[dragKey] = new float[]{Math.clamp(tAt(mx), min, max), vAt(my)};
+        keys[dragKey] = new float[]{Clamp.of(tAt(mx), min, max), vAt(my)};
         writeKeys(keys);
     }
 

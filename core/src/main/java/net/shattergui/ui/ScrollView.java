@@ -1,6 +1,7 @@
 package net.shattergui.ui;
 
 import java.util.List;
+import net.shattergui.Clamp;
 
 public class ScrollView extends Widget {
     private static final int BAR = 5;
@@ -37,9 +38,9 @@ public class ScrollView extends Widget {
 
     @Override
     protected void arrange() {
-        offset = Math.clamp(offset, 0, maxScroll());
+        offset = Clamp.of(offset, 0, maxScroll());
         content.layout(x, y - Math.round(offset), w - BAR - 2);
-        offset = Math.clamp(offset, 0, maxScroll());
+        offset = Clamp.of(offset, 0, maxScroll());
     }
 
     @Override
@@ -49,7 +50,7 @@ public class ScrollView extends Widget {
             offset += velocity * dt;
             velocity *= (float) Math.pow(Theme.SCROLL_FRICTION, dt);
             if (offset < 0 || offset > maxScroll()) {
-                offset = Math.clamp(offset, 0, maxScroll());
+                offset = Clamp.of(offset, 0, maxScroll());
                 velocity = 0;
             }
         } else {
@@ -99,7 +100,7 @@ public class ScrollView extends Widget {
         if (maxScroll() <= 0) {
             return false;
         }
-        velocity = Math.clamp(velocity - (float) amount * 260f, -2400f, 2400f);
+        velocity = Clamp.of(velocity - (float) amount * 260f, -2400f, 2400f);
         return true;
     }
 
@@ -113,7 +114,7 @@ public class ScrollView extends Widget {
             int barH = Math.max(14, h * h / Math.max(1, content.h));
             int barY = y + Math.round((h - barH) * (offset / maxScroll()));
             if (my < barY || my > barY + barH) {
-                offset = (float) Math.clamp((my - y - barH / 2.0) / Math.max(1, h - barH) * maxScroll(), 0, maxScroll());
+                offset = (float) Clamp.of((my - y - barH / 2.0) / Math.max(1, h - barH) * maxScroll(), 0, maxScroll());
                 dragStartOffset = offset;
             }
             return true;
@@ -126,7 +127,7 @@ public class ScrollView extends Widget {
         if (draggingBar) {
             int barH = Math.max(14, h * h / Math.max(1, content.h));
             float perPixel = (float) maxScroll() / Math.max(1, h - barH);
-            offset = (float) Math.clamp(dragStartOffset + (my - dragStartY) * perPixel, 0, maxScroll());
+            offset = (float) Clamp.of(dragStartOffset + (my - dragStartY) * perPixel, 0, maxScroll());
         }
     }
 
@@ -141,7 +142,7 @@ public class ScrollView extends Widget {
         } else if (widget.y + widget.h > y + h - 2) {
             offset += widget.y + widget.h - (y + h - 2);
         }
-        offset = Math.clamp(offset, 0, maxScroll());
+        offset = Clamp.of(offset, 0, maxScroll());
         velocity = 0;
     }
 }

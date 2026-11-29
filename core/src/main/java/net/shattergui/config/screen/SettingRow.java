@@ -1,5 +1,6 @@
 package net.shattergui.config.screen;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Platform;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Button;
@@ -46,7 +47,7 @@ final class SettingRow extends Container {
             }
             return name.h + 3 + control.h;
         }
-        int controlW = Math.clamp(Math.round(width * 0.46f), 110, 200);
+        int controlW = Clamp.of(Math.round(width * 0.46f), 110, 200);
         name.layout(x, y, width - controlW - resetW - 8);
         int controlX = x + width - resetW - controlW;
         control.layout(controlX, y, controlW);

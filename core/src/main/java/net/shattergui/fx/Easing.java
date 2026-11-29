@@ -2,6 +2,7 @@ package net.shattergui.fx;
 
 import java.util.List;
 import java.util.Locale;
+import net.shattergui.Clamp;
 
 public enum Easing {
     LINEAR, EASE_IN, EASE_OUT, EASE_IN_OUT, EASE_IN_CUBIC, EASE_OUT_CUBIC, EASE_IN_OUT_CUBIC, EASE_IN_QUART,
@@ -28,7 +29,7 @@ public enum Easing {
     }
 
     public float apply(float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         return switch (this) {
             case LINEAR -> t;
             case EASE_IN -> t * t;

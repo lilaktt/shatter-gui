@@ -1,5 +1,6 @@
 package net.shattergui.ui.preview;
 
+import net.shattergui.Clamp;
 import net.shattergui.params.ParamValues;
 import net.shattergui.params.Params;
 
@@ -14,8 +15,8 @@ final class DissolveSim extends Sim {
         calm = params.reduceMotion();
         float duration = params.i(Params.DISSOLVE_DURATION) * params.durationScale();
         int size = params.i(Params.DISSOLVE_PIXEL_SIZE);
-        int cols = Math.clamp(Math.round(176f / size), 4, stage.small() ? 16 : 40);
-        int rows = Math.clamp(Math.round(166f / size), 4, stage.small() ? 15 : 38);
+        int cols = Clamp.of(Math.round(176f / size), 4, stage.small() ? 16 : 40);
+        int rows = Clamp.of(Math.round(166f / size), 4, stage.small() ? 15 : 38);
         String origin = params.s(Params.DISSOLVE_ORIGIN);
         if ("random".equals(origin)) {
             origin = random.nextFloat() < 0.2f ? "center" : "edge";

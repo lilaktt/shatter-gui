@@ -1,5 +1,7 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
+
 public final class UiClock {
     private static final float MAX_DT = 0.1f;
 
@@ -13,7 +15,7 @@ public final class UiClock {
 
     public static void frame() {
         long now = System.nanoTime();
-        dt = Math.clamp((now - last) / 1e9f, 0f, MAX_DT);
+        dt = Clamp.of((now - last) / 1e9f, 0f, MAX_DT);
         last = now;
         time += dt;
         frame++;

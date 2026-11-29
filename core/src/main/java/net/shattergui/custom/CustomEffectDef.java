@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.shattergui.Clamp;
 import net.shattergui.ShatterMod;
 import net.shattergui.params.Param;
 import net.shattergui.params.ParamStore;
@@ -210,7 +211,7 @@ public final class CustomEffectDef implements ParamStore {
                 continue;
             }
             def.particles.add(new ParticleSpec(particle.id(), particle.path(), particle.type(),
-                    Math.clamp(floatOf(entry, "density", 1f), 0f, MAX_DENSITY), stage));
+                    Clamp.of(floatOf(entry, "density", 1f), 0f, MAX_DENSITY), stage));
         }
         for (JsonObject entry : objects(json, "sounds", MAX_SOUNDS, id, origin)) {
             String soundId = Platform.get().sounds().normalize(String.valueOf(stringOf(entry, "sound")));
@@ -221,8 +222,8 @@ public final class CustomEffectDef implements ParamStore {
                         + "moment start/end)", id, origin, entry);
                 continue;
             }
-            def.sounds.add(new SoundSpec(soundId, Math.clamp(floatOf(entry, "volume", 1f), 0f, 1f),
-                    Math.clamp(floatOf(entry, "pitch", 1f), 0.5f, 2f), moment));
+            def.sounds.add(new SoundSpec(soundId, Clamp.of(floatOf(entry, "volume", 1f), 0f, 1f),
+                    Clamp.of(floatOf(entry, "pitch", 1f), 0.5f, 2f), moment));
         }
         return def;
     }

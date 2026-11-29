@@ -1,5 +1,6 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.CharInput;
 import net.shattergui.platform.GuiDrawing;
 import net.shattergui.platform.KeyInput;
@@ -383,8 +384,8 @@ public abstract class UiScreen extends PlatformScreen {
         if (by + boxH > height - 4) {
             by = Math.max(4, anchorY - boxH - 6);
         }
-        bx = Math.clamp(bx, 4, Math.max(4, width - 4 - boxW));
-        by = Math.clamp(by, 4, Math.max(4, height - 4 - boxH));
+        bx = Clamp.of(bx, 4, Math.max(4, width - 4 - boxW));
+        by = Clamp.of(by, 4, Math.max(4, height - 4 - boxH));
         float rise = (1f - alpha) * 3f;
         ui.g.pose().pushMatrix();
         ui.g.pose().translate(0, rise);

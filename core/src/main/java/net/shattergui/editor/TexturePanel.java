@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.fx.FxLimits;
 import net.shattergui.platform.Platform;
 import net.shattergui.platform.Text;
@@ -117,7 +118,7 @@ final class TexturePanel extends Container {
         int cols = columns();
         int rows = (entries.size() + cols - 1) / cols;
         int contentH = rows * (CELL + 13);
-        scroll = Math.clamp(scroll, 0, Math.max(0, contentH - gridH));
+        scroll = Clamp.of(scroll, 0, Math.max(0, contentH - gridH));
         ui.pushClip(x, gy, w, gridH);
         if (entries.isEmpty()) {
             ui.textWrapped(EditorUi.tr("textures.empty"), x + 2, gy + 4, w - 4, Theme.TEXT_FAINT);

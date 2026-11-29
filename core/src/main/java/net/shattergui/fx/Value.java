@@ -1,5 +1,6 @@
 package net.shattergui.fx;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Keys;
 
 import java.util.List;
@@ -16,12 +17,12 @@ public abstract class Value {
     }
 
     public final float at(float t, float rnd) {
-        float v = raw(Math.clamp(t, 0f, 1f), rnd);
+        float v = raw(Clamp.of(t, 0f, 1f), rnd);
         if (jitter > 0) {
             float r2 = fract(rnd * 7.31f + 0.37f);
             v *= 1f + (r2 * 2f - 1f) * jitter;
         }
-        return Math.clamp(v, min, max);
+        return Clamp.of(v, min, max);
     }
 
     abstract float raw(float t, float rnd);
@@ -31,7 +32,7 @@ public abstract class Value {
     }
 
     public static Value constant(float value, float min, float max) {
-        return new Const(Math.clamp(value, min, max), min, max);
+        return new Const(Clamp.of(value, min, max), min, max);
     }
 
     static float fract(float x) {
@@ -265,7 +266,7 @@ public abstract class Value {
             float v = pair[1];
             if (v < min || v > max) {
                 node.problems().warn(keys.get(i).path(), "value out of range " + Node.fmt(min) + ".." + Node.fmt(max) + ", clamped");
-                v = Math.clamp(v, min, max);
+                v = Clamp.of(v, min, max);
             }
             values[i] = v;
         }

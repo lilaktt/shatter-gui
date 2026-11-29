@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.ShatterMod;
 import net.shattergui.fx.FxDef;
 import net.shattergui.fx.game.FxTextures;
@@ -92,7 +93,7 @@ public final class EditorPreview {
     }
 
     void setSpeed(float value) {
-        speed = Math.clamp(value, 0.25f, 2f);
+        speed = Clamp.of(value, 0.25f, 2f);
     }
 
     public SampleImage.Kind sample() {
@@ -117,7 +118,7 @@ public final class EditorPreview {
     }
 
     public void seek(float ticks) {
-        time = Math.clamp(ticks, 0, length());
+        time = Clamp.of(ticks, 0, length());
     }
 
     public float duration() {

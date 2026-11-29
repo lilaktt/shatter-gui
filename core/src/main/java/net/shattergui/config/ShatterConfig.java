@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.shattergui.Clamp;
 import net.shattergui.ShatterMod;
 import net.shattergui.params.Param;
 import net.shattergui.params.ParamStore;
@@ -238,7 +239,7 @@ public final class ShatterConfig implements ParamStore {
 
     public int maxConcurrent() {
         int max = maxConcurrentEffects != null ? maxConcurrentEffects : Preset.byId(preset).maxConcurrent();
-        return Math.clamp(max, 1, MAX_CONCURRENT_LIMIT);
+        return Clamp.of(max, 1, MAX_CONCURRENT_LIMIT);
     }
 
     public boolean skipNewEffects() {

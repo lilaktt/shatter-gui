@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import net.shattergui.Clamp;
 import net.shattergui.fx.FxLimits;
 import net.shattergui.fx.Gradient;
 import net.shattergui.ui.Button;
@@ -37,10 +38,10 @@ final class GradientEditor extends Container {
         this.remove = add(Button.icon(Icon.TRASH, EditorUi.tr("gradient.remove"), this::removeSelected));
         this.picker = add(new ColorPicker(() -> {
             List<Stop> stops = stops();
-            return stops.get(Math.clamp(selected, 0, stops.size() - 1)).color();
+            return stops.get(Clamp.of(selected, 0, stops.size() - 1)).color();
         }, color -> {
             List<Stop> stops = stops();
-            int i = Math.clamp(selected, 0, stops.size() - 1);
+            int i = Clamp.of(selected, 0, stops.size() - 1);
             stops.set(i, new Stop(stops.get(i).t(), color));
             write(stops, path + ".color");
         }));
@@ -63,7 +64,7 @@ final class GradientEditor extends Container {
                         out.add(new Stop(even, c == null ? def : c));
                     } else if (item.isJsonObject()) {
                         Integer c = Gradient.parseColor(ValueForms.str(item, "color", null));
-                        out.add(new Stop(Math.clamp(ValueForms.num(item, "t", even), 0f, 1f), c == null ? def : c));
+                        out.add(new Stop(Clamp.of(ValueForms.num(item, "t", even), 0f, 1f), c == null ? def : c));
                     }
                 }
             }
@@ -111,7 +112,7 @@ final class GradientEditor extends Container {
     @Override
     protected void draw(Ui ui) {
         List<Stop> stops = stops();
-        selected = Math.clamp(selected, 0, stops.size() - 1);
+        selected = Clamp.of(selected, 0, stops.size() - 1);
         remove.enabled = stops.size() > 1;
         int bw = barW();
         Gradient gradient = Gradient.fromJson(editor.doc.get(path), Gradient.solid(def));
@@ -160,7 +161,7 @@ final class GradientEditor extends Container {
         if (stops.size() >= FxLimits.MAX_GRADIENT_STOPS) {
             return true;
         }
-        float t = (float) Math.clamp((mx - x) / Math.max(1, barW() - 1), 0, 1);
+        float t = (float) Clamp.of((mx - x) / Math.max(1, barW() - 1), 0, 1);
         int color = Gradient.fromJson(editor.doc.get(path), Gradient.solid(def)).at(t);
         stops.add(new Stop(t, color));
         stops.sort((a, b) -> Float.compare(a.t(), b.t()));
@@ -179,7 +180,7 @@ final class GradientEditor extends Container {
         if (dragging >= stops.size()) {
             return;
         }
-        float t = (float) Math.clamp((mx - x) / Math.max(1, barW() - 1), 0, 1);
+        float t = (float) Clamp.of((mx - x) / Math.max(1, barW() - 1), 0, 1);
         Stop moved = new Stop(t, stops.get(dragging).color());
         stops.set(dragging, moved);
         stops.sort((a, b) -> Float.compare(a.t(), b.t()));
@@ -199,7 +200,7 @@ final class GradientEditor extends Container {
         if (stops.size() <= 1) {
             return;
         }
-        stops.remove(Math.clamp(selected, 0, stops.size() - 1));
+        stops.remove(Clamp.of(selected, 0, stops.size() - 1));
         write(stops, null);
         selected = Math.max(0, selected - 1);
     }

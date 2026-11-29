@@ -1,5 +1,7 @@
 package net.shattergui.ui;
 
+import net.shattergui.Clamp;
+
 public final class Anim {
     private float value;
     private float target;
@@ -43,18 +45,18 @@ public final class Anim {
     }
 
     public static float smooth(float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         return t * t * (3f - 2f * t);
     }
 
     public static float easeOut(float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         float u = 1f - t;
         return 1f - u * u * u;
     }
 
     public static float easeIn(float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         return t * t;
     }
 }

@@ -1,5 +1,6 @@
 package net.shattergui.editor;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.Text;
 import net.shattergui.ui.Button;
 import net.shattergui.ui.Container;
@@ -93,7 +94,7 @@ final class TopBar extends Container {
                 labelled += b.naturalWidth() + 3;
             }
         }
-        int effectsW = Math.clamp(w / 6, 60, 120);
+        int effectsW = Clamp.of(w / 6, 60, 120);
         int nameMin = 70;
         int saveW = save.naturalWidth();
         boolean icons = effectsW + nameMin + saveW + fixed + labelled + 20 > w;

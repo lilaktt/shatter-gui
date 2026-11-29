@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import net.shattergui.Clamp;
 import net.shattergui.fx.Easing;
 import net.shattergui.fx.FxSchema;
 import net.shattergui.fx.Value;
@@ -106,7 +107,7 @@ public final class ValueForms {
     }
 
     private static float clamp(FxSchema.Field field, float v) {
-        return Math.clamp(v, field.min(), field.max());
+        return Clamp.of(v, field.min(), field.max());
     }
 
     public static JsonArray pair(float t, float v) {
