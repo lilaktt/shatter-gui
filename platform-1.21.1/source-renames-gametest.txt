@@ -1,0 +1,13 @@
+# Extra renames for the shared game tests only (see source-renames.txt).
+net.minecraft.client.input.MouseButtonEvent -> net.shattergui.platform.impl.input.MouseButtonEvent
+net.minecraft.client.input.MouseButtonInfo -> net.shattergui.platform.impl.input.MouseButtonInfo
+net.minecraft.client.input.KeyEvent -> net.shattergui.platform.impl.input.KeyEvent
+net.minecraft.client.input.CharacterEvent -> net.shattergui.platform.impl.input.CharacterEvent
+InputConstants.MOD_SHIFT -> org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT
+public void extractRenderState(GuiGraphics -> public void render(GuiGraphics
+public void extractBackground(GuiGraphics -> public void renderBackground(GuiGraphics
+public void extractBackground(net.minecraft.client.gui.GuiGraphics -> public void renderBackground(net.minecraft.client.gui.GuiGraphics
+new ChatScreen("", false) -> new ChatScreen("")
+mc.resizeGui() -> mc.resizeDisplay()
+getCurrentVersion().name() -> getCurrentVersion().getName()
+!image.isClosed() -> image != null
