@@ -6,7 +6,7 @@ repositories {
     mavenCentral()
 }
 
-def coreJava = 21
+def coreJava = 17
 
 sourceSets {
     main {
