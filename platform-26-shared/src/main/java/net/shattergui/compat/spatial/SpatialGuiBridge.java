@@ -6,7 +6,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.gui.screens.Screen;
 import net.shattergui.capture.CapturePool;
 import net.shattergui.capture.ScreenCapture;
-import net.shattergui.compat.spatial.mixin.SpatialPlaneAccessor;
 import net.shattergui.debug.ShatterProfiler;
 import net.shattergui.effect.ShatterEffect;
 import net.shattergui.fly.FlyTarget;
@@ -164,9 +163,6 @@ final class SpatialGuiBridge {
         if (renderer == null) {
             return false;
         }
-        if (!(api.plane(renderer) instanceof SpatialPlaneAccessor)) {
-            throw new IllegalStateException("the Spatial GUI plane accessor mixin was not applied");
-        }
         TextureTarget target = api.texture(renderer);
         if (!CapturePool.hasColor(target)) {
             ShatterProfiler.value("spatial.skipped", "no texture, using the flat capture");
@@ -254,10 +250,9 @@ final class SpatialGuiBridge {
         }
         Object inventory = api.plane(renderer);
         if (api.closing(inventory)) {
-            SpatialPlaneAccessor animation = (SpatialPlaneAccessor) inventory;
-            animation.shatterGui$setCloseStartElapsed(0L);
+            api.closeStartElapsed(inventory, 0L);
             if (api.closingFirstPerson(inventory)) {
-                animation.shatterGui$setCloseDurationMs(0L);
+                api.closeDurationMs(inventory, 0L);
             }
         }
     }
@@ -302,6 +297,6 @@ final class SpatialGuiBridge {
             return 0L;
         }
         Object plane = api().plane(renderer);
-        return api().closing(plane) ? ((SpatialPlaneAccessor) plane).shatterGui$getCloseStartElapsed() : 0L;
+        return api().closing(plane) ? api().closeStartElapsed(plane) : 0L;
     }
 }

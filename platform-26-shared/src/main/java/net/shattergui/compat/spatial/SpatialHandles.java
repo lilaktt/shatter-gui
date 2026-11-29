@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import net.minecraft.client.gui.screens.Screen;
 import org.joml.Vector3f;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -28,6 +29,8 @@ final class SpatialHandles {
     private final Method isClosing;
     private final Method isClosingFirstPerson;
     private final Method[] quad;
+    private final Field closeStartElapsed;
+    private final Field closeDurationMs;
 
     private SpatialHandles(SpatialGuiApi.Api api) throws ReflectiveOperationException {
         ClassLoader loader = SpatialHandles.class.getClassLoader();
@@ -42,7 +45,9 @@ final class SpatialHandles {
         holder = rendererType.getMethod(api.holderGetter());
         texture = holder.getReturnType().getMethod(api.textureGetter());
         Class<?> planeType = plane.getReturnType();
-        setScreenOpenTime = planeType.getMethod("setScreenOpenTime", long.class);
+        setScreenOpenTime = firstMethod(planeType, SpatialGuiApi.OPEN_TIME_METHODS);
+        closeStartElapsed = firstField(planeType, SpatialGuiApi.CLOSE_START_FIELDS);
+        closeDurationMs = firstField(planeType, java.util.List.of("closeDurationMs"));
         updateQuadBasis = planeType.getMethod("updateQuadBasis");
         getQuadBasis = planeType.getMethod("getQuadBasis");
         getCylinderBasis = planeType.getMethod("getCylinderBasis");
@@ -51,6 +56,28 @@ final class SpatialHandles {
         Class<?> quadType = getQuadBasis.getReturnType();
         quad = new Method[]{quadType.getMethod("centerOffset"), quadType.getMethod("right"), quadType.getMethod("up"),
                 quadType.getMethod("normal"), quadType.getMethod("halfWidth"), quadType.getMethod("halfHeight")};
+    }
+
+    private static Method firstMethod(Class<?> type, java.util.List<String> names) throws NoSuchMethodException {
+        for (String name : names) {
+            try {
+                return type.getMethod(name, long.class);
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        throw new NoSuchMethodException(type.getName() + "." + String.join("|", names) + "(long)");
+    }
+
+    private static Field firstField(Class<?> type, java.util.List<String> names) throws NoSuchFieldException {
+        for (String name : names) {
+            try {
+                Field field = type.getDeclaredField(name);
+                field.setAccessible(true);
+                return field;
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        throw new NoSuchFieldException(type.getName() + "." + String.join("|", names));
     }
 
     static synchronized SpatialHandles get() {
@@ -112,6 +139,30 @@ final class SpatialHandles {
 
     void setScreenOpenTime(Object plane, long time) {
         call(setScreenOpenTime, plane, time);
+    }
+
+    long closeStartElapsed(Object plane) {
+        try {
+            return closeStartElapsed.getLong(plane);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(closeStartElapsed + " is not accessible", e);
+        }
+    }
+
+    void closeStartElapsed(Object plane, long value) {
+        try {
+            closeStartElapsed.setLong(plane, value);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(closeStartElapsed + " is not accessible", e);
+        }
+    }
+
+    void closeDurationMs(Object plane, long value) {
+        try {
+            closeDurationMs.setLong(plane, value);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(closeDurationMs + " is not accessible", e);
+        }
     }
 
     void updateQuadBasis(Object plane) {

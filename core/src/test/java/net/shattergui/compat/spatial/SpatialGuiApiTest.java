@@ -36,6 +36,10 @@ class SpatialGuiApiTest {
     }
 
     private static Map<String, ClassNode> spatial111(UnaryOperator<String> game) {
+        return spatial(game, "closeStartElapsed", "setScreenOpenTime");
+    }
+
+    private static Map<String, ClassNode> spatial(UnaryOperator<String> game, String closeStart, String openTime) {
         String pose = "L" + game.apply(SpatialGuiApi.POSE_STACK) + ";";
         String screen = "L" + game.apply(SpatialGuiApi.SCREEN) + ";";
         String target = "L" + game.apply(SpatialGuiApi.TEXTURE_TARGET) + ";";
@@ -53,11 +57,11 @@ class SpatialGuiApiTest {
         method(texture, "getTarget", "()" + target, false);
         ClassNode plane = node(PKG + "render/WorldScreenRenderer");
         field(plane, "WORLD_POSE_STACK", pose, true);
-        field(plane, "closeStartElapsed", "J", false);
+        field(plane, closeStart, "J", false);
         field(plane, "closeDurationMs", "J", false);
         method(plane, "computeScreenPose", "(" + pose + "Z)L" + PKG + "render/WorldScreenRenderer$ScreenPose;", false);
         for (String[] m : new String[][]{{"getFadeAlpha", "()F"}, {"updateQuadBasis", "()V"}, {"isClosing", "()Z"},
-                {"isClosingFirstPerson", "()Z"}, {"setScreenOpenTime", "(J)V"}}) {
+                {"isClosingFirstPerson", "()Z"}, {openTime, "(J)V"}}) {
             method(plane, m[0], m[1], false);
         }
         method(plane, "getCylinderBasis", "()L" + PKG + "util/RenderUtil$CylinderBasis;", false);
@@ -94,6 +98,21 @@ class SpatialGuiApiTest {
         SpatialGuiApi.Api unmapped = SpatialGuiApi.probe("1.11.1", classes::get, UnaryOperator.identity());
         assertFalse(unmapped.usable());
         assertTrue(unmapped.missing().contains("SpatialGUIRenderer.getHookedScreen()"), unmapped.missing().toString());
+    }
+
+    @Test
+    void spatial112NamesAreAccepted() {
+        Map<String, ClassNode> classes = spatial(UnaryOperator.identity(), "closeStartElapsedMs", "setScreenOpenTimeMs");
+        SpatialGuiApi.Api api = SpatialGuiApi.probe("1.12.0", classes::get, UnaryOperator.identity());
+        assertTrue(api.usable(), api.missing().toString());
+    }
+
+    @Test
+    void closeAnimationIsRequired() {
+        Map<String, ClassNode> classes = spatial(UnaryOperator.identity(), "somethingElse", "setScreenOpenTime");
+        SpatialGuiApi.Api api = SpatialGuiApi.probe("1.7.2", classes::get, UnaryOperator.identity());
+        assertFalse(api.usable());
+        assertTrue(api.missing().contains("WorldScreenRenderer.closeStartElapsed|closeStartElapsedMs"), api.missing().toString());
     }
 
     @Test

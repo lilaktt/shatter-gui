@@ -5,7 +5,6 @@
   "plugin": "net.shattergui.compat.spatial.SpatialGuiMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "SpatialPlaneAccessor",
     "SpatialPlaneFlyMixin",
     "WorldBlurMixin"
   ],

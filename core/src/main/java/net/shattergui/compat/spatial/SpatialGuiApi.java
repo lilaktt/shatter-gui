@@ -21,6 +21,8 @@ public final class SpatialGuiApi {
     public static final String POSE_STACK = "com/mojang/blaze3d/vertex/PoseStack";
     public static final String SCREEN = "net/minecraft/client/gui/screens/Screen";
     public static final String TEXTURE_TARGET = "com/mojang/blaze3d/pipeline/TextureTarget";
+    public static final List<String> CLOSE_START_FIELDS = List.of("closeStartElapsed", "closeStartElapsedMs");
+    public static final List<String> OPEN_TIME_METHODS = List.of("setScreenOpenTime", "setScreenOpenTimeMs");
     private static final String VECTOR = "()Lorg/joml/Vector3f;";
     private static final List<String> TEXTURE_GETTERS = List.of("getInventoryTarget", "getTarget");
 
@@ -139,7 +141,7 @@ public final class SpatialGuiApi {
     }
 
     private static boolean looksLikePlane(ClassNode node) {
-        return field(node, "closeStartElapsed", "J") != null || method(node, "computeScreenPose", null, false) != null
+        return anyField(node, CLOSE_START_FIELDS) || method(node, "computeScreenPose", null, false) != null
                 || method(node, "getQuadBasis", null, false) != null;
     }
 
@@ -150,17 +152,21 @@ public final class SpatialGuiApi {
         if (pose == null || (pose.access & Opcodes.ACC_STATIC) == 0) {
             gaps.add(owner + ".WORLD_POSE_STACK");
         }
-        for (String name : List.of("closeStartElapsed", "closeDurationMs")) {
-            if (field(plane, name, "J") == null) {
-                gaps.add(owner + "." + name);
-            }
+        if (!anyField(plane, CLOSE_START_FIELDS)) {
+            gaps.add(owner + "." + String.join("|", CLOSE_START_FIELDS));
+        }
+        if (field(plane, "closeDurationMs", "J") == null) {
+            gaps.add(owner + ".closeDurationMs");
+        }
+        if (OPEN_TIME_METHODS.stream().noneMatch(name -> method(plane, name, "(J)V", false) != null)) {
+            gaps.add(owner + "." + String.join("|", OPEN_TIME_METHODS) + "()");
         }
         MethodNode screenPose = method(plane, "computeScreenPose", null, false);
         if (screenPose == null || !screenPose.desc.startsWith("(" + poseStack + "Z)L")) {
             gaps.add(owner + ".computeScreenPose(PoseStack, boolean)");
         }
         for (String[] m : new String[][]{{"getFadeAlpha", "()F"}, {"updateQuadBasis", "()V"}, {"isClosing", "()Z"},
-                {"isClosingFirstPerson", "()Z"}, {"setScreenOpenTime", "(J)V"}}) {
+                {"isClosingFirstPerson", "()Z"}}) {
             if (method(plane, m[0], m[1], false) == null) {
                 gaps.add(owner + "." + m[0] + "()");
             }
@@ -191,6 +197,15 @@ public final class SpatialGuiApi {
             }
         }
         return gaps;
+    }
+
+    private static boolean anyField(ClassNode owner, List<String> names) {
+        for (String name : names) {
+            if (field(owner, name, "J") != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void need(List<String> missing, ClassNode owner, String name, String desc, boolean isStatic) {
