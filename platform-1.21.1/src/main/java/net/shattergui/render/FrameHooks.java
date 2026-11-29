@@ -12,15 +12,27 @@ import net.shattergui.ui.preview.RealPreview;
 import org.joml.Quaternionf;
 
 public final class FrameHooks {
+    private static boolean screenDone;
+
     private FrameHooks() {
     }
 
     public static void frameStart() {
         ShatterProfiler.frameStart();
         OnTopPass.frameStart();
+        screenDone = false;
     }
 
     public static void frameEnd() {
+        if (Mc26.screen() != null) {
+            if (!screenDone) {
+                SpatialGuiCompat.completeOpenPending();
+            }
+            Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+            if (OnTopPass.levelSeen()) {
+                ShardRenderer.drawOpenings(null);
+            }
+        }
         ShatterProfiler.frameEnd();
         CloseWatchdog.frameEnd();
         net.shattergui.debug.FrameAudit.endFrame();
@@ -68,10 +80,8 @@ public final class FrameHooks {
     }
 
     public static void afterScreen() {
+        screenDone = true;
         Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
         SpatialGuiCompat.completeOpenPending();
-        if (OnTopPass.levelSeen()) {
-            ShardRenderer.drawOpenings(null);
-        }
     }
 }
