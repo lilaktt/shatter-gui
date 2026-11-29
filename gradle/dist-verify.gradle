@@ -1,6 +1,7 @@
 import java.util.concurrent.TimeUnit
 
-def DIST_MODULES = ['26.1': 'platform-26', '26.2': 'platform-26.2', '26.3': 'platform-26.3']
+def DIST_MODULES = ['26.1': 'platform-26', '26.2': 'platform-26.2', '26.3': 'platform-26.3', '1.21.1': 'platform-1.21.1']
+def DEFAULT_SPATIAL = ['1.21.1': '1.8,1.9,1.9.1,1.10.0,1.10.1,1.11.0,1.11.1,1.11.1-hotfix,1.12.0,1.12.0-hotfix']
 
 tasks.register('verifyDist') {
     group = 'verification'
@@ -11,7 +12,6 @@ tasks.register('verifyDist') {
         def out = new File(root, 'build/verify-dist')
         out.deleteDir()
         out.mkdirs()
-        def spatialVersions = (project.findProperty('verifySpatial') ?: '1.11.0,1.10.1,1.11.1').toString().split(',')*.trim()
         def only = project.findProperty('verifyOnly')?.toString()?.split(',')*.trim()
         def timeout = (project.findProperty('verifyTimeoutMinutes') ?: '20') as long
         def jars = (new File(root, 'dist').listFiles() ?: []).findAll { it.name.endsWith('.jar') }.sort { it.name }
@@ -31,6 +31,8 @@ tasks.register('verifyDist') {
                 results << [jar: jar.name, spatial: '-', ok: false, detail: "no module for Minecraft ${mc}", minutes: 0]
                 return
             }
+            def spatialVersions = (project.findProperty('verifySpatial') ?: DEFAULT_SPATIAL[mc]
+                    ?: '1.11.0,1.10.1,1.11.1,1.12.0-hotfix').toString().split(',')*.trim()
             spatialVersions.each { spatial ->
                 def tag = "${mc}_spatial-${spatial}"
                 def log = new File(out, "${tag}.gradle.log")
