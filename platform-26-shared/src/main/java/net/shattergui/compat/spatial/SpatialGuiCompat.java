@@ -126,7 +126,7 @@ public final class SpatialGuiCompat {
     }
 
     public static net.shattergui.platform.SpatialGuiBridge.Status status() {
-        SpatialGuiProbe.Api api = SpatialGuiProbe.api();
+        SpatialGuiApi.Api api = SpatialGuiProbe.api();
         if (!api.installed()) {
             return net.shattergui.platform.SpatialGuiBridge.Status.notInstalled();
         }

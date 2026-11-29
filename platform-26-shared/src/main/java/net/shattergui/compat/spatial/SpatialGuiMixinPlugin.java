@@ -19,7 +19,7 @@ public final class SpatialGuiMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        SpatialGuiProbe.Api api = SpatialGuiProbe.api();
+        SpatialGuiApi.Api api = SpatialGuiProbe.api();
         if (!api.usable()) {
             return false;
         }

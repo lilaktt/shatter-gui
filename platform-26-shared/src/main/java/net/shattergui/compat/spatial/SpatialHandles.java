@@ -29,9 +29,9 @@ final class SpatialHandles {
     private final Method isClosingFirstPerson;
     private final Method[] quad;
 
-    private SpatialHandles(SpatialGuiProbe.Api api) throws ReflectiveOperationException {
+    private SpatialHandles(SpatialGuiApi.Api api) throws ReflectiveOperationException {
         ClassLoader loader = SpatialHandles.class.getClassLoader();
-        Class<?> client = Class.forName(SpatialGuiProbe.CLIENT.replace('/', '.'), true, loader);
+        Class<?> client = Class.forName(SpatialGuiApi.CLIENT.replace('/', '.'), true, loader);
         renderer = client.getMethod("renderer");
         isEnabled = client.getMethod("isEnabled");
         getFirstPerson = client.getMethod("getEffectiveFirstPersonMode");
