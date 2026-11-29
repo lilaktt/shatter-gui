@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
@@ -275,14 +276,17 @@ public final class RealPreview {
         Screen screen;
         building = true;
         blocked = null;
+        AbstractContainerMenu menuBefore = player.containerMenu;
         try {
             screen = create(kind, player);
             screen.init(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
         } catch (Throwable e) {
             building = false;
+            player.containerMenu = menuBefore;
             fail(kind, e);
             return;
         }
+        player.containerMenu = menuBefore;
         if (blocked != null) {
             building = false;
             UNAVAILABLE.add(kind);
@@ -310,6 +314,7 @@ public final class RealPreview {
         } catch (Throwable e) {
             fail(kind, e);
         } finally {
+            player.containerMenu = menuBefore;
             building = false;
         }
     }

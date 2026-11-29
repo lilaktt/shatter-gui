@@ -31,3 +31,4 @@ net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext -> net.
 net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext -> net.shattergui.test.gt.TestSingleplayerContext
 net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest -> net.shattergui.test.gt.FabricClientGameTest
 GenericMessageScreen.class, DisconnectedScreen.class); -> GenericMessageScreen.class, DisconnectedScreen.class, net.minecraft.client.gui.screens.ReceivingLevelScreen.class);
+player.sendOverlayMessage(ComponentText.unwrap(message)); -> player.displayClientMessage(ComponentText.unwrap(message), true);
