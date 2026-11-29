@@ -2,6 +2,8 @@ package net.shattergui.test.gt;
 
 import net.minecraft.client.Minecraft;
 
+import java.util.function.BooleanSupplier;
+
 public final class Lockstep {
     private static final Object LOCK = new Object();
     private static volatile boolean active;
@@ -13,6 +15,9 @@ public final class Lockstep {
     private static boolean atBoundary;
     private static boolean runningTask;
     private static long ticks;
+    private static volatile boolean serverGated;
+    private static int serverPermits;
+    private static long serverTicks;
 
     private Lockstep() {
     }
@@ -47,37 +52,44 @@ public final class Lockstep {
         if (!active || runningTask || Thread.currentThread() == testThread) {
             return;
         }
-        synchronized (LOCK) {
-            atBoundary = true;
-            LOCK.notifyAll();
-            try {
-                while (active) {
-                    if (task != null) {
-                        Runnable run = task;
-                        task = null;
-                        runningTask = true;
-                        try {
-                            run.run();
-                        } catch (Throwable t) {
-                            taskError = t;
-                        } finally {
-                            runningTask = false;
-                        }
-                        taskDone = true;
-                        LOCK.notifyAll();
-                        continue;
+        try {
+            while (true) {
+                Runnable run;
+                synchronized (LOCK) {
+                    atBoundary = true;
+                    LOCK.notifyAll();
+                    while (active && task == null && !advance) {
+                        LOCK.wait(1000);
                     }
-                    if (advance) {
+                    if (!active || advance) {
                         advance = false;
-                        break;
+                        atBoundary = false;
+                        ticks++;
+                        LOCK.notifyAll();
+                        return;
                     }
-                    LOCK.wait(1000);
+                    run = task;
+                    task = null;
                 }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            } finally {
+                runningTask = true;
+                Throwable error = null;
+                try {
+                    run.run();
+                } catch (Throwable t) {
+                    error = t;
+                } finally {
+                    runningTask = false;
+                }
+                synchronized (LOCK) {
+                    taskError = error;
+                    taskDone = true;
+                    LOCK.notifyAll();
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            synchronized (LOCK) {
                 atBoundary = false;
-                ticks++;
                 LOCK.notifyAll();
             }
         }
@@ -128,11 +140,52 @@ public final class Lockstep {
         }
     }
 
+    static void gateServer(boolean gated) {
+        synchronized (LOCK) {
+            serverGated = gated;
+            serverPermits = 0;
+            LOCK.notifyAll();
+        }
+    }
+
+    public static void serverTickStart(BooleanSupplier runTask) {
+        while (serverGated && stepping()) {
+            synchronized (LOCK) {
+                if (serverPermits > 0) {
+                    serverPermits--;
+                    return;
+                }
+            }
+            if (!runTask.getAsBoolean()) {
+                synchronized (LOCK) {
+                    try {
+                        LOCK.wait(5);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    public static void serverTickEnd() {
+        synchronized (LOCK) {
+            serverTicks++;
+            LOCK.notifyAll();
+        }
+    }
+
     static void waitTick() {
         synchronized (LOCK) {
             try {
                 awaitBoundary();
                 long before = ticks;
+                boolean syncServer = serverGated && !Minecraft.getInstance().isPaused();
+                long serverBefore = serverTicks;
+                if (syncServer) {
+                    serverPermits++;
+                }
                 advance = true;
                 LOCK.notifyAll();
                 while (ticks == before) {
@@ -142,6 +195,10 @@ public final class Lockstep {
                     LOCK.wait(1000);
                 }
                 awaitBoundary();
+                long deadline = System.currentTimeMillis() + 2000;
+                while (syncServer && serverGated && serverTicks == serverBefore && System.currentTimeMillis() < deadline) {
+                    LOCK.wait(50);
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException(e);

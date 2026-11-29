@@ -35,6 +35,8 @@ public final class TestWorldBuilder {
         });
         context.waitFor(mc -> mc.level != null && mc.player != null && mc.screen == null
                 && mc.getSingleplayerServer() != null, LOAD_TIMEOUT);
-        return new TestSingleplayerContext(context, context.computeOnClient(mc -> mc.getSingleplayerServer()));
+        TestSingleplayerContext world = new TestSingleplayerContext(context, context.computeOnClient(mc -> mc.getSingleplayerServer()));
+        Lockstep.gateServer(true);
+        return world;
     }
 }

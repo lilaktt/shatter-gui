@@ -81,6 +81,13 @@ loom {
     }
 }
 
+configurations {
+    runMods {
+        transitive = false
+        canBeConsumed = false
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
@@ -91,15 +98,15 @@ dependencies {
     modCompileOnly(irisVersion) { transitive = false }
 
     if (project.hasProperty("shaders")) {
-        modRuntimeOnly(irisVersion) { transitive = false }
-        modRuntimeOnly(sodiumVersion) { transitive = false }
+        runMods(irisVersion) { transitive = false }
+        runMods(sodiumVersion) { transitive = false }
     }
     if (project.hasProperty("modMenu")) {
         modRuntimeOnly(modMenuVersion) { transitive = false }
     }
     if (project.hasProperty("spatialGui")) {
-        modRuntimeOnly(spatialGuiVersion(project.property('spatialGui').toString())) { transitive = false }
-        modRuntimeOnly(yaclVersion) { transitive = false }
+        runMods(spatialGuiVersion(project.property('spatialGui').toString())) { transitive = false }
+        runMods(yaclVersion) { transitive = false }
     }
 }
 
@@ -107,7 +114,10 @@ tasks.matching { it.name == "runClientTest" }.configureEach {
     doFirst {
         def dir = file("build/run/clientTest")
         delete new File(dir, "saves"), new File(dir, "screenshots"), new File(dir, "config/shatter_gui.json"),
-                new File(dir, "config/shatter_gui"), new File(dir, "config/iris.properties")
+                new File(dir, "config/shatter_gui"), new File(dir, "config/iris.properties"), new File(dir, "mods")
+        def mods = new File(dir, "mods")
+        mods.mkdirs()
+        configurations.runMods.files.each { new File(mods, it.name).bytes = it.bytes }
     }
 }
 

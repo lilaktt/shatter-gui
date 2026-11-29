@@ -20,7 +20,7 @@ if (project.hasProperty("distJar")) {
             configName = 'Verify a dist jar'
             runDir 'build/run/distVerify'
             ideConfigGenerated false
-            vmArg '-Dshatter.test.only=dist'
+            vmArg "-Dshatter.test.only=${project.findProperty('distTests') ?: 'dist'}"
             vmArg "-Dshatter.test.distJar=${distJar.name}"
         }
         tasks.named('runDistVerify') {

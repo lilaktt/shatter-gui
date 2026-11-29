@@ -26,6 +26,7 @@ public final class TestSingleplayerContext implements AutoCloseable {
 
     @Override
     public void close() {
+        Lockstep.gateServer(false);
         context.runOnClient(mc -> {
             if (mc.level != null) {
                 mc.level.disconnect();
