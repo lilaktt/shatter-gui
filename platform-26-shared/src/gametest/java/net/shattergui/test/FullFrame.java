@@ -2,7 +2,6 @@ package net.shattergui.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.platform.impl.Mc26;
 
@@ -40,14 +39,14 @@ final class FullFrame {
     static void grab(Minecraft mc, String name, boolean save, java.util.function.Function<Image, Object> analyze) {
         RESULTS.remove(name);
         ANALYSES.remove(name);
-        Screenshot.takeScreenshot(Mc26.mainTarget(), image -> {
+        Pixels.take(Mc26.mainTarget(), image -> {
             try {
                 int w = image.getWidth();
                 int h = image.getHeight();
                 int[] argb = new int[w * h];
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        argb[y * w + x] = image.getPixel(x, y);
+                        argb[y * w + x] = Pixels.argb(image, x, y);
                     }
                 }
                 if (analyze != null) {

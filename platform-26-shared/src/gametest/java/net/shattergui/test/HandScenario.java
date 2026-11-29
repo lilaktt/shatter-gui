@@ -560,7 +560,7 @@ final class HandScenario {
                     centre = p;
                 }
             }
-            Matrix4f projection = new Matrix4f(McTest.renderState(mc).levelRenderState.cameraRenderState.projectionMatrix);
+            Matrix4f projection = FrameView.levelProjection(mc);
             double eyeX = feet.getX() + 0.5;
             double eyeY = feet.getY() + mc.player.getEyeHeight();
             double eyeZ = feet.getZ() + 0.5;

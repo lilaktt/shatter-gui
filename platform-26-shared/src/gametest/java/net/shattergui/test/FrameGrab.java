@@ -2,7 +2,6 @@ package net.shattergui.test;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.minecraft.client.Screenshot;
 import net.shattergui.ShatterGuiClient;
 
 import java.nio.file.Files;
@@ -24,7 +23,7 @@ final class FrameGrab {
 
     static void request(ClientGameTestContext context, String name, boolean save) {
         RESULTS.remove(name);
-        context.runOnClient(mc -> Screenshot.takeScreenshot(Mc26.mainTarget(), image -> {
+        context.runOnClient(mc -> Pixels.take(Mc26.mainTarget(), image -> {
             try {
                 RESULTS.put(name, new Frame(shrink(image)));
                 if (save) {
@@ -65,7 +64,7 @@ final class FrameGrab {
                 int n = 0;
                 for (int y = y0; y < y1; y += 2) {
                     for (int x = x0; x < x1; x += 2) {
-                        int c = image.getPixel(x, y);
+                        int c = Pixels.argb(image, x, y);
                         r += (c >> 16) & 0xFF;
                         g += (c >> 8) & 0xFF;
                         b += c & 0xFF;

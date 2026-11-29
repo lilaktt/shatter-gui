@@ -176,7 +176,7 @@ final class FrameSeries {
             try (NativeImage image = new NativeImage(width, height, false)) {
                 for (int y = 0; y < height; y++) {
                     for (int x = 0; x < width; x++) {
-                        image.setPixel(x, y, 0xFF202020);
+                        Pixels.setArgb(image, x, y, 0xFF202020);
                     }
                 }
                 for (int k = 0; k < nine.size(); k++) {
@@ -185,7 +185,7 @@ final class FrameSeries {
                     int[] thumb = nine.get(k).thumb();
                     for (int y = 0; y < TH; y++) {
                         for (int x = 0; x < TW; x++) {
-                            image.setPixel(ox + x, oy + y, 0xFF000000 | thumb[y * TW + x]);
+                            Pixels.setArgb(image, ox + x, oy + y, 0xFF000000 | thumb[y * TW + x]);
                         }
                     }
                 }

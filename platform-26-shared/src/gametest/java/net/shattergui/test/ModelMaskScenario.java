@@ -380,7 +380,7 @@ final class ModelMaskScenario {
                     } else if (mask.length > 0 && mask[p]) {
                         c = (c & 0xFFFEFEFE) >> 1 | 0xFF00A000;
                     }
-                    image.setPixel(px, py, 0xFF000000 | c);
+                    Pixels.setArgb(image, px, py, 0xFF000000 | c);
                 }
             }
             Files.createDirectories(shots);

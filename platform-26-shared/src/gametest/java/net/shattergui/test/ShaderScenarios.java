@@ -6,7 +6,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.shattergui.ShatterGuiClient;
@@ -117,8 +116,7 @@ final class ShaderScenarios {
     }
 
     private void shot(String name) {
-        context.runOnClient(mc -> Screenshot.grab(mc.gameDirectory, "shader_" + name + ".png", Mc26.mainTarget(), 1,
-                message -> { }));
+        context.runOnClient(mc -> Pixels.save(mc, "shader_" + name + ".png", Mc26.mainTarget()));
         context.waitTicks(2);
     }
 }
