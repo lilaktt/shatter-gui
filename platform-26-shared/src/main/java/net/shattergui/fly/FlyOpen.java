@@ -10,7 +10,6 @@ import net.minecraft.world.phys.Vec3;
 import net.shattergui.mixin.AbstractContainerScreenAccessor;
 import net.shattergui.platform.impl.Mc26;
 import net.shattergui.shatter.EffectClock;
-import org.joml.Matrix3x2fStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -86,8 +85,8 @@ public final class FlyOpen {
             centerX = s.width / 2f;
             centerY = s.height / 2f;
         }
-        Matrix3x2fStack pose = graphics.pose();
-        pose.pushMatrix();
+        FlatPose pose = FlatPose.of(graphics);
+        pose.push();
         if (from.isEdge()) {
             from.edge().applyFlatEntry(pose, centerX, centerY, s.width, s.height, e);
         } else {
@@ -122,7 +121,7 @@ public final class FlyOpen {
     }
 
     public static void popFlatTransform(GuiGraphicsExtractor graphics) {
-        graphics.pose().popMatrix();
+        FlatPose.of(graphics).pop();
         drawingFlat = false;
     }
 

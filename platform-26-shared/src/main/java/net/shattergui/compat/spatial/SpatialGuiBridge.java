@@ -1,8 +1,6 @@
 package net.shattergui.compat.spatial;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.screens.Screen;
@@ -105,8 +103,7 @@ final class SpatialGuiBridge {
         api.updateQuadBasis(inventory);
         SpatialHandles.Quad basis = api.quadBasis(inventory);
         TextureTarget target = api.texture(renderer);
-        GpuTexture color = target != null ? target.getColorTexture() : null;
-        if (basis == null || color == null || basis.halfWidth() <= 0 || basis.halfHeight() <= 0) {
+        if (basis == null || !CapturePool.hasColor(target) || basis.halfWidth() <= 0 || basis.halfHeight() <= 0) {
             if (openFrames > MAX_WAIT_FRAMES) {
                 pendingOpen = null;
                 ShatterProfiler.openValue("spatial.openSkipped", "no plane or texture after " + openFrames + " frames");
@@ -118,12 +115,10 @@ final class SpatialGuiBridge {
         Camera camera = Mc26.camera();
         SpatialPlane plane = new SpatialPlane(camera.position(), basis.centerOffset(), basis.right(), basis.up(),
                 basis.normal(), basis.halfWidth(), basis.halfHeight(), FabricLoader.getInstance().isModLoaded("vulkanmod"));
-        CapturePool.Slot slot = ShardManager.acquireSlot(target.width, target.height, color.getFormat());
+        CapturePool.Slot slot = CapturePool.copyOf(target);
         if (slot == null) {
             return false;
         }
-        RenderSystem.getDevice().createCommandEncoder()
-                .copyTextureToTexture(color, slot.getTexture(), 0, 0, 0, 0, 0, target.width, target.height);
         net.shattergui.shatter.PlaneBasis captured = basis(basis, camera.position());
         ShardManager.spawn(slot, plane, job.bounds(), new Vector3f(camera.forwardVector()), job.effect(), job.target(),
                 job.params(), false, new ShardManager.OpenAnchor(captured, SpatialGuiBridge::planeNow, true), job.screen());
@@ -173,7 +168,7 @@ final class SpatialGuiBridge {
             throw new IllegalStateException("the Spatial GUI plane accessor mixin was not applied");
         }
         TextureTarget target = api.texture(renderer);
-        if (target == null || target.getColorTexture() == null) {
+        if (!CapturePool.hasColor(target)) {
             ShatterProfiler.value("spatial.skipped", "no texture, using the flat capture");
             return false;
         }
@@ -211,8 +206,7 @@ final class SpatialGuiBridge {
         ClosingBasis closingBasis = readClosingBasis(api, inventory, closing, firstPerson);
         SpatialHandles.Quad basis = closingBasis.quad();
         TextureTarget target = api.texture(renderer);
-        GpuTexture color = target != null ? target.getColorTexture() : null;
-        if (basis == null || color == null || basis.halfWidth() <= 0 || basis.halfHeight() <= 0) {
+        if (basis == null || !CapturePool.hasColor(target) || basis.halfWidth() <= 0 || basis.halfHeight() <= 0) {
             giveUp(job, "plane or texture gone before the frame");
             return;
         }
@@ -228,13 +222,11 @@ final class SpatialGuiBridge {
                 plane.center().x, plane.center().y, plane.center().z, basis.halfWidth() * 2, basis.halfHeight() * 2), start);
 
         long step = ShatterProfiler.now();
-        CapturePool.Slot slot = ShardManager.acquireSlot(target.width, target.height, color.getFormat());
+        CapturePool.Slot slot = CapturePool.copyOf(target);
         if (slot == null) {
             giveUp(job, "no texture slot");
             return;
         }
-        RenderSystem.getDevice().createCommandEncoder()
-                .copyTextureToTexture(color, slot.getTexture(), 0, 0, 0, 0, 0, target.width, target.height);
         ShatterProfiler.step("spatial.copyTexture (GPU, in frame, " + target.width + "x" + target.height + ")", step);
 
         step = ShatterProfiler.now();

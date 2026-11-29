@@ -1,5 +1,6 @@
 package net.shattergui.capture;
 
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import net.shattergui.ShatterGuiClient;
+import net.shattergui.shatter.ShardManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -116,6 +118,20 @@ public final class CapturePool {
                     GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_COPY_SRC, format, width, height, 1, 1);
         }
         return backup;
+    }
+
+    public static boolean hasColor(TextureTarget target) {
+        return target != null && target.getColorTexture() != null;
+    }
+
+    public static Slot copyOf(TextureTarget target) {
+        GpuTexture color = target.getColorTexture();
+        Slot slot = ShardManager.acquireSlot(target.width, target.height, color.getFormat());
+        if (slot != null) {
+            RenderSystem.getDevice().createCommandEncoder()
+                    .copyTextureToTexture(color, slot.getTexture(), 0, 0, 0, 0, 0, target.width, target.height);
+        }
+        return slot;
     }
 
     public static int texturesWithMemory() {

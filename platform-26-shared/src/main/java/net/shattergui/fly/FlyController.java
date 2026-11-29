@@ -1,7 +1,6 @@
 package net.shattergui.fly;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.gui.screens.Screen;
@@ -58,10 +57,7 @@ public final class FlyController {
             if (!ShatterConfig.get().enabled) {
                 return;
             }
-            ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> !busy(s));
-            ScreenMouseEvents.allowMouseRelease(screen).register((s, event) -> !busy(s));
-            ScreenMouseEvents.allowMouseDrag(screen).register((s, event, dx, dy) -> !busy(s));
-            ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, h, v) -> !busy(s));
+            ScreenInputBlock.register(screen, FlyController::busy);
         });
     }
 

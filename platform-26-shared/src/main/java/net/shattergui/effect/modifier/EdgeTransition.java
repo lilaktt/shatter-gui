@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.shattergui.shatter.ShardPlane;
-import org.joml.Matrix3x2fStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
@@ -55,7 +54,7 @@ public record EdgeTransition(int dx, int dy, boolean roll) {
         return true;
     }
 
-    public void applyFlatEntry(Matrix3x2fStack pose, float centerX, float centerY, int width, int height, float e) {
+    public void applyFlatEntry(net.shattergui.fly.FlatPose pose, float centerX, float centerY, int width, int height, float e) {
         float out = 1f - e;
         pose.translate(centerX + dx * width * out, centerY + dy * height * out);
         pose.rotate(rollAt(out));
