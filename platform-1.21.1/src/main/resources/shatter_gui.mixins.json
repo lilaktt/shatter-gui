@@ -10,10 +10,10 @@
     "GameRendererMixin",
     "GlStateManagerMixin",
     "InventoryScreenMixin",
-    "MinecraftMixin",
     "ParticleAccessor",
     "RenderTypeAccessor",
     "ScreenAccessor",
+    "ScreenChangeMixin",
     "ScreenMixin"
   ],
   "injectors": {

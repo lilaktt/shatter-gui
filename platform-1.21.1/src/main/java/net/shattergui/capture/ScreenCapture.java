@@ -1,5 +1,6 @@
 package net.shattergui.capture;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
@@ -7,16 +8,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.debug.ShatterProfiler;
 import net.shattergui.effect.ShatterEffect;
 import net.shattergui.fly.FlyTarget;
 import net.shattergui.mixin.AbstractContainerScreenAccessor;
 import net.shattergui.params.ParamValues;
-import net.shattergui.shatter.CameraFov;
+import net.shattergui.platform.impl.Mc26;
 import net.shattergui.shatter.CameraPlane;
 import net.shattergui.shatter.ImageRect;
+import net.shattergui.shatter.PlaneBasis;
 import net.shattergui.shatter.ShardManager;
 import org.joml.Vector3f;
 
@@ -26,6 +27,7 @@ public final class ScreenCapture {
     private static final int NO_MOUSE = -100_000;
     private static final int MAX_WAIT_FRAMES = 5;
     private static final int CONTENT_MARGIN = 2;
+    private static final int MEASURE_SIZE = 16;
 
     public record CameraSnapshot(double x, double y, double z, Vector3f forward, Vector3f up, Vector3f left,
                                  float fovDegrees, int windowWidth, int windowHeight) {
@@ -41,6 +43,8 @@ public final class ScreenCapture {
 
     private static boolean extracting;
     private static final float[] DRAWN = new float[4];
+    private static ShardManager.Batch spawnedClose;
+    private static TextureTarget measureTarget;
 
     private ScreenCapture() {
     }
@@ -51,14 +55,13 @@ public final class ScreenCapture {
 
     public static void requestCapture(Screen screen, ShatterEffect effect, FlyTarget target, ParamValues params,
                                       boolean preview) {
-        Minecraft mc = Minecraft.getInstance();
-        Camera camera = mc.gameRenderer.getMainCamera();
-        RenderTarget main = mc.getMainRenderTarget();
+        Camera camera = Mc26.camera();
+        RenderTarget main = Mc26.mainTarget();
         pendingScreen = screen;
         pending = new Capture(new CameraSnapshot(
                 camera.getPosition().x, camera.getPosition().y, camera.getPosition().z,
                 new Vector3f(camera.getLookVector()), new Vector3f(camera.getUpVector()), new Vector3f(camera.getLeftVector()),
-                CameraFov.of(camera), main.width, main.height), effect, guiBounds(screen), target, params, preview, screen);
+                Mc26.fov(camera), main.width, main.height), effect, guiBounds(screen), target, params, preview, screen);
         waitedFrames = 0;
     }
 
@@ -81,7 +84,7 @@ public final class ScreenCapture {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = Mc26.mainTarget();
         if (++waitedFrames > MAX_WAIT_FRAMES || pending.camera().windowWidth() != main.width
                 || pending.camera().windowHeight() != main.height) {
             ShatterProfiler.value("capture.cancelled (frames waited)", waitedFrames);
@@ -93,18 +96,33 @@ public final class ScreenCapture {
         Capture capture = pending;
         clearPending();
 
-        CapturePool.Slot slot = ShardManager.acquireSlot(main.width, main.height);
+        CapturePool.Slot slot = ShardManager.acquireSlot(main.width, main.height, TextureFormat.RGBA8);
         if (slot == null) {
             return;
         }
-        TextureTarget target = slot.target();
+        boolean drawn = drawInto(slot.target(), screen, partialTick, main);
+        ShatterProfiler.step("capture.drawScreenIntoSlot (frame +" + ShatterProfiler.frameIndex() + ", GPU only)", start);
+        if (!drawn) {
+            CapturePool.release(slot);
+            return;
+        }
+        long measure = ShatterProfiler.now();
+        ImageRect content = contentBounds(screen);
+        ShatterProfiler.step("capture.contentBounds (" + describe(content, capture.bounds()) + ")", measure);
+        ShardManager.spawn(slot, new CameraPlane(capture.camera()), content, capture.camera().forward(),
+                capture.effect(), capture.target(), capture.params(), capture.preview(),
+                new ShardManager.OpenAnchor(PlaneBasis.flat(capture.camera()), PlaneBasis::flatNow, false),
+                capture.screen());
+        ShardManager.Batch batch = ShardManager.lastSpawned();
+        spawnedClose = batch != null && !capture.effect().opens() ? batch : null;
+    }
+
+    private static boolean drawInto(TextureTarget target, Screen screen, float partialTick, RenderTarget main) {
+        Minecraft mc = Minecraft.getInstance();
         target.clear(Minecraft.ON_OSX);
         target.bindWrite(true);
         GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-        DRAWN[0] = Float.POSITIVE_INFINITY;
-        DRAWN[1] = Float.POSITIVE_INFINITY;
-        DRAWN[2] = Float.NEGATIVE_INFINITY;
-        DRAWN[3] = Float.NEGATIVE_INFINITY;
+        resetDrawn();
         boolean drawn = true;
         extracting = true;
         RenderSystem.defaultBlendFunc();
@@ -119,16 +137,40 @@ public final class ScreenCapture {
             RenderSystem.defaultBlendFunc();
             main.bindWrite(true);
         }
-        ShatterProfiler.step("capture.drawScreenIntoSlot (frame +" + ShatterProfiler.frameIndex() + ", GPU only)", start);
-        if (!drawn) {
-            CapturePool.release(slot);
-            return;
+        return drawn;
+    }
+
+    public static ImageRect drawQuietly(TextureTarget target, Screen screen, float partialTick) {
+        Minecraft mc = Minecraft.getInstance();
+        RenderTarget main = Mc26.mainTarget();
+        target.clear(Minecraft.ON_OSX);
+        target.bindWrite(true);
+        GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        resetDrawn();
+        extracting = true;
+        RenderSystem.defaultBlendFunc();
+        try {
+            screen.renderWithTooltip(graphics, NO_MOUSE, NO_MOUSE, partialTick);
+            graphics.flush();
+        } finally {
+            extracting = false;
+            RenderSystem.defaultBlendFunc();
+            main.bindWrite(true);
         }
-        long measure = ShatterProfiler.now();
-        ImageRect content = contentBounds(screen);
-        ShatterProfiler.step("capture.contentBounds (" + describe(content, capture.bounds()) + ")", measure);
-        ShardManager.spawn(slot, new CameraPlane(capture.camera()), content, capture.camera().forward(),
-                capture.effect(), capture.target(), capture.params(), capture.preview(), null, capture.screen());
+        return contentBounds(screen);
+    }
+
+    public static ShardManager.Batch takeSpawnedClose() {
+        ShardManager.Batch batch = spawnedClose;
+        spawnedClose = null;
+        return batch;
+    }
+
+    private static void resetDrawn() {
+        DRAWN[0] = Float.POSITIVE_INFINITY;
+        DRAWN[1] = Float.POSITIVE_INFINITY;
+        DRAWN[2] = Float.NEGATIVE_INFINITY;
+        DRAWN[3] = Float.NEGATIVE_INFINITY;
     }
 
     public static void drawnAt(float x, float y) {
@@ -160,6 +202,21 @@ public final class ScreenCapture {
                     (top + panel.shatterGui$imageHeight()) / screen.height);
         }
         return ImageRect.FULL;
+    }
+
+    public static ImageRect measureContentBounds(Screen screen) {
+        if (!RenderSystem.isOnRenderThread()) {
+            return guiBounds(screen);
+        }
+        if (measureTarget == null) {
+            measureTarget = new TextureTarget(MEASURE_SIZE, MEASURE_SIZE, true, Minecraft.ON_OSX);
+            measureTarget.setClearColor(0f, 0f, 0f, 0f);
+        }
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        if (!drawInto(measureTarget, screen, partialTick, Mc26.mainTarget())) {
+            return guiBounds(screen);
+        }
+        return contentBounds(screen);
     }
 
     private static ImageRect contentBounds(Screen screen) {

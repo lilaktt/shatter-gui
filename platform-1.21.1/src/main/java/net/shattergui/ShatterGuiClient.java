@@ -16,7 +16,7 @@ import net.shattergui.fly.FlyController;
 import net.shattergui.fly.FlyOpen;
 import net.shattergui.fly.OpenAssemble;
 import net.shattergui.render.ShardRenderTypes;
-import net.shattergui.render.ShardRenderer;
+import net.shattergui.render.FrameHooks;
 import net.shattergui.shatter.EffectClock;
 import net.shattergui.shatter.ShardManager;
 import org.slf4j.Logger;
@@ -28,7 +28,10 @@ public final class ShatterGuiClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         net.shattergui.debug.WarningLog.install();
+        LOGGER.info("Shatter GUI for Minecraft {}, build {}", net.shattergui.BuildInfo.minecraft(),
+                net.shattergui.BuildInfo.describe());
         ShatterConfig.load();
+        net.shattergui.compat.spatial.SpatialGuiCompat.logStatus();
         ScreenCatalog.load();
         CustomEffects.init();
         ResourceLocation reloadId = ResourceLocation.fromNamespaceAndPath(MOD_ID, "custom_effects");
@@ -55,6 +58,7 @@ public final class ShatterGuiClient implements ClientModInitializer {
             ShardManager.tick();
             OpenAssemble.tick();
         });
-        WorldRenderEvents.END.register(ShardRenderer::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(FrameHooks::afterEntities);
+        WorldRenderEvents.END.register(FrameHooks::afterLevel);
     }
 }

@@ -1,0 +1,5 @@
+# platform-26-shared files that 1.21.1 does not compile (26.x render and GUI model). Module files with the same path replace shared ones.
+mixin/GuiGraphicsExtractorAccessor.java
+mixin/GuiRenderStateMixin.java
+mixin/RenderPipelinesAccessor.java
+mixin/SingleQuadParticleAccessor.java

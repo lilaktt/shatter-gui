@@ -1,0 +1,71 @@
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
+def shared = rootProject.file('platform-26-shared/src')
+
+def readLines = { String name ->
+    def f = file(name)
+    f.exists() ? f.readLines('UTF-8').findAll { it.trim() && !it.startsWith('#') }*.trim() : []
+}
+
+def parseRules = { List<String> lines -> lines.collectMany { String line ->
+    int arrow = line.lastIndexOf(' -> ')
+    def from = line.substring(0, arrow).trim()
+    def to = line.substring(arrow + 4).trim()
+    if (from.contains('(') || from.startsWith('.')) {
+        return [[Pattern.compile(Pattern.quote(from)), to]]
+    }
+    def rules = [[Pattern.compile('(?<![\\w.])' + Pattern.quote(from) + '(?![\\w])'), to]]
+    if (from.contains('.')) {
+        rules << [Pattern.compile(Pattern.quote(from.replace('.', '/')) + '(?![\\w])'), to.replace('.', '/')]
+    }
+    rules
+} }
+
+def renamesFor = { String part -> parseRules(readLines('source-renames.txt') + readLines("source-renames-${part}.txt".toString())) }
+
+def excludePatterns = readLines('shared-excludes.txt')
+def excludeMatchers = excludePatterns.collect { String glob ->
+    java.nio.file.FileSystems.getDefault().getPathMatcher('glob:' + glob)
+}
+
+def ownFiles = { String part, String kind ->
+    def dir = file("src/${part}/${kind}")
+    if (!dir.exists()) {
+        return [] as Set
+    }
+    fileTree(dir).files.collect { dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set
+}
+
+def sharedCopy = { String part, String kind ->
+    def own = ownFiles(part, kind)
+    def renameRules = renamesFor(part)
+    def taskName = "shared${part.capitalize()}${kind.capitalize()}"
+    tasks.register(taskName, Sync) {
+        from(new File(shared, "${part}/${kind}")) {
+            exclude { details ->
+                if (details.directory) {
+                    return false
+                }
+                def rel = details.relativePath.pathString
+                if (own.contains(rel)) {
+                    return true
+                }
+                def shortPath = rel.startsWith('net/shattergui/') ? rel.substring('net/shattergui/'.length()) : rel
+                excludeMatchers.any { it.matches(java.nio.file.Paths.get(shortPath)) }
+            }
+        }
+        into layout.buildDirectory.dir("generated/shared/${part}/${kind}")
+        inputs.property 'own', own.sort().join(',')
+        inputs.property 'excludes', excludePatterns.join(',')
+        inputs.property 'renames', renameRules.collect { "${it[0]} -> ${it[1]}".toString() }.join('\n')
+        if (kind == 'java') {
+            filteringCharset = 'UTF-8'
+            filter { String line ->
+                renameRules.inject(line) { text, rule -> ((Pattern) rule[0]).matcher(text).replaceAll(Matcher.quoteReplacement(rule[1])) }
+            }
+        }
+    }
+}
+
+ext.sharedSources = { String part, String kind -> sharedCopy(part, kind) }

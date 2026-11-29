@@ -25,11 +25,11 @@
     "client": ["net.shattergui.ShatterGuiClient"],
     "modmenu": ["net.shattergui.compat.modmenu.ShatterModMenu"]
   },
-  "mixins": ["shatter_gui.mixins.json"],
+  "mixins": ["shatter_gui.mixins.json", "shatter_gui.spatial.mixins.json"],
   "depends": {
     "fabricloader": ">=0.19.3",
     "fabric-api": "*",
-    "minecraft": "1.21.1",
+    "minecraft": "${minecraft_range}",
     "java": ">=21"
   },
   "suggests": {

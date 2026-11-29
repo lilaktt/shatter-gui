@@ -7,18 +7,24 @@ base {
     group = project.maven_group
 }
 version = project.mod_version
-def jarVersion = "${project.mod_version}+mc${project.minecraft_version}-${project.mod_loader}"
+def jarVersion = "${project.mod_version}+mc${project.minecraft_label}-${project.mod_loader}"
 
 evaluationDependsOn(':core')
 def core = project(':core')
+apply from: rootProject.file('gradle/shared-sources.gradle')
+
 sourceSets {
     main {
         java.srcDir core.file('src/main/java')
+        java.srcDir sharedSources('main', 'java')
         resources.srcDir core.file('src/main/resources')
+        resources.srcDir sharedSources('main', 'resources')
     }
     gametest {
         compileClasspath += main.compileClasspath + main.output
         runtimeClasspath += main.runtimeClasspath + main.output
+        java.srcDir sharedSources('gametest', 'java')
+        resources.srcDir sharedSources('gametest', 'resources')
     }
 }
 
@@ -36,11 +42,11 @@ repositories {
     }
 }
 
-def spatialGuiVersion = { String v -> "maven.modrinth:spatial-gui:${v}-fabric+1.21.1" }
-def irisVersion = "maven.modrinth:iris:1.8.8+1.21.1-fabric"
-def sodiumVersion = "maven.modrinth:sodium:mc1.21.1-0.6.13-fabric"
-def modMenuVersion = "maven.modrinth:modmenu:11.0.3"
-def yaclVersion = "maven.modrinth:yacl:3.6.6+1.21.1-fabric"
+def spatialGuiVersion = { String v -> "maven.modrinth:spatial-gui:${v}-${project.spatial_suffix}" }
+def irisVersion = "maven.modrinth:iris:${project.findProperty('irisVersion') ?: project.iris_version}"
+def sodiumVersion = "maven.modrinth:sodium:${project.findProperty('sodiumVersion') ?: project.sodium_version}"
+def modMenuVersion = "maven.modrinth:modmenu:${project.modmenu_version}"
+def yaclVersion = "maven.modrinth:yacl:${project.yacl_version}"
 
 loom {
     mods {
@@ -58,21 +64,19 @@ loom {
             source sourceSets.gametest
             runDir = "build/run/clientTest"
             vmArg "-Dshatter.test=true"
-            programArgs "--width", "1280", "--height", "720"
+            programArgs "--width", "1920", "--height", "1080"
         }
     }
     runs.configureEach {
-        if (project.hasProperty("testOnly")) {
-            vmArg "-Dshatter.test.only=${project.property('testOnly')}"
+        ["testOnly": "only", "shaderPack": "shaderPack", "shaderOptions": "shaderOptions", "lang": "lang",
+         "spatialMode": "spatialMode", "shotsLabel": "shotsLabel", "dupOnly": "dupOnly", "repeat": "repeat",
+         "testTimeoutMinutes": "timeoutMinutes"].each { prop, key ->
+            if (project.hasProperty(prop)) {
+                vmArg "-Dshatter.test.${key}=${project.property(prop)}"
+            }
         }
-        if (project.hasProperty("shaderPack")) {
-            vmArg "-Dshatter.test.shaderPack=${project.property('shaderPack')}"
-        }
-        if (project.hasProperty("lang")) {
-            vmArg "-Dshatter.test.lang=${project.property('lang')}"
-        }
-        if (project.hasProperty("spatialMode")) {
-            vmArg "-Dshatter.test.spatialMode=${project.property('spatialMode')}"
+        if (project.hasProperty("gameHeap")) {
+            vmArg "-Xmx${project.property('gameHeap')}"
         }
     }
 }
@@ -103,7 +107,7 @@ tasks.matching { it.name == "runClientTest" }.configureEach {
     doFirst {
         def dir = file("build/run/clientTest")
         delete new File(dir, "saves"), new File(dir, "screenshots"), new File(dir, "config/shatter_gui.json"),
-                new File(dir, "config/shatter_gui")
+                new File(dir, "config/shatter_gui"), new File(dir, "config/iris.properties")
     }
 }
 
@@ -116,7 +120,8 @@ if (project.hasProperty("runJavaHome")) {
 
 processResources {
     def props = rootProject.projectLinks() + [version: project.version,
-                 author: project.mod_author, license: project.mod_license]
+                 author: project.mod_author, license: project.mod_license,
+                 minecraft_range: project.minecraft_range]
     inputs.properties props
     inputs.file rootProject.projectLinksFile
     filteringCharset "UTF-8"
@@ -146,7 +151,11 @@ jar {
     }
 }
 
+apply from: rootProject.file('gradle/build-info.gradle')
+
 remapJar {
     archiveVersion = jarVersion
     destinationDirectory = layout.buildDirectory.dir('tmp/distInput')
 }
+
+apply from: rootProject.file('gradle/dist-verify-run-remap.gradle')

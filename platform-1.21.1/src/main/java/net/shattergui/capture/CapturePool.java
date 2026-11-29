@@ -1,11 +1,15 @@
 package net.shattergui.capture;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.shattergui.ShatterGuiClient;
+import net.shattergui.shatter.ShardManager;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +87,7 @@ public final class CapturePool {
     private CapturePool() {
     }
 
-    public static Slot acquire(int width, int height) {
+    public static Slot acquire(int width, int height, TextureFormat format) {
         Slot slot = null;
         for (Slot candidate : SLOTS) {
             if (!candidate.inUse && (slot == null || candidate.hasMemory() && !slot.hasMemory())) {
@@ -111,6 +115,24 @@ public final class CapturePool {
                 candidate.freeMemory();
             }
         }
+    }
+
+    public static boolean hasColor(TextureTarget target) {
+        return target != null && target.getColorTextureId() > 0;
+    }
+
+    public static Slot copyOf(TextureTarget source) {
+        Slot slot = ShardManager.acquireSlot(source.width, source.height, TextureFormat.RGBA8);
+        if (slot != null) {
+            TextureTarget into = slot.target();
+            GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, source.frameBufferId);
+            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, into.frameBufferId);
+            GlStateManager._glBlitFrameBuffer(0, 0, source.width, source.height, 0, 0, into.width, into.height,
+                    GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+            GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        }
+        return slot;
     }
 
     public static int texturesWithMemory() {

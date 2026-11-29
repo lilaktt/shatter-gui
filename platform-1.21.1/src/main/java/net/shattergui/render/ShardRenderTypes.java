@@ -16,6 +16,7 @@ import java.util.Map;
 public final class ShardRenderTypes {
     private static final Map<ResourceLocation, RenderType> TYPES = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> MULTIPLY_TYPES = new HashMap<>();
+    private static RenderType backdrop;
 
     private ShardRenderTypes() {
     }
@@ -33,6 +34,14 @@ public final class ShardRenderTypes {
         return MULTIPLY_TYPES.computeIfAbsent(texture, id -> RenderTypeAccessor.shatterGui$create("shatter_gui_fx_multiply",
                 DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 1536, false, true,
                 Shards.multiply(id)));
+    }
+
+    public static RenderType backdrop() {
+        if (backdrop == null) {
+            backdrop = RenderTypeAccessor.shatterGui$create("shatter_gui_backdrop", DefaultVertexFormat.POSITION_COLOR,
+                    VertexFormat.Mode.QUADS, 256, false, false, Shards.backdrop());
+        }
+        return backdrop;
     }
 
     public static void forgetMultiply(ResourceLocation texture) {
@@ -85,6 +94,16 @@ public final class ShardRenderTypes {
                     .setLightmapState(LIGHTMAP)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
+                    .createCompositeState(false);
+        }
+
+        static CompositeState backdrop() {
+            return CompositeState.builder()
+                    .setShaderState(POSITION_COLOR_SHADER)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setDepthTestState(NO_DEPTH_TEST)
+                    .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false);
         }
 

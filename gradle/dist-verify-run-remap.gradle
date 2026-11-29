@@ -1,0 +1,50 @@
+if (project.hasProperty("distJar")) {
+    def distJar = file(project.property('distJar').toString())
+    def distSpatial = project.findProperty('distSpatial')?.toString()
+    configurations {
+        distMods {
+            transitive = false
+            canBeConsumed = false
+        }
+    }
+    dependencies {
+        distMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+        if (distSpatial) {
+            distMods "maven.modrinth:spatial-gui:${distSpatial}-${project.spatial_suffix}"
+            distMods "maven.modrinth:yacl:${project.yacl_version}"
+        }
+    }
+    afterEvaluate {
+        loom.runs.create('distVerify') {
+            inherit loom.runs.getByName('clientTest')
+            configName = 'Verify a dist jar'
+            runDir 'build/run/distVerify'
+            ideConfigGenerated false
+            vmArg '-Dshatter.test.only=dist'
+            vmArg "-Dshatter.test.distJar=${distJar.name}"
+        }
+        tasks.named('runDistVerify') {
+            def runDir = file('build/run/distVerify')
+            def ownOutput = sourceSets.main.output.files.collect { it.absoluteFile }
+            def mods = configurations.distMods
+            def sources = new ArrayList(classpath.from)
+            classpath = files(sources).filter { f ->
+                def path = f.path.replace('\\', '/')
+                !(ownOutput.contains(f.absoluteFile) || path.contains('/net/fabricmc/fabric-api/')
+                        || path.contains('/net.fabricmc.fabric-api/') || path.contains('/maven/modrinth/'))
+            }
+            doFirst {
+                if (!distJar.isFile()) {
+                    throw new GradleException("distVerify: ${distJar} does not exist")
+                }
+                runDir.deleteDir()
+                def modsDir = new File(runDir, 'mods')
+                modsDir.mkdirs()
+                new File(modsDir, distJar.name).bytes = distJar.bytes
+                mods.files.each { new File(modsDir, it.name).bytes = it.bytes }
+                logger.lifecycle("distVerify: classpath has ${classpath.files.size()} entries")
+                logger.lifecycle("distVerify: mods = ${modsDir.list().sort().join(', ')}")
+            }
+        }
+    }
+}

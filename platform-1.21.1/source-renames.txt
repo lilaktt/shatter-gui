@@ -1,0 +1,33 @@
+# 26.1 names in platform-26-shared -> 1.21.1 (Mojang mappings). Whole words; a rule with "(" or a leading "." is literal.
+net.minecraft.resources.Identifier -> net.minecraft.resources.ResourceLocation
+Identifier -> ResourceLocation
+net.minecraft.util.Util -> net.minecraft.Util
+net.minecraft.server.level.ParticleStatus -> net.minecraft.client.ParticleStatus
+net.minecraft.client.gui.GuiGraphicsExtractor -> net.minecraft.client.gui.GuiGraphics
+GuiGraphicsExtractor -> GuiGraphics
+camera.position() -> camera.getPosition()
+camera().position() -> camera().getPosition()
+live.position() -> live.getPosition()
+.forwardVector() -> .getLookVector()
+.upVector() -> .getUpVector()
+.leftVector() -> .getLeftVector()
+camera.getFov() -> net.shattergui.platform.impl.Mc26.fov(camera)
+net.minecraft.client.gui.screens.inventory.BookSignScreen -> net.minecraft.client.gui.screens.inventory.BookEditScreen
+BookSignScreen -> BookEditScreen
+com.mojang.blaze3d.textures.TextureFormat -> net.shattergui.capture.TextureFormat
+net.shattergui.mixin.SingleQuadParticleAccessor -> net.shattergui.mixin.ParticleAccessor
+SingleQuadParticleAccessor -> ParticleAccessor
+SOUND_EVENT.getValue( -> SOUND_EVENT.get(
+.getDeltaTracker() -> .getTimer()
+cell.set(x, y, z)).isSolidRender() -> cell.set(x, y, z)).isSolidRender(level, cell)
+new DynamicTexture(() -> "shatter_gui mod icon " + modId, image) -> new DynamicTexture(image)
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext -> net.shattergui.render.LevelRenderContext
+net.minecraft.client.renderer.SubmitNodeCollector -> net.shattergui.render.SubmitNodeCollector
+com.mojang.blaze3d.buffers.GpuBufferSlice -> net.shattergui.render.GpuBufferSlice
+net.minecraft.client.renderer.rendertype.RenderTypes -> net.minecraft.client.renderer.RenderType
+net.minecraft.client.renderer.rendertype.RenderType -> net.minecraft.client.renderer.RenderType
+RenderTypes -> RenderType
+net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext -> net.shattergui.test.gt.ClientGameTestContext
+net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext -> net.shattergui.test.gt.TestSingleplayerContext
+net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest -> net.shattergui.test.gt.FabricClientGameTest
+GenericMessageScreen.class, DisconnectedScreen.class); -> GenericMessageScreen.class, DisconnectedScreen.class, net.minecraft.client.gui.screens.ReceivingLevelScreen.class);
