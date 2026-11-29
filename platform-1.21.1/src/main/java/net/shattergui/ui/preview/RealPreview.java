@@ -19,7 +19,6 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.capture.ScreenCapture;
-import net.shattergui.mixin.ScreenAccessor;
 import net.shattergui.platform.impl.Mc26;
 import net.shattergui.platform.impl.Texture26;
 import net.shattergui.shatter.ImageRect;
@@ -278,9 +277,7 @@ public final class RealPreview {
         blocked = null;
         try {
             screen = create(kind, player);
-            screen.width = mc.getWindow().getGuiScaledWidth();
-            screen.height = mc.getWindow().getGuiScaledHeight();
-            ((ScreenAccessor) screen).shatterGui$init();
+            screen.init(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
         } catch (Throwable e) {
             building = false;
             fail(kind, e);

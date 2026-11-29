@@ -1,8 +1,19 @@
 package net.shattergui.platform.impl;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.shattergui.platform.GuiDrawing;
@@ -127,6 +138,49 @@ public final class GuiDrawing26 implements GuiDrawing, UiPose {
     @Override
     public void triangles(UiTexture texture, boolean premultiplied, float[] data, int[] colors, int vertexCount,
                           UiRect clip) {
-        throw new UnsupportedOperationException("Not ported to Minecraft 1.21.1 yet: textured GUI triangles (the effect previews)");
+        int count = vertexCount - vertexCount % 3;
+        if (count == 0) {
+            return;
+        }
+        g.flush();
+        if (clip != null) {
+            g.enableScissor(clip.left(), clip.top(), clip.left() + clip.width(), clip.top() + clip.height());
+        }
+        AbstractTexture gpu = texture == null ? null : ((Texture26) texture).texture();
+        Matrix4f pose = g.pose().last().pose();
+        RenderSystem.enableBlend();
+        if (premultiplied) {
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        } else {
+            RenderSystem.defaultBlendFunc();
+        }
+        RenderSystem.disableCull();
+        BufferBuilder builder;
+        if (gpu != null) {
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, gpu.getId());
+            builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        } else {
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        }
+        for (int i = 0; i < count; i++) {
+            VertexConsumer v = builder.addVertex(pose, data[i * 4], data[i * 4 + 1], 0f);
+            if (gpu != null) {
+                v.setUv(data[i * 4 + 2], data[i * 4 + 3]);
+            }
+            v.setColor(colors[i]);
+        }
+        MeshData mesh = builder.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        if (clip != null) {
+            g.disableScissor();
+        }
     }
 }
