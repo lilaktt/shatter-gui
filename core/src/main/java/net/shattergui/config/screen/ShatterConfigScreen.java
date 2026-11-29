@@ -1038,31 +1038,39 @@ public final class ShatterConfigScreen extends UiScreen {
     }
 
     private Widget control(Param<?> param, ParamStore store) {
-        return switch (param) {
-            case Param.Float p -> new Slider(p.min(), p.max(), ParamUi.step(p), () -> store.get(p), v -> store.set(p, v),
+        if (param instanceof Param.Float p) {
+            return new Slider(p.min(), p.max(), ParamUi.step(p), () -> store.get(p), v -> store.set(p, v),
                     v -> ParamUi.format(p, v), text -> ParamUi.parse(p, text));
-            case Param.Int p -> new Slider(p.min(), p.max(), ParamUi.step(p), () -> store.get(p), v -> store.set(p, v),
+        }
+        if (param instanceof Param.Int p) {
+            return new Slider(p.min(), p.max(), ParamUi.step(p), () -> store.get(p), v -> store.set(p, v),
                     v -> ParamUi.format(p, v), text -> ParamUi.parse(p, text));
-            case Param.Bool p -> new Toggle(() -> store.get(p), v -> store.set(p, v));
-            case Param.Choice p -> new Dropdown<>(() -> {
-                List<Dropdown.Option<String>> options = new ArrayList<>();
-                for (String choice : p.choices()) {
-                    options.add(new Dropdown.Option<>(choice, tr(p.choiceKey(choice))));
-                }
-                return options;
-            }, () -> store.get(p), v -> store.set(p, v));
-        };
+        }
+        if (param instanceof Param.Bool p) {
+            return new Toggle(() -> store.get(p), v -> store.set(p, v));
+        }
+        Param.Choice p = (Param.Choice) param;
+        return new Dropdown<>(() -> {
+            List<Dropdown.Option<String>> options = new ArrayList<>();
+            for (String choice : p.choices()) {
+                options.add(new Dropdown.Option<>(choice, tr(p.choiceKey(choice))));
+            }
+            return options;
+        }, () -> store.get(p), v -> store.set(p, v));
     }
 
     private static Text help(Param<?> param) {
-        Text range = switch (param) {
-            case Param.Float p -> tr("ui.shatter_gui.range", ParamUi.format(p, p.min()), ParamUi.format(p, p.max()),
-                    ParamUi.format(p, p.def()));
-            case Param.Int p -> tr("ui.shatter_gui.range", ParamUi.format(p, p.min()), ParamUi.format(p, p.max()),
-                    ParamUi.format(p, p.def()));
-            case Param.Bool p -> tr("ui.shatter_gui.default", tr(p.def() ? "options.on" : "options.off"));
-            case Param.Choice p -> tr("ui.shatter_gui.default", tr(p.choiceKey(p.def())));
-        };
+        Text range;
+        if (param instanceof Param.Float p) {
+            range = tr("ui.shatter_gui.range", ParamUi.format(p, p.min()), ParamUi.format(p, p.max()), ParamUi.format(p, p.def()));
+        } else if (param instanceof Param.Int p) {
+            range = tr("ui.shatter_gui.range", ParamUi.format(p, p.min()), ParamUi.format(p, p.max()), ParamUi.format(p, p.def()));
+        } else if (param instanceof Param.Bool p) {
+            range = tr("ui.shatter_gui.default", tr(p.def() ? "options.on" : "options.off"));
+        } else {
+            Param.Choice p = (Param.Choice) param;
+            range = tr("ui.shatter_gui.default", tr(p.choiceKey(p.def())));
+        }
         return Text.translatable(param.langKey() + ".tooltip").copy().append("\n").append(range);
     }
 
