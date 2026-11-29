@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
 public abstract class ServerTickMixin {
     @Inject(method = "tickServer", at = @At("HEAD"))
     private void shatterTest$waitForTheClient(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
-        Lockstep.serverTickStart(((MinecraftServer) (Object) this)::pollTask);
+        Lockstep.serverTickStart(((MinecraftServer) (Object) this)::managedBlock);
     }
 
     @Inject(method = "tickServer", at = @At("RETURN"))

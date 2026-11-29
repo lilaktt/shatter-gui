@@ -3,6 +3,7 @@ package net.shattergui.test.gt;
 import net.minecraft.client.Minecraft;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public final class Lockstep {
     private static final Object LOCK = new Object();
@@ -148,24 +149,22 @@ public final class Lockstep {
         }
     }
 
-    public static void serverTickStart(BooleanSupplier runTask) {
-        while (serverGated && stepping()) {
-            synchronized (LOCK) {
-                if (serverPermits > 0) {
-                    serverPermits--;
-                    return;
-                }
+    public static void serverTickStart(Consumer<BooleanSupplier> block) {
+        if (serverGated && stepping()) {
+            block.accept(Lockstep::takeServerPermit);
+        }
+    }
+
+    private static boolean takeServerPermit() {
+        synchronized (LOCK) {
+            if (!serverGated || !stepping()) {
+                return true;
             }
-            if (!runTask.getAsBoolean()) {
-                synchronized (LOCK) {
-                    try {
-                        LOCK.wait(5);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
+            if (serverPermits > 0) {
+                serverPermits--;
+                return true;
             }
+            return false;
         }
     }
 

@@ -4,9 +4,13 @@ import net.minecraft.server.MinecraftServer;
 import org.apache.commons.lang3.function.FailableConsumer;
 import org.apache.commons.lang3.function.FailableFunction;
 
-import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public final class TestServerContext {
+    private static final int TIMEOUT_SECONDS = 60;
+
     private final MinecraftServer server;
 
     TestServerContext(MinecraftServer server) {
@@ -35,9 +39,14 @@ public final class TestServerContext {
                 } catch (Throwable t) {
                     thrown[0] = t;
                 }
-            }).join();
-        } catch (CompletionException e) {
+            }).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
             thrown[0] = e.getCause();
+        } catch (TimeoutException e) {
+            throw new AssertionError("The server did not run a task within " + TIMEOUT_SECONDS + " s");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
         }
         if (thrown[0] != null) {
             throw (E) thrown[0];
