@@ -40,6 +40,10 @@ tasks.register('verifyDist') {
                             "-PdistJar=${jar.absolutePath}".toString(), "-PdistSpatial=${spatial}".toString(), '--no-daemon',
                             '--console=plain', '-PgameHeap=3G',
                             "-Dorg.gradle.daemon.registry.base=${new File(out, 'registry').absolutePath}".toString()]
+                def javaHome = project.findProperty("verifyJavaHome${mc.replace('.', '_')}")
+                if (javaHome) {
+                    args << "-PrunJavaHome=${javaHome}".toString()
+                }
                 println "verifyDist: ${jar.name} with Spatial GUI ${spatial}"
                 long begin = System.currentTimeMillis()
                 def process = new ProcessBuilder(args).directory(root).redirectErrorStream(true).redirectOutput(log).start()
