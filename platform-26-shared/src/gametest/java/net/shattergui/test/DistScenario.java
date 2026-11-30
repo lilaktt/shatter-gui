@@ -152,9 +152,15 @@ final class DistScenario {
             if (!(Boolean) closing.invoke(plane)) {
                 return 0L;
             }
-            Field field = plane.getClass().getDeclaredField("closeStartElapsed");
-            field.setAccessible(true);
-            return field.getLong(plane);
+            for (String name : net.shattergui.compat.spatial.SpatialGuiApi.CLOSE_START_FIELDS) {
+                try {
+                    Field field = plane.getClass().getDeclaredField(name);
+                    field.setAccessible(true);
+                    return field.getLong(plane);
+                } catch (NoSuchFieldException ignored) {
+                }
+            }
+            throw new NoSuchFieldException("closeStartElapsed or closeStartElapsedMs");
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
