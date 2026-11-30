@@ -4,7 +4,7 @@
 
 ### New Minecraft version: 1.21.1
 
-- Minecraft 1.21.1 (Fabric, Java 21, Fabric API 0.116): `shatter-gui-<version>+mc1.21.1-fabric.jar`, built from the same
+- Minecraft 1.21.1 and 1.21 (Fabric, Java 21): `shatter-gui-<version>+mc1.21.1-fabric.jar`, built from the same
   code as 26.x. All built-in and data effects, the effect editor with the real preview, opening and closing effects,
   fly-in from the container, reopening from the pieces, pieces over blocks or behind them, in water, behind the hand and
   the player model, walking bob, Iris + Sodium with shader packs, config, About, diagnostics and the 12 languages.
