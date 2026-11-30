@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### New Minecraft version: 1.21.1
+
+- Minecraft 1.21.1 (Fabric, Java 21, Fabric API 0.116): `shatter-gui-<version>+mc1.21.1-fabric.jar`, built from the same
+  code as 26.x. All built-in and data effects, the effect editor with the real preview, opening and closing effects,
+  fly-in from the container, reopening from the pieces, pieces over blocks or behind them, in water, behind the hand and
+  the player model, walking bob, Iris + Sodium with shader packs, config, About, diagnostics and the 12 languages.
+- Spatial GUI on 1.21.1: 1.8 to 1.12.0-hotfix. Versions 1.4–1.7.2 are not supported (see Known limitations).
+
+### Spatial GUI
+
+- Spatial GUI 1.12.0 and 1.12.0-hotfix work: they renamed two members the bridge uses, so it turned itself off and
+  Spatial GUI played its own close next to our effect (on 26.1.x, 26.2 and 26.3).
+
+### Inside
+
+- `core` compiles for Java 17 (for the coming 1.20.1 port); the platforms still use Java 21 or 25.
+- The shared 26.x game tests also run on 1.21.1 (a small replacement for Fabric's client game test API, which Fabric API
+  does not have for 1.21.1).
+- Building with Loom 1.15.5 no longer fails on 26.2 (lwjgl-freetype version).
+
 ## 0.2.0-beta — 2026-11-18
 
 ### New Minecraft versions: 26.2 and 26.3

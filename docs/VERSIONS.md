@@ -41,6 +41,7 @@ Modrinth, стабільні збірки, крім позначених. Це �
 | 26.1, 26.1.1 | 0.155.3+26.1.2 | 1.10.9 | 0.8.9 | 1.10.1 (код зібрано проти 1.8) | 18.0.2 | від 0.19.3 |
 | 26.2 | 0.161.0+26.2 | 1.11.4 | 0.9.2 | 1.10.1 | 20.0.3 | від 0.19.3 |
 | 26.3 | 0.165.2+26.3 | 1.11.7 | 0.9.2 | 1.10.1 | 21.0.0 | від 0.19.3 |
+| 1.21.1 | 0.116.17+1.21.1 | 1.8.8 | 0.6.13 | 1.8–1.12.0-hotfix (тести: 1.10.1, 1.11.1, 1.12.0-hotfix повністю; решта — verifyDist) | 11.0.3 | від 0.19.3 |
 
 Sodium від 0.8.10 вказує лише 26.1.2 (Fabric Loader відмовляє на 26.1 і 26.1.1), тому там інша пара, остання, що ці версії вказує. Версію Sodium
 брати ту, яку вимагає Iris у залежностях.
@@ -48,7 +49,12 @@ Sodium від 0.8.10 вказує лише 26.1.2 (Fabric Loader відмовл�
 Fabric Loader: мод стартує на 0.19.3 (перевірено запуском jar-а без Gradle). Spatial GUI 1.10.1 потребує YACL 3.9.7, а той — Loader новішого
 за 0.19.3; Iris 1.11.7 на 26.3 теж падає на 0.19.3, хоч заявляє `>=0.12.3`. З цими модами тести йдуть на 0.20.1.
 
-Spatial GUI: мод не компілюється проти нього й не перевіряє номер версії. На старті `SpatialGuiProbe` читає байткод класів
+Spatial GUI: мод не компілюється проти нього й не перевіряє номер версії. На 1.21.1 і 1.20.1 класи Spatial GUI в проді
+посилаються на класи гри через intermediary; probe перекладає імена `PoseStack`, `Screen`, `TextureTarget` через
+`MappingResolver`. Версії для 1.21.1 і 1.20.1: 1.8–1.12.0-hotfix працюють з мостом; 1.4–1.7.2 (вересень–жовтень 2026) не мають
+анімації закриття площини й її прозорості (`closeStartElapsed`, `closeDurationMs`, `getFadeAlpha`, `isClosing`), через які міст
+забирає закриття й відкриття, тому міст для них вимикається з причиною в лозі, а Shatter GUI грає звичайні плоскі ефекти.
+1.12.0 перейменувала `closeStartElapsed` → `closeStartElapsedMs` і `setScreenOpenTime` → `setScreenOpenTimeMs`; підтримуються обидві назви. На старті `SpatialGuiProbe` читає байткод класів
 Spatial GUI (без їх завантаження) і шукає: `SpatialGUIClient.renderer()/isEnabled()/get|setEffectiveFirstPersonMode`,
 у класі рендерера `getHookedScreen()`, геттер площини (тип із полями `WORLD_POSE_STACK`, `closeStartElapsed`, `closeDurationMs`
 і методами `computeScreenPose(PoseStack, boolean)`, `getFadeAlpha`, `updateQuadBasis`, `getQuadBasis`, `getCylinderBasis`,

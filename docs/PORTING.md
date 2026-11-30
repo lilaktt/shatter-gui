@@ -1,13 +1,12 @@
 # Портування на інші версії Minecraft і завантажувачі
 
-Стан на 3.11.2026, гілка `multiversion`. Опублікована версія — 26.1.2 Fabric; її поведінка не змінювалась (перевірка —
-в кінці). Перша ціль портування — 1.21.1 Fabric: у роботі (закриття зі склом, захоплення, рендер, зіткнення, «поверх блоків» і
-власний тестовий харнес готові; решта ефектів, редактор, інтеграції — далі; NOTES.md, «1.21.1 Fabric»).
+Стан на 29.11.2026. Підтримуються 26.1.x, 26.2, 26.3 і 1.21.1 (Fabric); 1.21.1 збирається з тих самих спільних джерел,
+що й 26.x (розділ «1.21.1» нижче). Наступна ціль — 1.20.1.
 
 ## Структура
 
 ```
-core/              чиста логіка: без Minecraft, без завантажувача (Java 21, лише Gson і SLF4J)
+core/              чиста логіка: без Minecraft, без завантажувача (компілюється з --release 17; Gson, SLF4J, ASM)
   src/main/java      пакети net.shattergui.* (ті самі імена, що й раніше), інтерфейси платформи — net.shattergui.platform
   src/main/resources assets/shatter_gui: мови, ефекти, шаблони, приклади, themes.json, іконка
   src/contract/java  контракт PlatformScreen: компілюється лише з core, у jar не потрапляє
@@ -16,7 +15,7 @@ platform-26-shared/ спільний код усіх 26.x: усе, що зале
 platform-26/       Minecraft 26.1.x + Fabric (один jar для 26.1, 26.1.1, 26.1.2; компілюється проти 26.1.2): адаптери
 platform-26.2/     Minecraft 26.2 + Fabric: адаптери, source-renames.txt
 platform-26.3/     Minecraft 26.3 + Fabric: адаптери, source-renames.txt
-platform-1.21.1/   Minecraft 1.21.1 + Fabric: порт у роботі; тести — власний харнес (src/gametest)
+platform-1.21.1/   Minecraft 1.21.1 + Fabric: спільні джерела 26.x + свої адаптери; ті самі тести через власний каркас
 ```
 
 Core не має власного jar: кожен platform-модуль компілює `core/src/main/java` ще раз разом зі своїм кодом (своя Java,
@@ -174,37 +173,35 @@ Core не має власного jar: кожен platform-модуль комп
 `platform-common` для версій із тим самим API світу (або в core з `ShardRenderer`/`ParticleSpawner`/`SoundPlayer`
 як повними інтерфейсами).
 
-## 1.21.1: що відомо і що найризикованіше
+## 1.21.1: ті самі джерела, власні адаптери (29.11.2026)
 
-Перевірено за офіційними мапінгами Mojang 1.21.1 (`client.txt` з piston-meta) і `javap` 26.1.2:
+`platform-1.21.1` не має власної копії логіки. Збірка (`gradle/shared-sources.gradle`) бере `platform-26-shared/src/main` і
+`src/gametest`, проганяє їх через `source-renames.txt` (+ `source-renames-gametest.txt` для тестів) і кладе в
+`build/generated/shared/<частина>/<тип>`. Файл модуля з тим самим шляхом **заміняє** спільний, `shared-excludes.txt` прибирає
+спільні файли, яких 1.21.1 не потрібно (міксини двофазного GUI 26.x). Правило без дужок — ціле слово (і з крапками, і зі
+слешами в рядках міксинів), правило з `(` або з крапкою на початку — буквальна заміна; стрілка — останнє ` -> ` у рядку.
 
-| Тема | 26.1.2 | 1.21.1 | Наслідок |
-|---|---|---|---|
-| Малювання GUI | `Screen#extractRenderState(GuiGraphicsExtractor…)`, `GuiRenderState`, страти, `GuiElementRenderState` | `Screen#render(GuiGraphics…)`, малює одразу; `GuiGraphics#flush` | `GuiDrawing121` готовий, крім трикутників з текстурою (прев'ю): потрібен `BufferBuilder` + `RenderSystem` |
-| Захоплення | `GpuDevice`, `CommandEncoder`, `GpuTexture`, `copyTextureToTexture` | нічого з цього немає; `RenderTarget`/`TextureTarget` на OpenGL | `ScreenCapture`/`CapturePool`/`RealPreview` — переписати (блит між framebuffer-ами) |
-| Свій конвеєр | `RenderPipeline` + `RenderPipelines#register`, `RenderSetup` | `RenderPipelines` немає; `com.mojang.blaze3d.pipeline.RenderPipeline` — інший клас (черга викликів); `RenderType.create` + шейдер | `ShardRenderTypes` — інакше; премультиплікований блендинг через `RenderStateShard` |
-| Рендер світу | `LevelRenderEvents.COLLECT_SUBMITS`, `SubmitNodeCollector`, `ProjectionMatrixBuffer` | немає; `WorldRenderEvents` Fabric (є в 0.116.17, перевірено) | `ShardRenderer`, `OnTopPass` — переписати |
-| Введення | `KeyEvent`, `MouseButtonEvent` (з подвійним кліком), `CharacterEvent` (кодова точка) | числа; подвійного кліку немає; `charTyped(char, int)` — UTF-16 одиниці | `Input121` готовий; подвійний клік і символи поза BMP — дописати |
-| Клавіші | `KeyMapping.Category.register(Identifier)`, `KeyMappingHelper` | категорія — рядок, `KeyBindingHelper` (є в Fabric API 0.116.17+1.21.1, перевірено в jar) | заглушка |
-| Ігрові тести | `fabric-client-gametest-api-v1` (усі 30 сценаріїв `src/gametest`) | у Fabric API 0.116.17+1.21.1 цього модуля немає (перевірено: жодного класу gametest у jar) | тести 1.21.1 — інший запуск (свій харнес на `ClientTickEvents` або ручна перевірка) |
-| Ідентифікатори | `Identifier`, `Registry#getValue`, `ResourceKey#identifier` | `ResourceLocation`, `Registry#get`, `ResourceKey#location` | механічно (зроблено в заглушці) |
-| Текстури | `NativeImage#getPixel/setPixel` — ARGB | `getPixelRGBA/setPixelRGBA` — ABGR | у `PlatformImpl` 1.21.1 — обмін R↔B |
-| Частинки | `SingleQuadParticle.alpha` | `Particle.alpha` | ціль accessor-а інша |
-| Повідомлення | `Player#sendOverlayMessage` | `displayClientMessage(…, true)` | зроблено |
-| `Util` | `net.minecraft.util.Util` | `net.minecraft.Util` | зроблено |
-| Spatial GUI | 1.8/1.9 для 26.1.x | на Modrinth є 1.8, 1.9, 1.9.1 для 1.21.1 (Fabric і NeoForge) — окремі jar-и | звірити поля й методи javap-ом, як для 26.1 (NOTES.md, «Spatial GUI: розслідування») |
+Що 1.21.1 заміняє (усе в `platform-1.21.1/src/main/java`):
 
-Найризикованіше: захоплення кадру й рендер уламків. У 26.1 вони спираються на GPU-абстракцію (`GpuDevice`,
-`CommandEncoder`, двоетапний GUI), якої в 1.21.1 немає зовсім — це не правка імен, а новий код з новими пастками
-(порядок кадру, коли GUI вже намальовано, премультиплікований альфа, v-інверсія, Iris). Друге — mixin-и в
-`Minecraft#setScreen` і `GameRenderer#render`: їхні точки ін'єкції треба знаходити заново по байткоду 1.21.1. Третє —
-перевірка: у Fabric API для 1.21.1 немає клієнтських ігрових тестів, тож автоматична сітка безпеки, на якій тримається
-26.1.2 (повний прогін, crawler, мови, скріншоти), для 1.21.1 відсутня, доки не буде свого харнесу.
+| Шар | Файли | Як на 1.21.1 |
+|---|---|---|
+| Адаптер гри | `platform/impl/Mc26` (та сама назва, що в 26.x) | `Minecraft#screen`, FOV через `GameRenderer#getFov` (invoker), `GlUtil` для діагностики |
+| UI-адаптери | `platform/impl/*26`, `PlatformScreen`, `impl/input/*` | імена 26.x, щоб спільні `ScreenIcons`, `PlatformImpl` компілювались без змін; записи подій вводу 26.x для тестів |
+| Захоплення | `capture/ScreenCapture`, `CapturePool`, `TextureFormat` (заглушка) | старий екран малюється в `TextureTarget` (без читання з GPU), межі — `BufferBuilderMixin`, альфа — `GlStateManagerMixin`; копія площини Spatial — blit FBO→FBO |
+| Рендер | `render/OnTopPass`, `ShardRenderTypes`, `FrameHooks`, `LevelRenderContext`, `SubmitNodeCollector`, `GpuBufferSlice` | спільні `ShardRenderer` і `DecorRenderer` працюють через тонкі класи з іменами API 26.x; «у світі» малюється на `WorldRenderEvents.AFTER_ENTITIES` (до води), поверх — на `END` (до руки, яку гра малює з чистою глибиною); перший кадр закриття — одразу після захоплення перед HUD; відкриття — після `Screen#renderWithTooltip` |
+| Шви | `fly/FlatPose` (`PoseStack`), `fly/ScreenInputBlock` (без drag у Fabric API 0.116) | |
+| Прев'ю | `ui/preview/RealPreview` | екран малюється у власний `TextureTarget` перед HUD |
+| Spatial GUI | `compat/spatial/SpatialGuiProbe` | імена класів гри перекладаються з intermediary через `MappingResolver`: у проді дескриптори класів Spatial — intermediary |
+| Міксини | `mixin/*` | `ScreenChangeMixin` (як у 26.1), `GameRendererMixin` (HUD, після екрана, радіус розмиття в `processBlurEffect`), `ScreenMixin` (`render*Background` 1.21.1) |
 
-Порядок портування 1.21.1: (1) `ShardRenderTypes` + `ShardRenderer` без «поверх блоків» → (2) `ScreenCapture`
-(GL-блит) → (3) mixin-и тригера → (4) ефекти (копія з 26 + точкові правки частинок/звуків) → (5) `OnTopPass`, Spatial GUI,
-справжнє прев'ю. Ігрові тести: спершу простий власний харнес (сценарії на `ClientTickEvents` + скріншоти через
-`Screenshot`), бо API клієнтських тестів Fabric для 1.21.1 немає.
+Тести: Fabric API для 1.21.1 не має клієнтських gametest, тому `platform-1.21.1/src/gametest/.../gt` відтворює ту підмножину
+API, яку беруть спільні сценарії (`ClientGameTestContext`, `TestInput`, `TestSingleplayerContext`, …), з тією самою моделлю,
+що у Fabric: тест у своєму потоці, клієнт зупиняється на початку кожного `Minecraft#tick`, рівно один тік на кадр, розмір
+вікна підміняється без зміни вікна ОС, фокус вікна вважається наявним. На 1.21.1 `partialTick` у кроковому режимі
+фіксовано 0 (у 26.x він залежить від реального часу). Заміняються лише `McTest`, `Pixels`, `FrameView`.
+
+Для 1.20.1: той самий механізм; додатково Java 17 (`core` уже компілюється з `--release 17`; спільний код 26.x ще має 5
+switch-шаблонів і `Math.clamp` — див. NOTES.md, «Java 17»).
 
 ## Усі 26.1.x одним jar
 

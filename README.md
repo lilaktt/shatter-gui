@@ -4,7 +4,7 @@
 ![The vortex effect](gifs/vortex.gif)
 ![The visual effect editor](gifs/editor.gif)
 
-A client-side Fabric mod for Minecraft 26.1.x, 26.2 and 26.3. When you close an interface (chest, furnace, inventory, pause menu…)
+A client-side Fabric mod for Minecraft 26.1.x, 26.2, 26.3 and 1.21.1. When you close an interface (chest, furnace, inventory, pause menu…)
 its last frame breaks into pieces that live in the world: glass shards, fire, ice, sand, confetti, a portal vortex…
 Effects can also play backwards when you open an interface, so it gathers from its pieces.
 
@@ -38,7 +38,12 @@ effect editor.
 
 ## Requirements
 
-Minecraft 26.1, 26.1.1 or 26.1.2 (one jar, `+mc26.1`), 26.2 (`+mc26.2`) or 26.3 (`+mc26.3`), on OpenGL or Vulkan. Fabric Loader ≥ 0.19.3, Fabric API, Java 25. Optional: Mod Menu, Spatial GUI, Iris + Sodium (Spatial GUI 1.10.1, 1.11.0 and 1.11.1 are tested; they, and Iris on 26.3, need a Fabric Loader newer than 0.19.3; 0.20.1 works).
+- Minecraft 26.1, 26.1.1 or 26.1.2 (one jar, `+mc26.1`), 26.2 (`+mc26.2`) or 26.3 (`+mc26.3`), on OpenGL or Vulkan.
+  Fabric Loader ≥ 0.19.3, Fabric API, Java 25. Optional: Mod Menu, Spatial GUI, Iris + Sodium (Spatial GUI 1.10.1,
+  1.11.0, 1.11.1 and 1.12.0-hotfix are tested; they, and Iris on 26.3, need a Fabric Loader newer than 0.19.3; 0.20.1
+  works).
+- Minecraft 1.21.1 (`+mc1.21.1`). Fabric Loader ≥ 0.19.3, Fabric API 0.116 (tested with 0.116.17), Java 21. Optional:
+  Mod Menu, Spatial GUI 1.8 to 1.12.0-hotfix, Iris + Sodium (tested: Iris 1.8.8 + Sodium 0.6.13).
 
 ## Configuration
 
@@ -105,6 +110,12 @@ the mod: General tab → About.
   game (F3+T, changing resource packs), without the mod too: 20 reloads in a world on Intel RaptorLake-S (OpenGL, driver
   32.0.101.7026) crashed 5 times with Fabric API only and 2 times with Fabric API + Shatter GUI, always at "Reloading
   ResourceManager". It is not caused by the mod; start the game again.
+- Minecraft 1.21.1 with Spatial GUI 1.4 to 1.7.2: these old versions have no closing animation or fade of their plane,
+  which the bridge takes over, so the bridge stays off (the reason is in the game log and in About) and closing a screen
+  shown by Spatial GUI plays the normal flat effect. Spatial GUI 1.8 and newer are supported.
+- Minecraft 1.21.1: Spatial GUI there has no blur pass of its own (`WorldBlurRenderer.applyBlur`), so nothing is held back
+  while the pieces gather on its plane; the vanilla menu blur still fades in with the opening. During a fly-in only clicks,
+  releases and scrolling are blocked: Fabric API for 1.21.1 has no drag event (a drag needs a click, which is blocked).
 - Validation messages of the effect format (with JSON paths) are in English.
 - "Darken" overlays are drawn as normal blending with shader packs.
 
@@ -117,19 +128,21 @@ the mod: General tab → About.
 ./gradlew runClientGameTest -PspatialGui=1.10.1 -PmodMenu
 ./gradlew runClientGameTest -Pshaders -PshaderPack=C:/path/to/Pack.zip
 ./gradlew runClientGameTest -PtestOnly=lang -Plang=ja_jp   # one language at GUI scales 1–4, screenshots lang_ja_…
-./gradlew build -Pmc=1.21.1     # the 1.21.1 port (a stub so far)
+./gradlew build -Pmc=1.21.1     # 1.21.1
+./gradlew :platform-1.21.1:runClientTest -Pmc=1.21.1 -PrunJavaHome=/path/to/java21   # the same game tests on 1.21.1
 ./gradlew runVersionMatrix --no-daemon -PshaderPack=C:/path/to/Pack.zip   # a short test set on every version, for the night
 ./gradlew verifyDist --no-daemon   # the dist/ jars themselves with Spatial GUI, see below (long)
 ```
 
 Take jars only from `dist/`, made by `./gradlew dist`: it runs the unit tests, builds 26.1.x, 26.2 and 26.3 one after another
-from a clean state and writes their SHA-256 sums. Game tests run from the compiled classes, not from a jar, so any jar left
+from a clean state (1.21.1 through `remapJar`) and writes their SHA-256 sums. Game tests run from the compiled classes, not from a jar, so any jar left
 somewhere under `build/` is not what was tested. Each jar carries the commit and build time (`-dirty` when the tree had
 uncommitted changes): in its manifest, in the game log at start (`Shatter GUI for Minecraft …, build …`), in Settings →
 About and in "Copy diagnostics".
 
 `./gradlew verifyDist` tests the jars, not the classes: for every jar in `dist/` and every Spatial GUI version in
-`-PverifySpatial` (default `1.11.0,1.10.1,1.11.1`) it starts the game with a clean `mods/` folder that holds only that jar,
+`-PverifySpatial` (default `1.11.0,1.10.1,1.11.1,1.12.0-hotfix` for 26.x and every supported version, 1.8 to
+1.12.0-hotfix, for 1.21.1) it starts the game with a clean `mods/` folder that holds only that jar,
 Fabric API, Spatial GUI and YACL (the mod's own classes and the Fabric API modules are taken off the classpath), checks
 that the Spatial GUI bridge is on, that closing a furnace and the inventory plays our effect and that Spatial GUI does not
 play its own closing plane next to it. Results, game logs and screenshots go to `build/verify-dist/` (`summary.md`).
@@ -139,10 +152,10 @@ A run takes about two minutes per jar and Spatial GUI version, so it is not part
 The Spatial GUI bridge does not check version numbers: at start the mod reads Spatial GUI's classes and enables the
 bridge only if the methods and fields it uses are there (the 3D plane, its texture, its close animation). The game log has
 one line about it, e.g. `Spatial GUI: 1.11.0, bridge enabled, plane WorldScreenRenderer via getWorldScreenRenderer(), …`
-or `Spatial GUI: 1.12.0, bridge disabled, this version lacks: …`; the same is shown in small print in About and in
+or `Spatial GUI: 1.7.2, bridge disabled, this version lacks: …`; the same is shown in small print in About and in
 "Copy diagnostics". When the bridge is off, closing a screen shown by Spatial GUI plays the normal flat effect.
 
-The shared code (`core`, no Minecraft; `platform-26-shared`, all of 26.x) and one module per Minecraft version
+The shared code (`core`, no Minecraft; `platform-26-shared`, all of 26.x and, through renames, 1.21.1) and one module per Minecraft version
 (`platform-*`) are described in `docs/PORTING.md`, the versions in `docs/VERSIONS.md`, the last results in
 `docs/TEST_MATRIX.md`.
 
