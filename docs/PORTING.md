@@ -33,7 +33,7 @@ Core не має власного jar: кожен platform-модуль комп
 екранами гри з тими самими іменами. Рішення — «expect/actual»: core-класи наслідують `net.shattergui.platform.PlatformScreen`,
 якого в core немає. Кожна платформа дає свій клас з цим іменем поверх свого `Screen`
 (`platform-26/.../PlatformScreen.java`, `platform-1.21.1/.../PlatformScreen.java`), що перекладає кадр і введення гри
-на мову core (`renderUi(GuiDrawing…)`, `uiMouseClicked(x, y, button, doubleClick)`, `uiKeyPressed(KeyInput)` …).
+на мову core (`renderUi(GuiDrawing…)`, `uiMouseClicked(x, y, button)`, `uiKeyPressed(KeyInput)` …).
 Що саме core може використовувати з цього класу, задає копія-контракт у `core/src/contract/java`: core компілюється
 лише проти неї.
 

@@ -22,7 +22,7 @@ public abstract class PlatformScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
-        return uiMouseClicked(x, y, button, false);
+        return uiMouseClicked(x, y, button);
     }
 
     @Override
@@ -46,7 +46,7 @@ public abstract class PlatformScreen extends Screen {
     }
 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return uiMouseClicked(event.x(), event.y(), event.button(), doubleClick);
+        return uiMouseClicked(event.x(), event.y(), event.button());
     }
 
     public boolean mouseReleased(MouseButtonEvent event) {
@@ -67,7 +67,7 @@ public abstract class PlatformScreen extends Screen {
 
     protected abstract void renderUi(GuiDrawing drawing, int mouseX, int mouseY, float partialTick);
 
-    protected abstract boolean uiMouseClicked(double x, double y, int button, boolean doubleClick);
+    protected abstract boolean uiMouseClicked(double x, double y, int button);
 
     protected abstract boolean uiMouseReleased(double x, double y, int button);
 

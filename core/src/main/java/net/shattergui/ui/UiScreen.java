@@ -22,6 +22,8 @@ public abstract class UiScreen extends PlatformScreen {
     private final List<Overlay> overlays = new ArrayList<>();
     private Widget focused;
     private Widget pressed;
+    private final DoubleClick doubleClick = new DoubleClick();
+    private Overlay clickOverlay;
     private Widget lastHovered;
     private double hoverSince;
     private final Anim tooltipAlpha = new Anim(0f, 12f);
@@ -408,12 +410,18 @@ public abstract class UiScreen extends PlatformScreen {
     }
 
     @Override
-    protected boolean uiMouseClicked(double mx, double my, int button, boolean doubleClick) {
+    protected boolean uiMouseClicked(double mx, double my, int button) {
         if (tooSmall() || !MouseGuard.valid(mx, my)) {
+            doubleClick.reset();
             return true;
         }
         keyboardFocus = false;
         Overlay top = topOverlay();
+        boolean twice = doubleClick.press(System.nanoTime() / 1_000_000L, mx, my, button);
+        if (twice && top != clickOverlay) {
+            return true;
+        }
+        clickOverlay = top;
         if (top != null) {
             if (top.hit(mx, my) == null && !top.ownsClick(mx, my)) {
                 guard(top, "outside click", () -> {
@@ -434,7 +442,7 @@ public abstract class UiScreen extends PlatformScreen {
             }
         }
         setFocus(focusTarget);
-        if (doubleClick && button == 0) {
+        if (twice && button == 0) {
             for (Widget w = hit; w != null; w = w.parent) {
                 Widget target = w;
                 if (w.enabled && guard(w, "double click", () -> target.doubleClicked(mx, my))) {
@@ -469,6 +477,7 @@ public abstract class UiScreen extends PlatformScreen {
 
     @Override
     protected boolean uiMouseDragged(double x, double y, int button, double dx, double dy) {
+        doubleClick.moved(x, y);
         if (pressed != null) {
             if (!MouseGuard.valid(x, y)) {
                 cancelPress();
@@ -488,6 +497,7 @@ public abstract class UiScreen extends PlatformScreen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+        doubleClick.reset();
         if (!MouseGuard.valid(mx, my) || !Double.isFinite(vertical)) {
             return true;
         }

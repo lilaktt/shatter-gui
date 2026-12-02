@@ -325,6 +325,9 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                 if (chosen.contains("choose")) {
                     ChooseScenario.run(context, this::check, context::takeScreenshot, prefix + "choose");
                 }
+                if (chosen.contains("doubleclick")) {
+                    DoubleClickScenario.run(context, this::check, context::takeScreenshot, prefix + "doubleclick");
+                }
                 if (chosen.contains("quickshots")) {
                     if (spatial) {
                         QuickShotsScenario.run(context, "spatial_third", ShatterClientGameTest::furnace);
@@ -421,6 +424,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
         config.disabledScreens.clear();
 
         ChooseScenario.run(context, this::check, context::takeScreenshot, prefix + "choose");
+        DoubleClickScenario.run(context, this::check, context::takeScreenshot, prefix + "doubleclick");
 
         for (int i = 0; i < 30; i++) {
             context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));

@@ -26,7 +26,7 @@ public abstract class PlatformScreen {
 
     protected abstract void renderUi(GuiDrawing drawing, int mouseX, int mouseY, float partialTick);
 
-    protected abstract boolean uiMouseClicked(double x, double y, int button, boolean doubleClick);
+    protected abstract boolean uiMouseClicked(double x, double y, int button);
 
     protected abstract boolean uiMouseReleased(double x, double y, int button);
 
