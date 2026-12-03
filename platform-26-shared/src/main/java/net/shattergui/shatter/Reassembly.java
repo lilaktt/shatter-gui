@@ -1,5 +1,6 @@
 package net.shattergui.shatter;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -205,7 +206,7 @@ public final class Reassembly {
         }
         OpenAssemble.start(screen, spatial);
         OpenAssemble.waveStarted(duration);
-        ShatterProfiler.beginOpen(ScreenRules.keys(screen).getFirst(), "reassemble", measured);
+        ShatterProfiler.beginOpen(ScreenRules.keys(screen).get(0), "reassemble", measured);
         ShatterProfiler.openValue("open.reassemble", measured + ", " + duration + " ticks"
                 + (spatial ? ", onto the Spatial GUI plane" : ""));
         return decide(true, measured + ", " + duration + " ticks");
@@ -349,7 +350,7 @@ public final class Reassembly {
                 alpha = start.gone ? Reassemble.appear(e) : Reassemble.alpha(start.alpha, e);
             }
             alpha *= wave.fade();
-            out.set((Math.round(Math.clamp(alpha, 0f, 1f) * 255) << 24) | 0xFFFFFF);
+            out.set((Math.round(Clamp.of(alpha, 0f, 1f) * 255) << 24) | 0xFFFFFF);
             out.lightAge = LIGHT_EASE_TICKS * (1f - e);
         }
 

@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -214,7 +215,7 @@ final class FxEditorScenario {
             context.runOnClient(mc -> Mc26.setScreen(null));
             context.waitTicks(2);
             String running = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                    : ShardManager.batches().getLast().effect().id());
+                    : Lists.last(ShardManager.batches()).effect().id());
             for (int t : new int[]{10, 25, 40}) {
                 context.waitTicks(t == 10 ? 8 : 15);
                 shot.accept(name + "_furnace_t" + t);

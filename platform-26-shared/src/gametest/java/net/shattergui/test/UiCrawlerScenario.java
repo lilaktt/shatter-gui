@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
@@ -424,7 +425,7 @@ final class UiCrawlerScenario {
                     if (!s.hasOverlay()) {
                         return;
                     }
-                    UiScreen.Overlay o = s.overlays().getLast();
+                    UiScreen.Overlay o = Lists.last(s.overlays());
                     double x = o.x + o.w * f[0] / 100.0;
                     double y = o.y + o.h * f[1] / 100.0;
                     s.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
@@ -434,7 +435,7 @@ final class UiCrawlerScenario {
                 context.waitTicks(3);
                 context.runOnClient(mc -> {
                     if (Mc26.screen() instanceof UiScreen s && s.hasOverlay()
-                            && s.overlays().getLast() instanceof net.shattergui.ui.ConfirmDialog) {
+                            && Lists.last(s.overlays()) instanceof net.shattergui.ui.ConfirmDialog) {
                         s.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
                     }
                 });

@@ -1,5 +1,6 @@
 package net.shattergui.effect;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.shattergui.debug.ShatterProfiler;
@@ -229,10 +230,10 @@ public final class ReversedEffect implements ShatterEffect {
         }
 
         void tint(int index, int age, float partialTick, ShardTint out) {
-            Frame a = frames[Math.clamp(age - 1, 0, length)][index];
+            Frame a = frames[Clamp.of(age - 1, 0, length)][index];
             Frame b = frames[Math.min(age, length)][index];
             float t = age >= 1 && age <= length ? partialTick : 1f;
-            float shown = Math.clamp(age - 1 + partialTick, 0f, length);
+            float shown = Clamp.of(age - 1 + partialTick, 0f, length);
             float fadeIn = Math.min(1f, shown / Math.max(1f, length * FADE_IN));
             fadeIn = fadeIn * fadeIn * (3 - 2 * fadeIn);
             out.center = scaleAlpha(lerpColor(a.center, b.center, t), fadeIn);

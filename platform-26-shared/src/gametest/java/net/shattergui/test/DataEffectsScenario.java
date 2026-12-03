@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -168,7 +169,7 @@ final class DataEffectsScenario {
         context.runOnClient(mc -> Mc26.setScreen(null));
         context.waitTicks(2);
         String running = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                : ShardManager.batches().getLast().effect().id());
+                : Lists.last(ShardManager.batches()).effect().id());
         int shards = context.computeOnClient(mc -> ShardManager.liveShardCount());
         int waited = 2;
         int peakSprites = 0;

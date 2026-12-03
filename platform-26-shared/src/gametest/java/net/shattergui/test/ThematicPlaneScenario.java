@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -96,7 +97,7 @@ final class ThematicPlaneScenario {
         context.runOnClient(mc -> Mc26.setScreen(null));
         context.waitTicks(2);
         String ran = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                : ShardManager.batches().getLast().effect().id());
+                : Lists.last(ShardManager.batches()).effect().id());
         waitClear(context);
         context.waitTicks(3);
         List<FrameAudit.Frame> frames = context.computeOnClient(mc -> FrameAudit.since(closed));
@@ -113,7 +114,7 @@ final class ThematicPlaneScenario {
                 ran, frames.size(), drawn, bad);
         check.accept(bad == null, "thematic " + name + ": only our effect may show the closed interface, " + bad);
         check.accept(drawn > 0 && !"none".equals(ran), "thematic " + name + ": the effect " + ran + " must run and draw");
-        check.accept(frames.getLast().instances() == 0, "thematic " + name + ": nothing left after the effect");
+        check.accept(Lists.last(frames).instances() == 0, "thematic " + name + ": nothing left after the effect");
     }
 
     private static void waitClear(ClientGameTestContext context) {

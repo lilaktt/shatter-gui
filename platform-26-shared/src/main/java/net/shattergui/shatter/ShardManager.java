@@ -1,5 +1,6 @@
 package net.shattergui.shatter;
 
+import net.shattergui.Clamp;
 import com.mojang.blaze3d.textures.TextureFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -124,7 +125,7 @@ public final class ShardManager {
         }
 
         public float fade(float partialTick) {
-            return hurried() ? Math.clamp((hurryLeft - partialTick) / hurryTotal, 0f, 1f) : 1f;
+            return hurried() ? Clamp.of((hurryLeft - partialTick) / hurryTotal, 0f, 1f) : 1f;
         }
 
         public Identifier texture() {
@@ -297,7 +298,7 @@ public final class ShardManager {
     public static CapturePool.Slot acquireSlot(int width, int height, TextureFormat format) {
         CapturePool.Slot slot = CapturePool.acquire(width, height, format);
         while (slot == null && !BATCHES.isEmpty()) {
-            Batch dropped = BATCHES.removeFirst();
+            Batch dropped = BATCHES.remove(0);
             dispose(dropped);
             CapturePool.release(dropped.slot);
             slot = CapturePool.acquire(width, height, format);

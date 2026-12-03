@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.Screen;
 import net.shattergui.ShatterGuiClient;
@@ -129,7 +130,7 @@ final class BundledEffectsScenario {
         context.runOnClient(mc -> Mc26.setScreen(null));
         context.waitTicks(2);
         String running = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                : ShardManager.batches().getLast().effect().id());
+                : Lists.last(ShardManager.batches()).effect().id());
         waitUntilClear(context, 400);
         return running;
     }
@@ -153,7 +154,7 @@ final class BundledEffectsScenario {
         context.runOnClient(mc -> Mc26.setScreen(null));
         context.waitTicks(2);
         String running = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                : ShardManager.batches().getLast().effect().id());
+                : Lists.last(ShardManager.batches()).effect().id());
         int shards = context.computeOnClient(mc -> ShardManager.liveShardCount());
         int waited = 2;
         for (float f : new float[]{0.15f, 0.45f, 0.75f}) {
@@ -178,7 +179,7 @@ final class BundledEffectsScenario {
         context.waitTicks(2);
         boolean hidden = context.computeOnClient(mc -> OpenAssemble.hides(Mc26.screen()));
         String running = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                : ShardManager.batches().getLast().effect().id());
+                : Lists.last(ShardManager.batches()).effect().id());
         int waited = 2;
         for (float f : new float[]{0.2f, 0.5f, 0.85f}) {
             int at = Math.max(waited + 1, Math.round(duration * f));

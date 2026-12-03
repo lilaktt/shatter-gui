@@ -44,7 +44,7 @@ public final class ScreenRules {
                 return;
             }
         }
-        SEEN.putIfAbsent(keys.getFirst(), screen.getClass().getSimpleName());
+        SEEN.putIfAbsent(keys.get(0), screen.getClass().getSimpleName());
         ScreenCatalog.record(screen, keys);
     }
 

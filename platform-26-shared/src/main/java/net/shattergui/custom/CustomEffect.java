@@ -104,7 +104,7 @@ public final class CustomEffect implements ShatterEffect {
         Extras(ShatterWave inner, ShardSource source, List<ShardInstance> shards) {
             this.inner = inner;
             this.random = source.random();
-            this.last = shards.isEmpty() ? Vec3.ZERO : position(shards.getFirst());
+            this.last = shards.isEmpty() ? Vec3.ZERO : position(shards.get(0));
         }
 
         @Override

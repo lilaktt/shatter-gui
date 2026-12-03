@@ -1,5 +1,6 @@
 package net.shattergui.effect;
 
+import net.shattergui.Clamp;
 import net.minecraft.util.RandomSource;
 import net.shattergui.shatter.ShardInstance;
 import net.shattergui.shatter.ShardMesh;
@@ -34,6 +35,6 @@ final class ShardMotion {
     }
 
     static int white(float alpha) {
-        return (Math.round(Math.clamp(alpha, 0f, 1f) * 255) << 24) | 0xFFFFFF;
+        return (Math.round(Clamp.of(alpha, 0f, 1f) * 255) << 24) | 0xFFFFFF;
     }
 }

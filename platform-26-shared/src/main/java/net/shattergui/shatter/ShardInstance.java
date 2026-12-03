@@ -1,5 +1,6 @@
 package net.shattergui.shatter;
 
+import net.shattergui.Clamp;
 import net.shattergui.platform.impl.Mc26;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -248,11 +249,11 @@ public final class ShardInstance {
             return 1f;
         }
         float span = Math.max(1, lifetime - fadeStart);
-        return Math.clamp(1f - (t - fadeStart) / span, 0f, 1f);
+        return Clamp.of(1f - (t - fadeStart) / span, 0f, 1f);
     }
 
     public float progress(float partialTick) {
-        return Math.clamp((age + partialTick) / lifetime, 0f, 1f);
+        return Clamp.of((age + partialTick) / lifetime, 0f, 1f);
     }
 
     public void tickStatic() {
@@ -330,7 +331,7 @@ public final class ShardInstance {
 
     private void topple(ClientLevel level) {
         Vector3f facing = rot.transform(normal, scratch);
-        float up = Math.clamp(Math.abs(facing.y), 0f, 1f);
+        float up = Clamp.of(Math.abs(facing.y), 0f, 1f);
         if (up < 0.9999f) {
             facing.cross(facing.y >= 0f ? UP : DOWN, axis);
             float length = axis.length();

@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Clamp;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.shattergui.ShatterGuiClient;
@@ -160,15 +161,15 @@ final class FullFrame {
         int b = b(c);
         int lo = Math.min(r, b);
         int hi = Math.max(r, b);
-        double strength = Math.clamp((lo - g * 1.5 - 20) / 60.0, 0, 1);
-        double balance = hi == 0 ? 0 : Math.clamp(1 - (hi - lo) / (0.5 * hi), 0, 1);
+        double strength = Clamp.of((lo - g * 1.5 - 20) / 60.0, 0, 1);
+        double balance = hi == 0 ? 0 : Clamp.of(1 - (hi - lo) / (0.5 * hi), 0, 1);
         return strength * balance;
     }
 
     static double redWeight(int c) {
         int r = r(c);
         int other = Math.max(g(c), b(c));
-        return Math.clamp((r - other * 1.6 - 15) / 50.0, 0, 1);
+        return Clamp.of((r - other * 1.6 - 15) / 50.0, 0, 1);
     }
 
     static Blob blobAround(Image image, IntPredicate test, double cx, double cy, double radius) {

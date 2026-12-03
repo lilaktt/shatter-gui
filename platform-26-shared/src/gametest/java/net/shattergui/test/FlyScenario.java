@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
@@ -153,6 +154,6 @@ final class FlyScenario {
     }
 
     private static String lastEffect() {
-        return ShardManager.batches().isEmpty() ? "none" : ShardManager.batches().getLast().effect().id();
+        return ShardManager.batches().isEmpty() ? "none" : Lists.last(ShardManager.batches()).effect().id();
     }
 }

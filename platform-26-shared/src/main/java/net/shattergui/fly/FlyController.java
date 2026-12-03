@@ -108,12 +108,12 @@ public final class FlyController {
         } else {
             return;
         }
-        ShatterProfiler.beginOpen(keys.getFirst(), effect, source != null ? source.describe() : from.describe());
+        ShatterProfiler.beginOpen(keys.get(0), effect, source != null ? source.describe() : from.describe());
         if (source != null && !source.isValid()) {
             ShatterProfiler.openValue("open.skipped", "source already gone");
             return;
         }
-        if (!ShardManager.admit(ScreenCapture.busy() ? 1 : 0, "fly-in of " + keys.getFirst())) {
+        if (!ShardManager.admit(ScreenCapture.busy() ? 1 : 0, "fly-in of " + keys.get(0))) {
             ShatterProfiler.openValue("open.skipped", "too many effects at once (skipNew)");
             return;
         }
@@ -130,13 +130,13 @@ public final class FlyController {
 
     private static void gather(Screen screen, List<String> keys, String effect, String id, FlySource source,
                                ShatterConfig config, long start) {
-        ShatterProfiler.beginOpen(keys.getFirst(), effect, source != null ? source.describe() : "no source");
+        ShatterProfiler.beginOpen(keys.get(0), effect, source != null ? source.describe() : "no source");
         ShatterEffect fx = ShatterEffects.opening(id);
         if (fx == null) {
             ShatterProfiler.openValue("open.skipped", "effect " + id + " is not loaded or cannot open screens");
             return;
         }
-        if (!ShardManager.admit(ScreenCapture.busy() ? 1 : 0, "opening of " + keys.getFirst())) {
+        if (!ShardManager.admit(ScreenCapture.busy() ? 1 : 0, "opening of " + keys.get(0))) {
             ShatterProfiler.openValue("open.skipped", "too many effects at once (skipNew)");
             return;
         }

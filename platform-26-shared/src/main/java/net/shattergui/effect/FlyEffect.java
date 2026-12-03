@@ -1,5 +1,6 @@
 package net.shattergui.effect;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -57,7 +58,7 @@ public final class FlyEffect implements ShatterEffect {
         if (shards.isEmpty()) {
             return null;
         }
-        ShardInstance first = shards.getFirst();
+        ShardInstance first = shards.get(0);
         Vector3d center = new Vector3d(first.pos()).sub(first.vel());
         FlyTarget target = source.target();
         Vector3d end;
@@ -103,7 +104,7 @@ public final class FlyEffect implements ShatterEffect {
     }
 
     static float eased(float time, int duration) {
-        float t = Math.clamp(time / Math.max(1, duration), 0f, 1f);
+        float t = Clamp.of(time / Math.max(1, duration), 0f, 1f);
         return t * t;
     }
 
@@ -161,7 +162,7 @@ public final class FlyEffect implements ShatterEffect {
                 return;
             }
             Vec3 at = new Vec3(end.x, end.y, end.z);
-            float size = (float) Math.clamp(Mc26.camera().position().distanceTo(at) / 4.0, 0.15, 1.0) * 0.5f;
+            float size = (float) Clamp.of(Mc26.camera().position().distanceTo(at) / 4.0, 0.15, 1.0) * 0.5f;
             for (int i = 0; i < count; i++) {
                 Particle particle = mc.particleEngine.createParticle(ParticleTypes.POOF, at.x, at.y, at.z,
                         (random.nextDouble() - 0.5) * 0.04, random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.04);

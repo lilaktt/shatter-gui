@@ -1,5 +1,6 @@
 package net.shattergui.effect.modifier;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -88,7 +89,7 @@ public record EdgeTransition(int dx, int dy, boolean roll) {
     }
 
     public float exitAlpha(float e) {
-        float t = Math.clamp((e - 0.35f) / 0.65f, 0f, 1f);
+        float t = Clamp.of((e - 0.35f) / 0.65f, 0f, 1f);
         return 1f - t * t * (3 - 2 * t);
     }
 

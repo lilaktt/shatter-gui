@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -122,7 +123,7 @@ final class CustomScenario {
             context.waitTicks(8);
             shot.accept(name + "_preview_t8");
             String previewed = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                    : ShardManager.batches().getLast().effect().id());
+                    : Lists.last(ShardManager.batches()).effect().id());
             context.waitTicks(8);
             shot.accept(name + "_preview_t16");
             check.accept(id.equals(previewed), name + ": the preview must play the unsaved custom effect, played " + previewed);
@@ -146,7 +147,7 @@ final class CustomScenario {
             context.runOnClient(mc -> Mc26.setScreen(null));
             context.waitTicks(4);
             String closed = context.computeOnClient(mc -> ShardManager.batches().isEmpty() ? "none"
-                    : ShardManager.batches().getLast().effect().id());
+                    : Lists.last(ShardManager.batches()).effect().id());
             shot.accept(name + "_close_t4");
             context.waitTicks(10);
             shot.accept(name + "_close_t14");

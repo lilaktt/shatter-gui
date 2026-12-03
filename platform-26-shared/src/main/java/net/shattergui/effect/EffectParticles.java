@@ -1,5 +1,6 @@
 package net.shattergui.effect;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleOptions;
@@ -29,7 +30,7 @@ public final class EffectParticles {
 
     public static float sizeAt(Vec3 point) {
         double distance = Mc26.camera().position().distanceTo(point);
-        return (float) Math.clamp(distance / FULL_SIZE_DISTANCE, MIN_SIZE, 1.0);
+        return (float) Clamp.of(distance / FULL_SIZE_DISTANCE, MIN_SIZE, 1.0);
     }
 
     public static Particle spawn(ParticleOptions type, Vec3 pos, double vx, double vy, double vz, float size) {

@@ -1,5 +1,6 @@
 package net.shattergui.effect;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -109,7 +110,7 @@ public final class VortexEffect implements ShatterEffect {
         if (since <= 0f) {
             return 0f;
         }
-        float t = Math.clamp(since / Math.max(1f, flight), 0f, 1f);
+        float t = Clamp.of(since / Math.max(1f, flight), 0f, 1f);
         return (float) Math.pow(t, 1.6);
     }
 
@@ -132,7 +133,7 @@ public final class VortexEffect implements ShatterEffect {
     }
 
     private static int lerp(int from, int to, float t) {
-        t = Math.clamp(t, 0f, 1f);
+        t = Clamp.of(t, 0f, 1f);
         int r = Math.round(Mth.lerp(t, (from >> 16) & 0xFF, (to >> 16) & 0xFF));
         int g = Math.round(Mth.lerp(t, (from >> 8) & 0xFF, (to >> 8) & 0xFF));
         int b = Math.round(Mth.lerp(t, from & 0xFF, to & 0xFF));
@@ -140,7 +141,7 @@ public final class VortexEffect implements ShatterEffect {
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
-        float t = Math.clamp((x - edge0) / (edge1 - edge0), 0f, 1f);
+        float t = Clamp.of((x - edge0) / (edge1 - edge0), 0f, 1f);
         return t * t * (3 - 2 * t);
     }
 

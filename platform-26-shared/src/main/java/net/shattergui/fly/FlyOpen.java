@@ -1,5 +1,6 @@
 package net.shattergui.fly;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -235,8 +236,8 @@ public final class FlyOpen {
             ndcX = (float) (right / length * MAX_NDC);
             ndcY = (float) (above / length * MAX_NDC);
         }
-        ndcX = Math.clamp(ndcX, -MAX_NDC, MAX_NDC);
-        ndcY = Math.clamp(ndcY, -MAX_NDC, MAX_NDC);
+        ndcX = Clamp.of(ndcX, -MAX_NDC, MAX_NDC);
+        ndcY = Clamp.of(ndcY, -MAX_NDC, MAX_NDC);
         return new float[]{(ndcX + 1f) / 2f * guiWidth, (1f - ndcY) / 2f * guiHeight};
     }
 }

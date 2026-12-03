@@ -1,5 +1,6 @@
 package net.shattergui.fx.game;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -293,7 +294,7 @@ final class DataWave implements ShatterWave, WaveDecor, FxSimulation.Host {
             return;
         }
         Vec3 at = toWorld(x, y, z);
-        float scale = EffectParticles.sizeAt(at) * Math.clamp(size / 0.1f, 0.2f, 3f);
+        float scale = EffectParticles.sizeAt(at) * Clamp.of(size / 0.1f, 0.2f, 3f);
         double wx = right.x * vx + up.x * vy + normal.x * vz;
         double wy = right.y * vx + up.y * vy + normal.y * vz;
         double wz = right.z * vx + up.z * vy + normal.z * vz;
@@ -415,7 +416,7 @@ final class DataWave implements ShatterWave, WaveDecor, FxSimulation.Host {
         float strength = sim.overlay(p, overlays.get(k), partialTick);
         int tint = o.color().at(sim.progress(p, partialTick));
         float alpha = (tint >>> 24) / 255f * strength;
-        return (Math.round(Math.clamp(alpha, 0f, 1f) * 255) << 24) | (tint & 0xFFFFFF);
+        return (Math.round(Clamp.of(alpha, 0f, 1f) * 255) << 24) | (tint & 0xFFFFFF);
     }
 
     @Override
@@ -437,7 +438,7 @@ final class DataWave implements ShatterWave, WaveDecor, FxSimulation.Host {
             Vec3 at = toWorld(x, y, z);
             int color = s.emitter.color().at(t);
             float alpha = (color >>> 24) / 255f * s.emitter.alpha().at(t, s.rnd);
-            int argb = (Math.round(Math.clamp(alpha, 0f, 1f) * 255) << 24) | (color & 0xFFFFFF);
+            int argb = (Math.round(Clamp.of(alpha, 0f, 1f) * 255) << 24) | (color & 0xFFFFFF);
             boolean settled = (s.stillTicks >= net.shattergui.shatter.Settle.STILL_TICKS
                     || s.age >= net.shattergui.shatter.Settle.AGE_TICKS)
                     && !BlockCollision.collides(Minecraft.getInstance().level, at.x, at.y, at.z);

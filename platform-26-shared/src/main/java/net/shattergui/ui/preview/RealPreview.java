@@ -1,5 +1,6 @@
 package net.shattergui.ui.preview;
 
+import net.shattergui.Clamp;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -310,8 +311,8 @@ public final class RealPreview {
         }
         w = Math.min(w, screenW);
         h = Math.min(h, screenH);
-        x0 = Math.clamp(x0, 0, screenW - w);
-        y0 = Math.clamp(y0, 0, screenH - h);
+        x0 = Clamp.of(x0, 0, screenW - w);
+        y0 = Clamp.of(y0, 0, screenH - h);
         return ImageRect.of(x0 / screenW, y0 / screenH, (x0 + w) / screenW, (y0 + h) / screenH);
     }
 

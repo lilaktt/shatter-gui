@@ -32,7 +32,7 @@ final class DistScenario {
         List<Path> origin = mod.getOrigin().getKind() == net.fabricmc.loader.api.metadata.ModOrigin.Kind.PATH
                 ? mod.getOrigin().getPaths() : List.of();
         String expected = System.getProperty("shatter.test.distJar", "");
-        String loadedFrom = origin.size() == 1 ? origin.getFirst().getFileName().toString() : origin.toString();
+        String loadedFrom = origin.size() == 1 ? origin.get(0).getFileName().toString() : origin.toString();
         log("Shatter GUI loaded from " + loadedFrom + " (" + mod.getOrigin().getKind() + ")");
         if (!expected.isEmpty()) {
             check.accept(loadedFrom.equals(expected), "dist: Shatter GUI must come from " + expected + ", not " + loadedFrom);

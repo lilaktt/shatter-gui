@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Clamp;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
@@ -596,7 +597,7 @@ final class HandScenario {
         });
         if (aim != null) {
             SettleScenario.tp(singleplayer, feet.getX(), feet.getY(), feet.getZ(), (float) aim[0],
-                    (float) Math.clamp(aim[1], -90, 90));
+                    (float) Clamp.of(aim[1], -90, 90));
         }
     }
 }

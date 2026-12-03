@@ -1,5 +1,6 @@
 package net.shattergui.shatter;
 
+import net.shattergui.Clamp;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Vector3d;
@@ -42,7 +43,7 @@ public final class CameraSpace {
     }
 
     public CameraSpace towardsWorld(Vec3 camera, float amount) {
-        return new CameraSpace(ox, oy, oz, linear, offset, Math.clamp(amount, 0f, 1f), camera);
+        return new CameraSpace(ox, oy, oz, linear, offset, Clamp.of(amount, 0f, 1f), camera);
     }
 
     public org.joml.Quaternionf rotation(org.joml.Quaternionf out) {

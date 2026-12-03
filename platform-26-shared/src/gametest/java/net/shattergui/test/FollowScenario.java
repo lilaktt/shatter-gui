@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Camera;
@@ -173,10 +174,10 @@ final class FollowScenario {
                     nearLimit, farLimit));
             k++;
         }
-        float[] last = planes.getLast();
+        float[] last = Lists.last(planes);
         boolean fly = open.equals(ShatterConfig.OPEN_FLY_FROM_BLOCK);
         double[] real = fly ? expected.panel : expected.image;
-        float[] lastScreen = screens.getLast();
+        float[] lastScreen = Lists.last(screens);
         if (lastScreen != null) {
             real = new double[]{lastScreen[0], lastScreen[1], lastScreen[2]};
         }

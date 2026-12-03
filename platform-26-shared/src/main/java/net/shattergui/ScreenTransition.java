@@ -101,7 +101,7 @@ public final class ScreenTransition {
             }
         }
         stepStart = CloseWatchdog.step("pick the effect", stepStart);
-        ShatterProfiler.beginClose(keys.getFirst(), effect.id(), state.start);
+        ShatterProfiler.beginClose(keys.get(0), effect.id(), state.start);
         ShatterProfiler.value("spatial.showingThisScreen", state.spatial);
         if (target != null) {
             ShatterProfiler.value("fly.target", flySource != null ? flySource.describe() : target.describe());
@@ -110,7 +110,7 @@ public final class ScreenTransition {
         } else if (flyFallback) {
             ShatterProfiler.value("fly.fallback to glass", FlyController.missingReason());
         }
-        if (!ShardManager.admit(ScreenCapture.busy() ? 1 : 0, "close of " + keys.getFirst())) {
+        if (!ShardManager.admit(ScreenCapture.busy() ? 1 : 0, "close of " + keys.get(0))) {
             CloseWatchdog.endCall(state.start);
             return;
         }

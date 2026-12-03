@@ -200,7 +200,7 @@ final class FrameSeries {
 
     static String describe(List<Shot> shots) {
         StringBuilder out = new StringBuilder();
-        long t0 = shots.isEmpty() ? 0 : shots.getFirst().nanos();
+        long t0 = shots.isEmpty() ? 0 : shots.get(0).nanos();
         for (Shot s : shots) {
             out.append(String.format(java.util.Locale.ROOT, "%n    #%d %+.0f ms magenta %d box %s state %s", s.index(),
                     (s.nanos() - t0) / 1e6, s.magenta(), s.box() == null ? "-" : java.util.Arrays.toString(s.box()),

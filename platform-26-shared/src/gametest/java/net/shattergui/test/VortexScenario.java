@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.Screen;
@@ -147,7 +148,7 @@ final class VortexScenario {
         if (ShardManager.batches().isEmpty()) {
             return new double[]{-1, 0, 0, 0, -1};
         }
-        List<ShardInstance> shards = ShardManager.batches().getLast().shards();
+        List<ShardInstance> shards = Lists.last(ShardManager.batches()).shards();
         if (shards.isEmpty()) {
             return new double[]{-1, 0, 0, 0, -1};
         }
@@ -166,6 +167,6 @@ final class VortexScenario {
     }
 
     private static String lastEffect() {
-        return ShardManager.batches().isEmpty() ? "none" : ShardManager.batches().getLast().effect().id();
+        return ShardManager.batches().isEmpty() ? "none" : Lists.last(ShardManager.batches()).effect().id();
     }
 }

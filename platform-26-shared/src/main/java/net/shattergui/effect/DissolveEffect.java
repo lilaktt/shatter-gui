@@ -1,5 +1,7 @@
 package net.shattergui.effect;
 
+import net.shattergui.Lists;
+import net.shattergui.Clamp;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -61,7 +63,7 @@ public final class DissolveEffect implements ShatterEffect {
             float noise = BurnEffect.fbm(u * NOISE_SCALE, v * NOISE_SCALE, seed);
             float release = distance(u, v, origin) * duration * (1f - RAGGEDNESS) + noise * duration * RAGGEDNESS
                     + random.nextFloat() * 0.8f;
-            release = Math.clamp(release, 0f, duration);
+            release = Clamp.of(release, 0f, duration);
             ShardInstance a = shards.get(2 * k);
             ShardInstance b = shards.get(2 * k + 1);
             center.set(a.pos()).add(b.pos()).mul(0.5);
@@ -115,7 +117,7 @@ public final class DissolveEffect implements ShatterEffect {
     }
 
     static float progress(float since, float life) {
-        return since <= 0f ? 0f : Math.clamp(since / Math.max(1f, life), 0f, 1f);
+        return since <= 0f ? 0f : Clamp.of(since / Math.max(1f, life), 0f, 1f);
     }
 
     static float scale(float t) {
@@ -148,7 +150,7 @@ public final class DissolveEffect implements ShatterEffect {
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
-        float t = Math.clamp((x - edge0) / (edge1 - edge0), 0f, 1f);
+        float t = Clamp.of((x - edge0) / (edge1 - edge0), 0f, 1f);
         return t * t * (3 - 2 * t);
     }
 
@@ -175,7 +177,7 @@ public final class DissolveEffect implements ShatterEffect {
             this.phase = new float[squares];
             this.life = life;
             RandomSource random = source.random();
-            double size = shards.getFirst().pos().distance(shards.getLast().pos());
+            double size = shards.get(0).pos().distance(Lists.last(shards).pos());
             boolean calm = source.params().reduceMotion();
             this.rise = (float) (size * (calm ? 0.12 : 0.25));
             this.turbulence = calm ? 0f : (float) (size * 0.02);

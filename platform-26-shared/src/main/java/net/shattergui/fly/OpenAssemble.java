@@ -1,7 +1,9 @@
 package net.shattergui.fly;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.Screen;
+
 import net.shattergui.platform.impl.Mc26;
 
 public final class OpenAssemble {
@@ -129,7 +131,7 @@ public final class OpenAssemble {
             return 0f;
         }
         double t = (net.shattergui.shatter.EffectClock.now() - waveStart) / Math.max(1, waveTicks);
-        return (float) Math.clamp(t, 0.0, 1.0);
+        return (float) Clamp.of(t, 0.0, 1.0);
     }
 
     public static boolean active() {

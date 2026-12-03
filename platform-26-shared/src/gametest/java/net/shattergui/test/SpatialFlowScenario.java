@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -389,7 +390,7 @@ final class SpatialFlowScenario {
         int n = start + (shown - start) / 2;
         FrameSeries.Shot mid = shots.get(n);
         OpenState midState = (OpenState) mid.state();
-        FrameSeries.Shot last = shots.getLast();
+        FrameSeries.Shot last = Lists.last(shots);
         FrameSeries.Shot prev = shots.get(shots.size() - 2);
         double noise = FrameGrab.changed(last.grid(), prev.grid(), 24);
         double limit = Math.max(0.004, noise * 3 + 0.002);

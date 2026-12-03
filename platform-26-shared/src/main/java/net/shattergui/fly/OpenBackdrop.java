@@ -1,5 +1,6 @@
 package net.shattergui.fly;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.shattergui.params.ParamValues;
@@ -30,7 +31,7 @@ public final class OpenBackdrop {
     }
 
     static float smooth(float t) {
-        return Math.clamp(t, 0f, 1f);
+        return Clamp.of(t, 0f, 1f);
     }
 
     public static float factor(Screen s) {
@@ -63,7 +64,7 @@ public final class OpenBackdrop {
     }
 
     public static int withAlpha(int argb, float factor) {
-        int alpha = Math.round((argb >>> 24) * Math.clamp(factor, 0f, 1f));
+        int alpha = Math.round((argb >>> 24) * Clamp.of(factor, 0f, 1f));
         return (alpha << 24) | (argb & 0xFFFFFF);
     }
 

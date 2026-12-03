@@ -1,5 +1,6 @@
 package net.shattergui.render;
 
+import net.shattergui.Clamp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -112,7 +113,7 @@ public final class ShardRenderer {
             Sink sink = overBackdrop ? OnTopPass::add : inWorld;
             CameraSpace space = CameraSpace.world(camera);
             if (batch.follows() && !batch.shards().isEmpty()) {
-                ShardInstance first = batch.shards().getFirst();
+                ShardInstance first = batch.shards().get(0);
                 space = batch.space(camera).towardsWorld(camera, net.shattergui.effect.FlyEffect.towardsTarget(first,
                         partialTick));
             }
@@ -237,7 +238,7 @@ public final class ShardRenderer {
             if (b.shards().isEmpty()) {
                 return 0;
             }
-            return b.shards().getFirst().pos().distanceSquared(camera.x, camera.y, camera.z);
+            return b.shards().get(0).pos().distanceSquared(camera.x, camera.y, camera.z);
         }).reversed());
         return sorted;
     }
@@ -311,7 +312,7 @@ public final class ShardRenderer {
                         float shade = 1f;
                         if (!tint.unlit) {
                             float age = Float.isNaN(tint.lightAge) ? shard.age() + partialTick : tint.lightAge;
-                            float ease = Math.clamp(age / LIGHT_EASE_TICKS, 0f, 1f);
+                            float ease = Clamp.of(age / LIGHT_EASE_TICKS, 0f, 1f);
                             ease = ease * ease * (3 - 2 * ease);
                             shade = 1f + (diffuse(normal) - 1f) * ease;
                         }

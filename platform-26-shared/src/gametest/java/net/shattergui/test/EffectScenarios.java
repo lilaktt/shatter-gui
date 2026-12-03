@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -252,6 +253,6 @@ final class EffectScenarios {
     }
 
     private static String lastEffect() {
-        return ShardManager.batches().isEmpty() ? "none" : ShardManager.batches().getLast().effect().id();
+        return ShardManager.batches().isEmpty() ? "none" : Lists.last(ShardManager.batches()).effect().id();
     }
 }

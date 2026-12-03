@@ -89,7 +89,7 @@ final class DoubleClickScenario {
 
     private static void favoriteStar(ClientGameTestContext context, BiConsumer<Boolean, String> check, String name) {
         Function<UiScreen, Widget> star = s -> ChooseScenario.find(Mc26.screen(),
-                w -> w.getClass().getSimpleName().equals("FavoriteStar")).getFirst();
+                w -> w.getClass().getSimpleName().equals("FavoriteStar")).get(0);
         List<String> before = new ArrayList<>(work(context).favorites);
         long fast = fastDouble(context, star, star);
         check.accept(work(context).favorites.equals(before),
@@ -107,7 +107,7 @@ final class DoubleClickScenario {
         String onClose = context.computeOnClient(mc -> net.minecraft.network.chat.Component
                 .translatable("ui.shatter_gui.screens.on_close").getString());
         Function<UiScreen, Widget> picker = s -> ChooseScenario.find(Mc26.screen(), w -> w instanceof Dropdown<?>
-                && w.tooltipTitle() != null && w.tooltipTitle().getString().equals(onClose)).getFirst();
+                && w.tooltipTitle() != null && w.tooltipTitle().getString().equals(onClose)).get(0);
         Map<String, String> overrides = new HashMap<>(work(context).overrides);
         Set<String> disabled = new HashSet<>(work(context).disabledScreens);
         fastDouble(context, picker, null);
@@ -179,7 +179,7 @@ final class DoubleClickScenario {
         });
         context.waitTicks(15);
         Function<UiScreen, Widget> row = s -> {
-            Widget r = ChooseScenario.find(Mc26.screen(), w -> w.getClass().getSimpleName().equals("ItemRow")).getFirst();
+            Widget r = ChooseScenario.find(Mc26.screen(), w -> w.getClass().getSimpleName().equals("ItemRow")).get(0);
             return spot(r.x + 4, r.y, 30, r.h);
         };
         shot.accept(name + "_layers");

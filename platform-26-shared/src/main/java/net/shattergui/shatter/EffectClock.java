@@ -1,5 +1,6 @@
 package net.shattergui.shatter;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 
 public final class EffectClock {
@@ -24,6 +25,6 @@ public final class EffectClock {
         if (!mc.isPaused()) {
             return mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         }
-        return Math.clamp((System.nanoTime() - lastTickNanos) / NANOS_PER_TICK, 0f, 1f);
+        return Clamp.of((System.nanoTime() - lastTickNanos) / NANOS_PER_TICK, 0f, 1f);
     }
 }

@@ -91,11 +91,11 @@ final class ChooseScenario {
 
             Predicate<Widget> star = w -> w.getClass().getSimpleName().equals("FavoriteStar");
             for (int i = 0; i < 2; i++) {
-                click(context, s -> find(s, star).getFirst());
+                click(context, s -> find(s, star).get(0));
             }
             check.accept(work(context).favorites.isEmpty(), name + ": the star toggles back off");
-            click(context, s -> find(s, star).getFirst());
-            String first = work(context).favorites.isEmpty() ? "none" : work(context).favorites.getFirst();
+            click(context, s -> find(s, star).get(0));
+            String first = work(context).favorites.isEmpty() ? "none" : work(context).favorites.get(0);
             check.accept(work(context).favorites.size() == 1, name + ": the star marks a favourite (" + first + ")");
 
             context.runOnClient(mc -> ((ShatterConfigScreen) Mc26.screen()).selectEffect("vortex"));
@@ -103,7 +103,7 @@ final class ChooseScenario {
             Predicate<Widget> vortexCard = w -> w instanceof net.shattergui.ui.Card && w.tooltipTitle() != null
                     && w.tooltipTitle().getString().equals(Component.translatable("effect.shatter_gui.vortex").getString());
             context.runOnClient(mc -> {
-                Widget card = find(Mc26.screen(), vortexCard).getFirst();
+                Widget card = find(Mc26.screen(), vortexCard).get(0);
                 for (Widget p = card.parent(); p != null; p = p.parent()) {
                     if (p instanceof net.shattergui.ui.ScrollView view) {
                         view.reveal(card);
@@ -111,7 +111,7 @@ final class ChooseScenario {
                 }
             });
             context.waitTicks(12);
-            int[] at = context.computeOnClient(mc -> center(find(Mc26.screen(), vortexCard).getFirst()));
+            int[] at = context.computeOnClient(mc -> center(find(Mc26.screen(), vortexCard).get(0)));
             context.runOnClient(mc -> {
                 UiScreen s = (UiScreen) Mc26.screen();
                 var info = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
@@ -189,13 +189,13 @@ final class ChooseScenario {
     private static Finder button(String key) {
         String text = Component.translatable(key).getString();
         return s -> find(s, w -> w instanceof Button b && b.text() != null && b.text().getString().equals(text)
-                && b.tooltipText() != null).getFirst();
+                && b.tooltipText() != null).get(0);
     }
 
     private static Finder segment(String key) {
         String text = Component.translatable(key).getString();
         return s -> find(s, w -> w instanceof Button b && b.text() != null && b.text().getString().equals(text)
-                && w.parent() instanceof net.shattergui.ui.Segmented).getFirst();
+                && w.parent() instanceof net.shattergui.ui.Segmented).get(0);
     }
 
     private static void click(ClientGameTestContext context, Finder finder) {

@@ -1,5 +1,6 @@
 package net.shattergui.test;
 
+import net.shattergui.Lists;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -222,7 +223,7 @@ final class ReassembleScenario {
                 }
             }
         }
-        FrameSeries.Shot real = tail.isEmpty() ? null : tail.getLast();
+        FrameSeries.Shot real = tail.isEmpty() ? null : Lists.last(tail);
         check.accept(first != null && last != null, name + ": the gathering must be recorded");
         if (first == null || last == null || end == null || real == null) {
             return;

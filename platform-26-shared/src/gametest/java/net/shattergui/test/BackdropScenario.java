@@ -147,9 +147,9 @@ final class BackdropScenario {
         String screen = Mc26.screen() == null ? "-" : Mc26.screen().getClass().getSimpleName().replace("Screen", "");
         List<FrameAudit.Frame> last = FrameAudit.since(FrameAudit.next() - 1);
         String drawn = last.isEmpty() ? "" : String.format(Locale.ROOT,
-                " [flat=%s plane=%.2f open=%d close=%d backdrop=%.2f]", last.getFirst().flat() ? "y" : "n",
-                last.getFirst().planeAlpha(), last.getFirst().openings(), last.getFirst().closes(),
-                last.getFirst().backdrop());
+                " [flat=%s plane=%.2f open=%d close=%d backdrop=%.2f]", last.get(0).flat() ? "y" : "n",
+                last.get(0).planeAlpha(), last.get(0).openings(), last.get(0).closes(),
+                last.get(0).backdrop());
         return screen + (OpenAssemble.hides(Mc26.screen()) ? " hidden" : "") + (FlyOpen.isAnimating(Mc26.screen()) ? " flying" : "")
                 + drawn;
     }

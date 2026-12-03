@@ -60,7 +60,7 @@ public final class ScreenCatalog {
     }
 
     public static void record(Screen screen, List<String> keys) {
-        String key = keys.getFirst();
+        String key = keys.get(0);
         if (ENTRIES.containsKey(key)) {
             return;
         }

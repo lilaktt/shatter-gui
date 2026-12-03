@@ -1,5 +1,6 @@
 package net.shattergui.effect;
 
+import net.shattergui.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -67,7 +68,7 @@ public final class BurnEffect implements ShatterEffect {
             float noise = fbm(x * NOISE_SCALE, y * NOISE_SCALE, seed);
             float ignition = (1f - y) * duration * CLIMB + (noise - 0.5f) * duration * RAGGEDNESS
                     + (random.nextFloat() - 0.5f);
-            shard.effectData = Math.clamp(ignition, 0f, duration);
+            shard.effectData = Clamp.of(ignition, 0f, duration);
             shard.setLifetime(Mth.ceil(shard.effectData + BURNT) + 1);
         }
         ShatterProfiler.value("burn.cells", layout.shards().size() + " triangles, front " + (int) duration + " ticks");
@@ -105,7 +106,7 @@ public final class BurnEffect implements ShatterEffect {
         float flicker = params.reduceMotion() ? 1f
                 : 0.8f + 0.2f * Mth.sin((shard.age() + partialTick) * 1.7f + shard.seed() * 30f);
         out.glow = glow(burning) * flicker;
-        out.glowColor = lerp(GLOW_HOT, GLOW_COOL, Math.clamp(burning / (EMBER + CHAR), 0f, 1f));
+        out.glowColor = lerp(GLOW_HOT, GLOW_COOL, Clamp.of(burning / (EMBER + CHAR), 0f, 1f));
     }
 
     private static int color(float burning) {
@@ -124,7 +125,7 @@ public final class BurnEffect implements ShatterEffect {
         }
         float crumble = (burning - EMBER - CHAR) / CRUMBLE;
         int alpha = Math.round((1f - smoothstep(0f, 0.8f, crumble)) * 255);
-        return (alpha << 24) | lerp(CHARCOAL, ASH, Math.clamp(crumble, 0f, 1f));
+        return (alpha << 24) | lerp(CHARCOAL, ASH, Clamp.of(crumble, 0f, 1f));
     }
 
     private static float scale(float burning) {
@@ -232,7 +233,7 @@ public final class BurnEffect implements ShatterEffect {
             Minecraft mc = Minecraft.getInstance();
             ParticleStatus status = mc.options.particles().get();
             double distance = Mc26.camera().position().distanceTo(center);
-            size = (float) Math.clamp(distance / FULL_SIZE_DISTANCE, MIN_SIZE, 1.0);
+            size = (float) Clamp.of(distance / FULL_SIZE_DISTANCE, MIN_SIZE, 1.0);
 
             if (emitting && status != ParticleStatus.MINIMAL) {
                 float density = params.f(Params.BURN_FLAME_DENSITY) * params.particleScale()
@@ -354,7 +355,7 @@ public final class BurnEffect implements ShatterEffect {
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
-        float t = Math.clamp((x - edge0) / (edge1 - edge0), 0f, 1f);
+        float t = Clamp.of((x - edge0) / (edge1 - edge0), 0f, 1f);
         return t * t * (3 - 2 * t);
     }
 

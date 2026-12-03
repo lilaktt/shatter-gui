@@ -98,7 +98,7 @@ public final class FrameAudit {
                 net.shattergui.fly.OpenBackdrop.shown(), spatial == null ? null : local(spatial.x, spatial.y, spatial.z),
                 net.shattergui.shatter.EffectClock.now()));
         if (FRAMES.size() > KEPT) {
-            FRAMES.removeFirst();
+            FRAMES.remove(0);
         }
         reset();
     }
