@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1-beta — 2026-12-02
 
-### New Minecraft version: 1.21.1
+### First build for Minecraft 1.21 and 1.21.1
 
 - Minecraft 1.21.1 and 1.21 (Fabric, Java 21): `shatter-gui-<version>+mc1.21.1-fabric.jar`, built from the same
   code as 26.x. All built-in and data effects, the effect editor with the real preview, opening and closing effects,
@@ -10,10 +10,20 @@
   the player model, walking bob, Iris + Sodium with shader packs, config, About, diagnostics and the 12 languages.
 - Spatial GUI on 1.21.1: 1.8 to 1.12.0-hotfix. Versions 1.4–1.7.2 are not supported (see Known limitations).
 
-### Spatial GUI
+### Spatial GUI 1.12 on every version
 
-- Spatial GUI 1.12.0 and 1.12.0-hotfix work: they renamed two members the bridge uses, so it turned itself off and
-  Spatial GUI played its own close next to our effect (on 26.1.x, 26.2 and 26.3).
+- Spatial GUI 1.12.0 and 1.12.0-hotfix work on 26.1.x, 26.2, 26.3 and 1.21.1: they renamed two members the bridge uses,
+  so it turned itself off and Spatial GUI played its own close next to our effect. The bridge now knows both names.
+
+### Double click fixed
+
+- On 1.21.1 a double click did nothing: double-clicking an effect card (use it for opening and closing) or a layer in
+  the effect editor (rename it) now works there too.
+- On 26.x two quick clicks on two different effect cards counted as a double click on the second one and asked to use
+  it. Now a double click needs both clicks on the same spot within 250 ms, the same as the game's own lists.
+- On every version the second click of a double click in a dropdown list (for example the effect for one screen) went
+  through to whatever was under the closed list and could open another list. It is now ignored.
+- Single clicks, dragging and scrolling work as before.
 
 ### Inside
 
