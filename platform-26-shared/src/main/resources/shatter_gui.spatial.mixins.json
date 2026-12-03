@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "net.shattergui.compat.spatial.mixin",
   "plugin": "net.shattergui.compat.spatial.SpatialGuiMixinPlugin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "client": [
     "SpatialPlaneFlyMixin",
     "WorldBlurMixin"

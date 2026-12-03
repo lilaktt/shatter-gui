@@ -2,9 +2,6 @@ package net.shattergui.render;
 
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
@@ -13,7 +10,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.fly.OpenBackdrop;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
 import org.joml.Matrix4fc;
 import org.lwjgl.opengl.GL11;
 
@@ -29,7 +25,6 @@ public final class OnTopPass {
     private static final Matrix4f PROJECTION = new Matrix4f();
     private static final Matrix4f CLEAN_PROJECTION = new Matrix4f();
     private static final Matrix4f VIEW_ROTATION = new Matrix4f();
-    private static ByteBufferBuilder buffer;
     private static boolean failed;
     private static boolean levelSeen;
 
@@ -103,15 +98,11 @@ public final class OnTopPass {
         if (entries.isEmpty()) {
             return;
         }
-        if (buffer == null) {
-            buffer = new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE);
-        }
-        Matrix4fStack modelView = RenderSystem.getModelViewStack();
         float fogStart = RenderSystem.getShaderFogStart();
         float fogEnd = RenderSystem.getShaderFogEnd();
         FogShape fogShape = RenderSystem.getShaderFogShape();
         RenderSystem.backupProjectionMatrix();
-        modelView.pushMatrix();
+        GlBuffers.pushModelView();
         try {
             if (clearFirst) {
                 RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -120,21 +111,19 @@ public final class OnTopPass {
                 FogRenderer.setupNoFog();
             }
             RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
-            modelView.set(viewRotation);
-            RenderSystem.applyModelViewMatrix();
+            GlBuffers.setModelView(viewRotation);
             PoseStack.Pose pose = new PoseStack().last();
             for (Entry entry : entries) {
                 drawNow(entry.type, pose, entry.geometry);
             }
         } catch (RuntimeException e) {
-            buffer.discard();
+            GlBuffers.discard();
             if (!failed) {
                 failed = true;
                 ShatterGuiClient.LOGGER.warn("Drawing the effects failed; this frame's effects are skipped", e);
             }
         } finally {
-            modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
+            GlBuffers.popModelView();
             RenderSystem.restoreProjectionMatrix();
             RenderSystem.setShaderFogStart(fogStart);
             RenderSystem.setShaderFogEnd(fogEnd);
@@ -146,16 +135,7 @@ public final class OnTopPass {
     }
 
     private static void drawNow(RenderType type, PoseStack.Pose pose, SubmitNodeCollector.CustomGeometryRenderer geometry) {
-        BufferBuilder builder = new BufferBuilder(buffer, type.mode(), type.format());
-        geometry.render(pose, builder);
-        MeshData mesh = builder.build();
-        if (mesh == null) {
-            return;
-        }
-        if (type.sortOnUpload()) {
-            mesh.sortQuads(buffer, VertexSorting.DISTANCE_TO_ORIGIN);
-        }
-        type.draw(mesh);
+        GlBuffers.draw(type, pose, geometry);
     }
 
     private static void drawBackdrop(int kind, float opacity) {
@@ -164,8 +144,7 @@ public final class OnTopPass {
         }
         Minecraft mc = Minecraft.getInstance();
         if ((kind & OpenBackdrop.BLUR) != 0) {
-            mc.gameRenderer.processBlurEffect(mc.getTimer().getGameTimeDeltaPartialTick(false));
-            mc.getMainRenderTarget().bindWrite(false);
+            GlBuffers.blur(mc);
         }
         int top;
         int bottom;
@@ -178,16 +157,11 @@ public final class OnTopPass {
         } else {
             return;
         }
-        if (buffer == null) {
-            buffer = new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE);
-        }
-        Matrix4fStack modelView = RenderSystem.getModelViewStack();
         RenderSystem.backupProjectionMatrix();
-        modelView.pushMatrix();
+        GlBuffers.pushModelView();
         try {
             RenderSystem.setProjectionMatrix(new Matrix4f(), VertexSorting.ORTHOGRAPHIC_Z);
-            modelView.identity();
-            RenderSystem.applyModelViewMatrix();
+            GlBuffers.setModelView(new Matrix4f());
             drawNow(ShardRenderTypes.backdrop(), new PoseStack().last(), (pose, builder) -> {
                 builder.addVertex(-1f, 1f, 0f).setColor(top);
                 builder.addVertex(-1f, -1f, 0f).setColor(bottom);
@@ -195,14 +169,13 @@ public final class OnTopPass {
                 builder.addVertex(1f, 1f, 0f).setColor(top);
             });
         } catch (RuntimeException e) {
-            buffer.discard();
+            GlBuffers.discard();
             if (!failed) {
                 failed = true;
                 ShatterGuiClient.LOGGER.warn("Drawing the fading background failed; it is skipped", e);
             }
         } finally {
-            modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
+            GlBuffers.popModelView();
             RenderSystem.restoreProjectionMatrix();
         }
     }

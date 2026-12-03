@@ -2,13 +2,6 @@ package net.shattergui.platform.impl;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -156,26 +149,13 @@ public final class GuiDrawing26 implements GuiDrawing, UiPose {
             RenderSystem.defaultBlendFunc();
         }
         RenderSystem.disableCull();
-        BufferBuilder builder;
         if (gpu != null) {
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, gpu.getId());
-            builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
         } else {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         }
-        for (int i = 0; i < count; i++) {
-            VertexConsumer v = builder.addVertex(pose, data[i * 4], data[i * 4 + 1], 0f);
-            if (gpu != null) {
-                v.setUv(data[i * 4 + 2], data[i * 4 + 3]);
-            }
-            v.setColor(colors[i]);
-        }
-        MeshData mesh = builder.build();
-        if (mesh != null) {
-            BufferUploader.drawWithShader(mesh);
-        }
+        GuiTriangles.draw(pose, gpu != null, data, colors, count);
         RenderSystem.enableCull();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();

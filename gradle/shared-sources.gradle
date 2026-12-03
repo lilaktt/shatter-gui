@@ -50,7 +50,6 @@ def sharedCopy = { String part, String kind ->
     tasks.register(taskName, Sync) {
         layers.eachWithIndex { File layer, int i ->
             def replaced = own + above[i]
-            def excludable = i == 0
             from(new File(layer, "src/${part}/${kind}")) {
                 exclude { details ->
                     if (details.directory) {
@@ -59,9 +58,6 @@ def sharedCopy = { String part, String kind ->
                     def rel = details.relativePath.pathString
                     if (replaced.contains(rel)) {
                         return true
-                    }
-                    if (!excludable) {
-                        return false
                     }
                     def shortPath = rel.startsWith('net/shattergui/') ? rel.substring('net/shattergui/'.length()) : rel
                     excludeMatchers.any { it.matches(java.nio.file.Paths.get(shortPath)) }

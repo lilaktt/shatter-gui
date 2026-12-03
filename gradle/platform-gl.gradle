@@ -1,0 +1,177 @@
+base {
+    archivesName = project.archives_base_name
+    group = project.maven_group
+}
+version = project.mod_version
+def jarVersion = "${project.mod_version}+mc${project.minecraft_label}-${project.mod_loader}"
+
+evaluationDependsOn(':core')
+def core = project(':core')
+apply from: rootProject.file('gradle/shared-sources.gradle')
+
+sourceSets {
+    main {
+        java.srcDir core.file('src/main/java')
+        java.srcDir sharedSources('main', 'java')
+        resources.srcDir core.file('src/main/resources')
+        resources.srcDir sharedSources('main', 'resources')
+    }
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        java.srcDir sharedSources('gametest', 'java')
+        resources.srcDir sharedSources('gametest', 'resources')
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+def spatialGuiVersion = { String v -> "maven.modrinth:spatial-gui:${v}-${project.spatial_suffix}" }
+def irisVersion = "maven.modrinth:iris:${project.findProperty('irisVersion') ?: project.iris_version}"
+def sodiumVersion = "maven.modrinth:sodium:${project.findProperty('sodiumVersion') ?: project.sodium_version}"
+def modMenuVersion = "maven.modrinth:modmenu:${project.modmenu_version}"
+def yaclVersion = "maven.modrinth:yacl:${project.yacl_version}"
+
+def accessWidener = file('src/main/resources/shatter_gui.accesswidener')
+
+loom {
+    if (accessWidener.exists()) {
+        accessWidenerPath = accessWidener
+    }
+    mods {
+        shatter_gui {
+            sourceSet sourceSets.main
+        }
+        shatter_gui_test {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        clientTest {
+            client()
+            name = "Client Test"
+            source sourceSets.gametest
+            runDir = "build/run/clientTest"
+            vmArg "-Dshatter.test=true"
+            programArgs "--width", "1920", "--height", "1080"
+        }
+    }
+    runs.configureEach {
+        ["testOnly": "only", "shaderPack": "shaderPack", "shaderOptions": "shaderOptions", "lang": "lang",
+         "spatialMode": "spatialMode", "shotsLabel": "shotsLabel", "dupOnly": "dupOnly", "repeat": "repeat",
+         "testTimeoutMinutes": "timeoutMinutes"].each { prop, key ->
+            if (project.hasProperty(prop)) {
+                vmArg "-Dshatter.test.${key}=${project.property(prop)}"
+            }
+        }
+        if (project.hasProperty("gameHeap")) {
+            vmArg "-Xmx${project.property('gameHeap')}"
+        }
+    }
+}
+
+configurations {
+    runMods {
+        transitive = false
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    modCompileOnly(modMenuVersion) { transitive = false }
+    modCompileOnly(irisVersion) { transitive = false }
+
+    if (project.hasProperty("shaders")) {
+        runMods(irisVersion) { transitive = false }
+        runMods(sodiumVersion) { transitive = false }
+    }
+    if (project.hasProperty("modMenu")) {
+        modRuntimeOnly(modMenuVersion) { transitive = false }
+    }
+    if (project.hasProperty("spatialGui")) {
+        runMods(spatialGuiVersion(project.property('spatialGui').toString())) { transitive = false }
+        runMods(yaclVersion) { transitive = false }
+    }
+}
+
+tasks.matching { it.name == "runClientTest" }.configureEach {
+    doFirst {
+        def dir = file("build/run/clientTest")
+        delete new File(dir, "saves"), new File(dir, "screenshots"), new File(dir, "config/shatter_gui.json"),
+                new File(dir, "config/shatter_gui"), new File(dir, "config/iris.properties"), new File(dir, "mods")
+        def mods = new File(dir, "mods")
+        mods.mkdirs()
+        configurations.runMods.files.each { new File(mods, it.name).bytes = it.bytes }
+    }
+}
+
+if (project.hasProperty("runJavaHome")) {
+    tasks.matching { it.name.startsWith("run") && it instanceof JavaExec }.configureEach {
+        def exe = org.gradle.internal.os.OperatingSystem.current().isWindows() ? "java.exe" : "java"
+        executable = "${project.property('runJavaHome')}/bin/${exe}"
+    }
+}
+
+processResources {
+    def props = rootProject.projectLinks() + [version: project.version,
+                 author: project.mod_author, license: project.mod_license,
+                 minecraft_range: project.minecraft_range, java_version: project.java_version]
+    inputs.properties props
+    inputs.file rootProject.projectLinksFile
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand props
+        if (accessWidener.exists()) {
+            filter { String line ->
+                line.startsWith('  "mixins": ') ? "  \"accessWidener\": \"${accessWidener.name}\",\n" + line : line
+            }
+        }
+    }
+}
+
+check.dependsOn core.tasks.named('check')
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = project.java_version as int
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(project.java_version)
+    targetCompatibility = JavaVersion.toVersion(project.java_version)
+}
+
+jar {
+    ["LICENSE", "NOTICE", "THIRD_PARTY.md"].each { name ->
+        from(rootProject.layout.projectDirectory.file(name)) {
+            rename { "${it}_${project.base.archivesName.get()}" }
+        }
+    }
+}
+
+apply from: rootProject.file('gradle/build-info.gradle')
+
+remapJar {
+    archiveVersion = jarVersion
+    destinationDirectory = layout.buildDirectory.dir('tmp/distInput')
+}
+
+apply from: rootProject.file('gradle/dist-verify-run-remap.gradle')

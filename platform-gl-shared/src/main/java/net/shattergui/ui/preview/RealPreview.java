@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
+import net.shattergui.Clamp;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.capture.ScreenCapture;
 import net.shattergui.platform.impl.Mc26;
@@ -246,8 +247,8 @@ public final class RealPreview {
         }
         w = Math.min(w, screenW);
         h = Math.min(h, screenH);
-        x0 = Math.clamp(x0, 0, screenW - w);
-        y0 = Math.clamp(y0, 0, screenH - h);
+        x0 = Clamp.of(x0, 0, screenW - w);
+        y0 = Clamp.of(y0, 0, screenH - h);
         return ImageRect.of(x0 / screenW, y0 / screenH, (x0 + w) / screenW, (y0 + h) / screenH);
     }
 
