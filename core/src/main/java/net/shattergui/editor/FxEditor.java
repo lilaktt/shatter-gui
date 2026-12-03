@@ -455,7 +455,7 @@ public final class FxEditor extends Container {
             doc.edit(null, r -> {
                 FxDoc.delete(r, "modifiers.edge");
                 JsonElement modifiers = FxDoc.get(r, "modifiers");
-                if (modifiers != null && modifiers.isJsonObject() && modifiers.getAsJsonObject().isEmpty()) {
+                if (modifiers != null && modifiers.isJsonObject() && modifiers.getAsJsonObject().size() == 0) {
                     r.remove("modifiers");
                 }
             });

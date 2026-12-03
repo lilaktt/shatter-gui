@@ -16,8 +16,8 @@ sourceSets {
 }
 
 dependencies {
-    compileOnly 'com.google.code.gson:gson:2.10.1'
-    compileOnly 'org.slf4j:slf4j-api:2.0.9'
+    compileOnly 'com.google.code.gson:gson:2.10'
+    compileOnly 'org.slf4j:slf4j-api:2.0.1'
     compileOnly 'org.ow2.asm:asm-tree:9.6'
 
     testImplementation 'com.google.code.gson:gson:2.13.2'
