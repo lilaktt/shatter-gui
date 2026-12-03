@@ -1,10 +1,9 @@
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
-def shared = rootProject.file('platform-26-shared/src')
+def layers = [rootProject.file('platform-26-shared'), rootProject.file('platform-gl-shared')]
 
-def readLines = { String name ->
-    def f = file(name)
+def readLines = { File f ->
     f.exists() ? f.readLines('UTF-8').findAll { it.trim() && !it.startsWith('#') }*.trim() : []
 }
 
@@ -22,15 +21,19 @@ def parseRules = { List<String> lines -> lines.collectMany { String line ->
     rules
 } }
 
-def renamesFor = { String part -> parseRules(readLines('source-renames.txt') + readLines("source-renames-${part}.txt".toString())) }
+def ruleDirs = layers.drop(1) + [projectDir]
+def renamesFor = { String part ->
+    parseRules(ruleDirs.collectMany { File dir ->
+        readLines(new File(dir, 'source-renames.txt')) + readLines(new File(dir, "source-renames-${part}.txt"))
+    })
+}
 
-def excludePatterns = readLines('shared-excludes.txt')
+def excludePatterns = ruleDirs.collectMany { readLines(new File(it, 'shared-excludes.txt')) }
 def excludeMatchers = excludePatterns.collect { String glob ->
     java.nio.file.FileSystems.getDefault().getPathMatcher('glob:' + glob)
 }
 
-def ownFiles = { String part, String kind ->
-    def dir = file("src/${part}/${kind}")
+def filesIn = { File dir ->
     if (!dir.exists()) {
         return [] as Set
     }
@@ -38,22 +41,33 @@ def ownFiles = { String part, String kind ->
 }
 
 def sharedCopy = { String part, String kind ->
-    def own = ownFiles(part, kind)
+    def own = filesIn(file("src/${part}/${kind}"))
+    def above = layers.withIndex().collect { File layer, int i ->
+        layers.drop(i + 1).collectMany { filesIn(new File(it, "src/${part}/${kind}")) } as Set
+    }
     def renameRules = renamesFor(part)
     def taskName = "shared${part.capitalize()}${kind.capitalize()}"
     tasks.register(taskName, Sync) {
-        from(new File(shared, "${part}/${kind}")) {
-            exclude { details ->
-                if (details.directory) {
-                    return false
+        layers.eachWithIndex { File layer, int i ->
+            def replaced = own + above[i]
+            def excludable = i == 0
+            from(new File(layer, "src/${part}/${kind}")) {
+                exclude { details ->
+                    if (details.directory) {
+                        return false
+                    }
+                    def rel = details.relativePath.pathString
+                    if (replaced.contains(rel)) {
+                        return true
+                    }
+                    if (!excludable) {
+                        return false
+                    }
+                    def shortPath = rel.startsWith('net/shattergui/') ? rel.substring('net/shattergui/'.length()) : rel
+                    excludeMatchers.any { it.matches(java.nio.file.Paths.get(shortPath)) }
                 }
-                def rel = details.relativePath.pathString
-                if (own.contains(rel)) {
-                    return true
-                }
-                def shortPath = rel.startsWith('net/shattergui/') ? rel.substring('net/shattergui/'.length()) : rel
-                excludeMatchers.any { it.matches(java.nio.file.Paths.get(shortPath)) }
             }
+            inputs.dir(new File(layer, "src/${part}/${kind}")).optional()
         }
         into layout.buildDirectory.dir("generated/shared/${part}/${kind}")
         inputs.property 'own', own.sort().join(',')
