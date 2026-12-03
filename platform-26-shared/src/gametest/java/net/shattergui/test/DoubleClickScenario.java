@@ -364,7 +364,7 @@ final class DoubleClickScenario {
         long start = System.nanoTime();
         press(context);
         if (b != null) {
-            context.waitTick();
+            layoutNow(context);
             if (b != a) {
                 context.getInput().setCursorPos(b[0], b[1]);
             }
@@ -375,6 +375,26 @@ final class DoubleClickScenario {
         context.getInput().setCursorPos(2, 2);
         context.waitTicks(3);
         return ms;
+    }
+
+    private static void layoutNow(ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            if (!(Mc26.screen() instanceof UiScreen screen)) {
+                return;
+            }
+            try {
+                var layout = UiScreen.class.getDeclaredMethod("layoutRoot", int.class, int.class);
+                layout.setAccessible(true);
+                var root = UiScreen.class.getDeclaredField("root");
+                root.setAccessible(true);
+                int w = mc.getWindow().getGuiScaledWidth();
+                int h = mc.getWindow().getGuiScaledHeight();
+                ((Widget) root.get(screen)).setBounds(0, 0, w, h);
+                layout.invoke(screen, w, h);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
     }
 
     private static void slowDouble(ClientGameTestContext context, Function<UiScreen, Widget> target) {
