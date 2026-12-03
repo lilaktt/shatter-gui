@@ -1,0 +1,2 @@
+# Shared files that 1.20.1 does not compile: the test timer is net.minecraft.client.Timer, handled in MinecraftTickMixin.
+test/mixin/DeltaTrackerTimerAccessor.java

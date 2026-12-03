@@ -98,6 +98,7 @@ final class EditorScenario {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(6);
             boolean openedByClick = context.computeOnClient(mc -> dropdowns(editor(mc)).get(1).isOpen());
+            pastDoubleClick();
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(1);
             String afterSecond = context.computeOnClient(mc -> String.valueOf(dropdowns(editor(mc)).get(1).listState()));
@@ -107,6 +108,7 @@ final class EditorScenario {
             check.accept(openedByClick && closedByHeader && !"OPENING".equals(afterSecond) && !"OPEN".equals(afterSecond),
                     name + ": a click on the header of an open list must close it (opened " + openedByClick + ", after the second click "
                             + afterSecond + ", closed " + closedByHeader + ")");
+            pastDoubleClick();
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(6);
             context.getInput().setCursorPos(3 * guiScale, 3 * guiScale);
@@ -251,5 +253,13 @@ final class EditorScenario {
             mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
         });
         context.waitTicks(2);
+    }
+
+    private static void pastDoubleClick() {
+        try {
+            Thread.sleep(450);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

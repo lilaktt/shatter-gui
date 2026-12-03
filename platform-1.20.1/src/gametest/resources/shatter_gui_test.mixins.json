@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.shattergui.test.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "KeyboardHandlerInvoker",
+    "MinecraftTickMixin",
+    "MouseHandlerInvoker",
+    "RealInputBlockMixin",
+    "RealMouseBlockMixin",
+    "ServerTickMixin",
+    "WindowAccessor",
+    "WindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

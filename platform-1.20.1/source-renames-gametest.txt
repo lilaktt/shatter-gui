@@ -1,0 +1,6 @@
+# Extra renames for the shared game tests on 1.20.1 (after platform-gl-shared/source-renames-gametest.txt).
+.countRenderedSections() -> .countRenderedChunks()
+.hasRenderedAllSections() -> .hasRenderedAllChunks()
+mc.disconnect(new TitleScreen()); -> mc.clearLevel(new TitleScreen());
+.createWorldDimensions(), mc.screen); -> .createWorldDimensions());
+public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) { -> public void renderBackground(GuiGraphics graphics) {

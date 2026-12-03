@@ -4,6 +4,7 @@ import net.shattergui.Clamp;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.config.ShatterConfig;
@@ -40,8 +41,7 @@ final class HandScenario {
         }
 
         @Override
-        public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                      float partialTick) {
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         }
     }
 

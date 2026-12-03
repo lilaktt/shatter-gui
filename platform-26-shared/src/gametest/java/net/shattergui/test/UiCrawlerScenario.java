@@ -282,68 +282,60 @@ final class UiCrawlerScenario {
 
     private static void exercise(ClientGameTestContext context, Widget w) {
         actions++;
-        switch (w) {
-            case Dropdown<?> d -> {
-                context.runOnClient(mc -> d.openList());
-                context.waitTick();
-                int n = context.computeOnClient(mc -> d.optionCount());
-                for (int k = 0; k < Math.min(n, 16); k++) {
-                    int option = k;
-                    context.runOnClient(mc -> {
-                        closeOverlays((UiScreen) Mc26.screen());
-                        d.choose(option);
-                    });
-                    context.waitTick();
-                }
-            }
-            case Slider s -> {
-                context.runOnClient(mc -> s.setValue(s.min()));
-                context.waitTick();
-                context.runOnClient(mc -> s.setValue(s.max()));
-                context.waitTick();
-                for (String typed : new String[]{"1e99", "abc", "-0,5", ""}) {
-                    context.runOnClient(mc -> {
-                        s.startEdit();
-                        s.field().typeText(typed);
-                        ((UiScreen) Mc26.screen()).keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
-                    });
-                    context.waitTick();
-                }
-            }
-            case Toggle t -> {
-                context.runOnClient(mc -> t.flip());
-                context.waitTick();
-                context.runOnClient(mc -> t.flip());
+        if (w instanceof Dropdown<?> d) {
+            context.runOnClient(mc -> d.openList());
+            context.waitTick();
+            int n = context.computeOnClient(mc -> d.optionCount());
+            for (int k = 0; k < Math.min(n, 16); k++) {
+                int option = k;
+                context.runOnClient(mc -> {
+                    closeOverlays((UiScreen) Mc26.screen());
+                    d.choose(option);
+                });
                 context.waitTick();
             }
-            case TextField f -> {
-                for (String typed : new String[]{"Тест <>\"\\ ✓ 🙂", "", "x".repeat(300), "a_b"}) {
-                    context.runOnClient(mc -> {
-                        ((UiScreen) Mc26.screen()).setFocus(f);
-                        f.typeText(typed);
-                        ((UiScreen) Mc26.screen()).charTyped(new CharacterEvent('z'));
-                    });
-                    context.waitTick();
-                }
-                context.runOnClient(mc -> ((UiScreen) Mc26.screen()).setFocus(null));
+        } else if (w instanceof Slider s) {
+            context.runOnClient(mc -> s.setValue(s.min()));
+            context.waitTick();
+            context.runOnClient(mc -> s.setValue(s.max()));
+            context.waitTick();
+            for (String typed : new String[]{"1e99", "abc", "-0,5", ""}) {
+                context.runOnClient(mc -> {
+                    s.startEdit();
+                    s.field().typeText(typed);
+                    ((UiScreen) Mc26.screen()).keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+                });
+                context.waitTick();
             }
-            case Button b -> {
-                if (!b.leavesScreen() && b.enabled) {
-                    context.runOnClient(mc -> b.press());
-                    context.waitTick();
-                }
+        } else if (w instanceof Toggle t) {
+            context.runOnClient(mc -> t.flip());
+            context.waitTick();
+            context.runOnClient(mc -> t.flip());
+            context.waitTick();
+        } else if (w instanceof TextField f) {
+            for (String typed : new String[]{"Тест <>\"\\ ✓ 🙂", "", "x".repeat(300), "a_b"}) {
+                context.runOnClient(mc -> {
+                    ((UiScreen) Mc26.screen()).setFocus(f);
+                    f.typeText(typed);
+                    ((UiScreen) Mc26.screen()).charTyped(new CharacterEvent('z'));
+                });
+                context.waitTick();
             }
-            case TabNav nav -> {
+            context.runOnClient(mc -> ((UiScreen) Mc26.screen()).setFocus(null));
+        } else if (w instanceof Button b) {
+            if (!b.leavesScreen() && b.enabled) {
+                context.runOnClient(mc -> b.press());
+                context.waitTick();
             }
-            default -> {
-                String type = w.getClass().getSimpleName();
-                boolean clickable = w instanceof Card card && card.focusable();
-                if (clickable || POKED.contains(type) || !(w instanceof Container) && !(w instanceof Label)) {
-                    poke(context, w);
-                }
-                if (w instanceof Column || w instanceof Row || w instanceof Grid || w instanceof ScrollView) {
-                    context.runOnClient(mc -> ((UiScreen) Mc26.screen()).mouseScrolled(w.x + w.w / 2.0, w.y + w.h / 2.0, 0, -1));
-                }
+        } else if (w instanceof TabNav) {
+        } else {
+            String type = w.getClass().getSimpleName();
+            boolean clickable = w instanceof Card card && card.focusable();
+            if (clickable || POKED.contains(type) || !(w instanceof Container) && !(w instanceof Label)) {
+                poke(context, w);
+            }
+            if (w instanceof Column || w instanceof Row || w instanceof Grid || w instanceof ScrollView) {
+                context.runOnClient(mc -> ((UiScreen) Mc26.screen()).mouseScrolled(w.x + w.w / 2.0, w.y + w.h / 2.0, 0, -1));
             }
         }
     }
