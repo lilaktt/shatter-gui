@@ -23,6 +23,7 @@ def platforms = [
         '26.2': 'platform-26.2',
         '26.3': 'platform-26.3',
         '1.21.1': 'platform-1.21.1',
+        '1.20.1': 'platform-1.20.1',
 ]
 def active = '26.1'
 def chosen = providers.gradleProperty('mc').getOrElse(active)

@@ -1,0 +1,23 @@
+# 1.21.1 names (after platform-gl-shared/source-renames.txt) -> 1.20.1 (Mojang mappings). Same rule syntax.
+ResourceLocation.fromNamespaceAndPath( -> new ResourceLocation(
+ResourceLocation.parse( -> new ResourceLocation(
+ResourceLocation.withDefaultNamespace( -> new ResourceLocation(
+.getTimer().getGameTimeDeltaPartialTick(false) -> .getFrameTime()
+.getTimer().getGameTimeDeltaPartialTick(true) -> .getFrameTime()
+camera.getPartialTickTime() -> net.minecraft.client.Minecraft.getInstance().getFrameTime()
+ConfirmLinkScreen.confirmLinkNow(parent, url) -> ConfirmLinkScreen.confirmLinkNow(url, parent, true)
+ConfirmLinkScreen.confirmLinkNow(this, url) -> ConfirmLinkScreen.confirmLinkNow(url, this, true)
+public abstract class PlatformScreen extends Screen { -> public abstract class PlatformScreen extends net.shattergui.platform.impl.ScrollScreen {
+net.minecraft.client.gui.screens.GenericMessageScreen -> net.minecraft.client.gui.screens.GenericDirtMessageScreen
+GenericMessageScreen -> GenericDirtMessageScreen
+VANILLA.put("minecraft:crafter_3x3", Items.CRAFTER); -> VANILLA.remove("minecraft:crafter_3x3");
+player.hasInfiniteMaterials() -> player.getAbilities().instabuild
+context.positionMatrix() -> context.matrixStack().last().pose()
+com.mojang.blaze3d.vertex.VertexConsumer -> net.shattergui.render.VertexSink
+VertexConsumer -> VertexSink
+(sound.sound()) -> (net.shattergui.platform.impl.SoundAliases.of(sound.sound()))
+(spec.sound()) -> (net.shattergui.platform.impl.SoundAliases.of(spec.sound()))
+SOUND_EVENT.containsKey(parsed) -> SOUND_EVENT.containsKey(SoundAliases.of(parsed))
+SOUND_EVENT.get(parsed) -> SOUND_EVENT.get(SoundAliases.of(parsed))
+Quaternionf(camera.rotation()) -> Quaternionf(camera.rotation()).rotateY((float) Math.PI)
+Quaternionf(live.rotation()) -> Quaternionf(live.rotation()).rotateY((float) Math.PI)

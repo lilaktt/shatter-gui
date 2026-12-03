@@ -2,6 +2,15 @@
 
 ## 0.2.1-beta — 2026-12-02
 
+### First build for Minecraft 1.20.1
+
+- Minecraft 1.20.1 (Fabric, Java 17): `shatter-gui-<version>+mc1.20.1-fabric.jar`, built from the same code as 26.x and
+  1.21.1, with the same features: all effects, the editor with the real preview, opening and closing effects, fly-in,
+  follow camera, reopening from the pieces, pieces in water, behind the hand and the player model, walking bob, draw over
+  blocks, Iris + Sodium, config, About, diagnostics and the 12 languages.
+- Spatial GUI on 1.20.1: 1.8 to 1.13.1. Versions 1.7–1.7.2 are not supported (no closing animation, as on 1.21.1).
+- 1.20.1 has no menu blur, copper bulb or crafter: see Known limitations in the README.
+
 ### First build for Minecraft 1.21 and 1.21.1
 
 - Minecraft 1.21.1 and 1.21 (Fabric, Java 21): `shatter-gui-<version>+mc1.21.1-fabric.jar`, built from the same
@@ -27,7 +36,11 @@
 
 ### Inside
 
-- `core` compiles for Java 17 (for the coming 1.20.1 port); the platforms still use Java 21 or 25.
+- `core` and the shared 26.x code use only the Java 17 API, Gson 2.10 and SLF4J 2.0.1; 26.x still builds with Java 25 and
+  1.21.1 with Java 21.
+- The 1.21.1 adapters moved to `platform-gl-shared`, which 1.21.1 and 1.20.1 share (`docs/PORTING.md`).
+- Game tests: a click on a drop-down header in the editor test waits past the double-click time, so it no longer fails on
+  fast machines.
 - The shared 26.x game tests also run on 1.21.1 (a small replacement for Fabric's client game test API, which Fabric API
   does not have for 1.21.1).
 - Building with Loom 1.15.5 no longer fails on 26.2 (lwjgl-freetype version).

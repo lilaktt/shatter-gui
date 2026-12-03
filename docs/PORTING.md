@@ -1,7 +1,7 @@
 # Портування на інші версії Minecraft і завантажувачі
 
-Стан на 29.11.2026. Підтримуються 26.1.x, 26.2, 26.3 і 1.21.1 (Fabric); 1.21.1 збирається з тих самих спільних джерел,
-що й 26.x (розділ «1.21.1» нижче). Наступна ціль — 1.20.1.
+Стан на 03.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric); 1.21.1 і 1.20.1 збираються з тих самих
+спільних джерел, що й 26.x (розділи «1.21.1» і «1.20.1» нижче).
 
 ## Структура
 
@@ -15,12 +15,14 @@ platform-26-shared/ спільний код усіх 26.x: усе, що зале
 platform-26/       Minecraft 26.1.x + Fabric (один jar для 26.1, 26.1.1, 26.1.2; компілюється проти 26.1.2): адаптери
 platform-26.2/     Minecraft 26.2 + Fabric: адаптери, source-renames.txt
 platform-26.3/     Minecraft 26.3 + Fabric: адаптери, source-renames.txt
-platform-1.21.1/   Minecraft 1.21.1 + Fabric: спільні джерела 26.x + свої адаптери; ті самі тести через власний каркас
+platform-gl-shared/ адаптери епохи OpenGL-рендеру 1.21.1 і 1.20.1 (імена API 1.21.1) і власний каркас тестів. Не модуль
+platform-1.21.1/   Minecraft 1.21.1 + Fabric: лише build.gradle і gradle.properties (усе з 26-shared + gl-shared)
+platform-1.20.1/   Minecraft 1.20.1 + Fabric: перейменування 1.21.1 → 1.20.1 і свої адаптери (вершини, кадр, фон)
 ```
 
 Core не має власного jar: кожен platform-модуль компілює `core/src/main/java` ще раз разом зі своїм кодом (своя Java,
 свої бібліотеки гри) і пакує у свій jar. Окрема збірка `:core` гарантує, що core компілюється без Minecraft узагалі
-(на класшляху лише Gson 2.10.1 і SLF4J 2.0.9 — найстаріші серед підтримуваних версій), а задача `checkNoMinecraft`
+(на класшляху лише Gson 2.10 і SLF4J 2.0.1 — ті, що в 1.20.1, найстаріші серед підтримуваних версій), а задача `checkNoMinecraft`
 падає, якщо в core з'явиться `net.minecraft`, `com.mojang`, `net.fabricmc`, `org.spongepowered`, `org.lwjgl`,
 `net.irisshaders` навіть у повному імені чи коментарі.
 
@@ -32,7 +34,7 @@ Core не має власного jar: кожен platform-модуль комп
 `mouseClicked(MouseButtonEvent)`), тож `UiScreen`, `ShatterConfigScreen`, `FxEditorScreen` мусили лишитись справжніми
 екранами гри з тими самими іменами. Рішення — «expect/actual»: core-класи наслідують `net.shattergui.platform.PlatformScreen`,
 якого в core немає. Кожна платформа дає свій клас з цим іменем поверх свого `Screen`
-(`platform-26/.../PlatformScreen.java`, `platform-1.21.1/.../PlatformScreen.java`), що перекладає кадр і введення гри
+(`platform-26/.../PlatformScreen.java`, `platform-gl-shared/.../PlatformScreen.java`), що перекладає кадр і введення гри
 на мову core (`renderUi(GuiDrawing…)`, `uiMouseClicked(x, y, button)`, `uiKeyPressed(KeyInput)` …).
 Що саме core може використовувати з цього класу, задає копія-контракт у `core/src/contract/java`: core компілюється
 лише проти неї.
@@ -181,7 +183,7 @@ Core не має власного jar: кожен platform-модуль комп
 спільні файли, яких 1.21.1 не потрібно (міксини двофазного GUI 26.x). Правило без дужок — ціле слово (і з крапками, і зі
 слешами в рядках міксинів), правило з `(` або з крапкою на початку — буквальна заміна; стрілка — останнє ` -> ` у рядку.
 
-Що 1.21.1 заміняє (усе в `platform-1.21.1/src/main/java`):
+Що 1.21.1 заміняє (усе тепер у `platform-gl-shared/src/main/java`, див. «1.20.1» нижче):
 
 | Шар | Файли | Як на 1.21.1 |
 |---|---|---|
@@ -194,14 +196,46 @@ Core не має власного jar: кожен platform-модуль комп
 | Spatial GUI | `compat/spatial/SpatialGuiProbe` | імена класів гри перекладаються з intermediary через `MappingResolver`: у проді дескриптори класів Spatial — intermediary |
 | Міксини | `mixin/*` | `ScreenChangeMixin` (як у 26.1), `GameRendererMixin` (HUD, після екрана, радіус розмиття в `processBlurEffect`), `ScreenMixin` (`render*Background` 1.21.1) |
 
-Тести: Fabric API для 1.21.1 не має клієнтських gametest, тому `platform-1.21.1/src/gametest/.../gt` відтворює ту підмножину
+Тести: Fabric API для 1.21.1 не має клієнтських gametest, тому `platform-gl-shared/src/gametest/.../gt` відтворює ту підмножину
 API, яку беруть спільні сценарії (`ClientGameTestContext`, `TestInput`, `TestSingleplayerContext`, …), з тією самою моделлю,
 що у Fabric: тест у своєму потоці, клієнт зупиняється на початку кожного `Minecraft#tick`, рівно один тік на кадр, розмір
 вікна підміняється без зміни вікна ОС, фокус вікна вважається наявним. На 1.21.1 `partialTick` у кроковому режимі
 фіксовано 0 (у 26.x він залежить від реального часу). Заміняються лише `McTest`, `Pixels`, `FrameView`.
 
-Для 1.20.1: той самий механізм; додатково Java 17 (`core` уже компілюється з `--release 17`; спільний код 26.x ще має 5
-switch-шаблонів і `Math.clamp` — див. NOTES.md, «Java 17»).
+## 1.20.1: шар `platform-gl-shared` (03.12.2026)
+
+Усе, що було в `platform-1.21.1/src`, перенесено (`git mv`, ті самі шляхи й імена API 1.21.1) у `platform-gl-shared`, разом
+із `source-renames*.txt` і `shared-excludes.txt`. Модулі 1.21.1 і 1.20.1 мають однаковий `build.gradle` (плагін Loom з remap і
+`gradle/platform-gl.gradle`). `gradle/shared-sources.gradle` збирає шари по черзі: `platform-26-shared`, потім
+`platform-gl-shared`, потім `src` модуля; файл пізнішого шару з тим самим шляхом заміняє попередній. Правила перейменування
+читаються спершу з gl-shared (26.x → 1.21.1), потім із модуля (для 1.20.1: 1.21.1 → 1.20.1), і діють на обидва спільні шари;
+`shared-excludes.txt` з gl-shared і з модуля прибирають файли з усіх шарів. Якщо в модулі є
+`src/main/resources/shatter_gui.accesswidener`, збірка його підключає і дописує в `fabric.mod.json`.
+
+Спільний код 26.x і `core` пишуться з API Java 17 (`Clamp.of` замість `Math.clamp`, `get(0)`/`Lists.last` замість
+`getFirst/getLast`, без switch-шаблонів), `core` компілюється проти Gson 2.10 і SLF4J 2.0.1. Модулі 26.x і далі збираються
+своєю Java (25), 1.21.1 — `--release 21`, 1.20.1 — `--release 17` (`java_version` у `gradle.properties`, і він же в
+`fabric.mod.json`, `"java": ">=…"`). Міксини — `compatibilityLevel` `JAVA_17`.
+
+Щоб 1.20.1 не копіював файли gl-shared цілком, місця, де 1.20.1 інший, винесено в маленькі класи, які модуль заміняє:
+
+| Що | gl-shared (1.21.1) | platform-1.20.1 |
+|---|---|---|
+| Буфери вершин і model-view проходу «поверх» | `render/GlBuffers` (`ByteBufferBuilder`, `MeshData`, `Matrix4fStack`, `processBlurEffect`) | `BufferBuilder`, `RenderType.end(builder, VertexSorting)`, `PoseStack`; розмиття немає |
+| Трикутники GUI (картинки ефектів у редакторі) | `platform/impl/GuiTriangles` (`addVertex`) | `vertex().uv().color().endVertex()`, `BufferUploader.drawWithShader` |
+| Вершини 1.21 у спільному коді | — | `render/VertexSink`: `addVertex/setColor/setUv/setOverlay/setLight/setNormal` поверх `VertexConsumer` 1.20.1, елементи в порядку формату; правило `VertexConsumer -> VertexSink` |
+| Прокрутка | `Screen#mouseScrolled(x, y, h, v)` | `platform/impl/ScrollScreen`: одна вісь `mouseScrolled(x, y, delta)` переводиться у двоосьову; правило ставить його батьком `PlatformScreen` |
+| Межі намальованого | `mixin/BufferBuilderMixin` (`addVertex`) | той самий міксин на `endVertex` (позиція — перші 8 байт вершини) |
+| Кадр, HUD | `mixin/GameRendererMixin` (`DeltaTracker`) | `render(float, long, boolean)`, `Gui#render(GuiGraphics, float)`, `getDeltaFrameTime()` |
+| Фон екрана | `mixin/ScreenMixin` (`renderTransparentBackground`, `renderBlurredBackground`, `renderMenuBackground`) | лише `renderBackground(GuiGraphics)`: градієнт згасає з ефектом, розмиття немає |
+| Доступ | — | `shatter_gui.accesswidener` (`RenderType$CompositeRenderType`, `$CompositeState`) |
+| Звуки ефектів | — | `platform/impl/SoundAliases`: звуки, яких немає в 1.20.1, замінюються схожими (зараз один: `block.copper_bulb.turn_off` → `block.stone_button.click_off`) |
+| Тести | `test/mixin/MinecraftTickMixin` + `DeltaTrackerTimerAccessor` | `Timer#advanceTime` (`partialTick` = 0 у кроковому режимі), без `DeltaTracker` |
+
+Решту відмінностей закривають рядки `platform-1.20.1/source-renames.txt` (`new ResourceLocation(...)`, `getFrameTime()`,
+`ConfirmLinkScreen.confirmLinkNow(url, parent, true)`, `GenericDirtMessageScreen`, без `Items.CRAFTER`,
+`getAbilities().instabuild`, `WorldRenderContext.matrixStack()`), тести — `source-renames-gametest.txt`. Порядок правил
+важливий: модульні правила бачать текст уже після правил gl-shared (тобто імена 1.21.1).
 
 ## Усі 26.1.x одним jar
 
