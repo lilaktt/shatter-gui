@@ -3,7 +3,8 @@ import java.security.MessageDigest
 apply from: rootProject.file('gradle/build-info.gradle')
 
 def READY = [[mc: '26.1', module: 'platform-26', task: 'jar'], [mc: '26.2', module: 'platform-26.2', task: 'jar'],
-             [mc: '26.3', module: 'platform-26.3', task: 'jar'], [mc: '1.21.1', module: 'platform-1.21.1', task: 'remapJar']]
+             [mc: '26.3', module: 'platform-26.3', task: 'jar'], [mc: '1.21.1', module: 'platform-1.21.1', task: 'remapJar'],
+             [mc: '1.20.1', module: 'platform-1.20.1', task: 'remapJar']]
 
 tasks.register('dist') {
     group = 'build'
