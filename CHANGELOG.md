@@ -2,9 +2,9 @@
 
 ## 0.2.1-beta — 2026-12-02
 
-### First build for Minecraft 1.20.1
+### First build for Minecraft 1.20 and 1.20.1
 
-- Minecraft 1.20.1 (Fabric, Java 17): `shatter-gui-<version>+mc1.20.1-fabric.jar`, built from the same code as 26.x and
+- Minecraft 1.20.1 and 1.20 (Fabric, Java 17): `shatter-gui-<version>+mc1.20.1-fabric.jar`, built from the same code as 26.x and
   1.21.1, with the same features: all effects, the editor with the real preview, opening and closing effects, fly-in,
   follow camera, reopening from the pieces, pieces in water, behind the hand and the player model, walking bob, draw over
   blocks, Iris + Sodium, config, About, diagnostics and the 12 languages.

@@ -45,8 +45,9 @@ effect editor.
 - Minecraft 1.21.1 or 1.21 (one jar, `+mc1.21.1`). Fabric Loader ≥ 0.19.3, Fabric API (tested with 0.116.17+1.21.1 and
   0.102.0+1.21), Java 21. Optional: Mod Menu, Spatial GUI 1.8 to 1.12.0-hotfix (Spatial GUI exists only for 1.21.1),
   Iris + Sodium (tested on 1.21.1: Iris 1.8.8 + Sodium 0.6.13).
-- Minecraft 1.20.1 (`+mc1.20.1`). Fabric Loader ≥ 0.19.3, Fabric API (tested with 0.92.12+1.20.1), Java 17. Optional:
-  Mod Menu, Spatial GUI 1.8 to 1.13.1, Iris + Sodium (tested: Iris 1.7.6 + Sodium 0.5.13).
+- Minecraft 1.20.1 or 1.20 (one jar, `+mc1.20.1`). Fabric Loader ≥ 0.19.3, Fabric API (tested with 0.92.12+1.20.1 and
+  0.83.0+1.20), Java 17. Optional: Mod Menu, Spatial GUI 1.8 to 1.13.1 (Spatial GUI exists only for 1.20.1), Iris + Sodium
+  (tested on 1.20.1: Iris 1.7.6 + Sodium 0.5.13).
 
 ## Configuration
 
