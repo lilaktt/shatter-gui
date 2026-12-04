@@ -76,6 +76,9 @@ loom {
                 vmArg "-Dshatter.test.${key}=${project.property(prop)}"
             }
         }
+        if (project.hasProperty("shaders")) {
+            vmArg "-Dsodium.checks.issue2561=false"
+        }
         if (project.hasProperty("gameHeap")) {
             vmArg "-Xmx${project.property('gameHeap')}"
         }
