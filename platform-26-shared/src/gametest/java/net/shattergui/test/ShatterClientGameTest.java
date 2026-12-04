@@ -166,6 +166,9 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                         ShatterGuiClient.LOGGER.info("[ShatterTest] reload {} done", i);
                     }
                 }
+                if (chosen.contains("uiperf")) {
+                    UiPerfScenario.run(context);
+                }
                 if (chosen.contains("matrix")) {
                     if (spatial) {
                         SpatialScenarios setup = new SpatialScenarios(context, this::check);

@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.shattergui.test.perf.mixin",
+  "plugin": "net.shattergui.test.perf.PerfMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "PerfEncoderMixin",
+    "PerfGameRendererMixin",
+    "PerfGlStateMixin",
+    "PerfPreviewMixin",
+    "PerfTextureMixin",
+    "PerfTrianglesMixin",
+    "PerfUiScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

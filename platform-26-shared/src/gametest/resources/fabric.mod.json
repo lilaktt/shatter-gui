@@ -9,5 +9,8 @@
   },
   "depends": {
     "shatter_gui": "*"
-  }
+  },
+  "mixins": [
+    "shatter_gui_perf.mixins.json"
+  ]
 }
