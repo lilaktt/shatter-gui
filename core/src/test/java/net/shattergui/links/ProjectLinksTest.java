@@ -24,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProjectLinksTest {
     private static final List<Path> TEMPLATES = List.of(
             Path.of("platform-26-shared/src/main/resources/fabric.mod.json"),
-            Path.of("platform-1.21.1/src/main/resources/fabric.mod.json"));
+            Path.of("platform-gl-shared/src/main/resources/fabric.mod.json"));
     private static final List<Path> BUILD_SCRIPTS = List.of(
-            Path.of("gradle/platform-26x.gradle"), Path.of("platform-1.21.1/build.gradle"));
+            Path.of("gradle/platform-26x.gradle"), Path.of("gradle/platform-gl.gradle"));
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{(\\w+)}");
 
     @Test
