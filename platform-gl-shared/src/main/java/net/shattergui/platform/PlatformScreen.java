@@ -17,7 +17,7 @@ public abstract class PlatformScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderUi(new GuiDrawing26(graphics), mouseX, mouseY, partialTick);
+        graphics.drawManaged(() -> renderUi(new GuiDrawing26(graphics), mouseX, mouseY, partialTick));
     }
 
     @Override
