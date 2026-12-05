@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1-beta — 2026-12-02
+## 0.2.2-beta — 2026-12-05
 
 ### First build for Minecraft 1.20 and 1.20.1
 
@@ -10,6 +10,23 @@
   blocks, Iris + Sodium, config, About, diagnostics and the 12 languages.
 - Spatial GUI on 1.20.1: 1.8 to 1.13.1. Versions 1.7–1.7.2 are not supported (no closing animation, as on 1.21.1).
 - 1.20.1 has no menu blur, copper bulb or crafter: see Known limitations in the README.
+
+### Smoother settings on 1.20.1 and 1.21.1
+
+- The settings screen on 1.20.1 and 1.21.1 drew every rectangle and every line of text as a separate draw call (about
+  5,000 per frame on the Effects tab, 3,000 on General). It now draws them in batches, as 26.x does: about 500 on Effects.
+  On the Effects tab the median frame went from 43 ms to 17 ms on 1.20.1 and from 33 ms to 15 ms on 1.21.1; 26.x is
+  unchanged. What the screen shows is the same.
+
+### Inside
+
+- `core` and the shared 26.x code use only the Java 17 API, Gson 2.10 and SLF4J 2.0.1; 26.x still builds with Java 25 and
+  1.21.1 with Java 21.
+- The 1.21.1 adapters moved to `platform-gl-shared`, which 1.21.1 and 1.20.1 share (`docs/PORTING.md`).
+- Game tests: a click on a drop-down header in the editor test waits past the double-click time, so it no longer fails on
+  fast machines.
+
+## 0.2.1-beta — 2026-12-02
 
 ### First build for Minecraft 1.21 and 1.21.1
 
@@ -34,20 +51,9 @@
   through to whatever was under the closed list and could open another list. It is now ignored.
 - Single clicks, dragging and scrolling work as before.
 
-### Smoother settings on 1.20.1 and 1.21.1
-
-- The settings screen on 1.20.1 and 1.21.1 drew every rectangle and every line of text as a separate draw call (about
-  5,000 per frame on the Effects tab, 3,000 on General). It now draws them in batches, as 26.x does: about 500 on Effects.
-  On the Effects tab the median frame went from 43 ms to 17 ms on 1.20.1 and from 33 ms to 15 ms on 1.21.1; 26.x is
-  unchanged. What the screen shows is the same.
-
 ### Inside
 
-- `core` and the shared 26.x code use only the Java 17 API, Gson 2.10 and SLF4J 2.0.1; 26.x still builds with Java 25 and
-  1.21.1 with Java 21.
-- The 1.21.1 adapters moved to `platform-gl-shared`, which 1.21.1 and 1.20.1 share (`docs/PORTING.md`).
-- Game tests: a click on a drop-down header in the editor test waits past the double-click time, so it no longer fails on
-  fast machines.
+- `core` compiles for Java 17 (for the coming 1.20.1 port); the platforms still use Java 21 or 25.
 - The shared 26.x game tests also run on 1.21.1 (a small replacement for Fabric's client game test API, which Fabric API
   does not have for 1.21.1).
 - Building with Loom 1.15.5 no longer fails on 26.2 (lwjgl-freetype version).
