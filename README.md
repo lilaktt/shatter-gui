@@ -20,6 +20,8 @@ Effects can also play backwards when you open an interface, so it gathers from i
 - Works with Spatial GUI (shatters its 3D plane) and Iris shader packs. Mod Menu adds a config button.
 - Accessibility: "Reduce motion" (calmer versions, no flicker), at most 3 flashes per second.
 
+<p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
+
 ## Screenshots
 
 Taken by the automated game tests (Minecraft 26.1.2, no shader pack unless noted).
@@ -48,6 +50,8 @@ effect editor.
 - Minecraft 1.20.1 or 1.20 (one jar, `+mc1.20.1`). Fabric Loader ≥ 0.19.3, Fabric API (tested with 0.92.12+1.20.1 and
   0.83.0+1.20), Java 17. Optional: Mod Menu, Spatial GUI 1.8 to 1.13.1 (Spatial GUI exists only for 1.20.1), Iris + Sodium
   (tested on 1.20.1: Iris 1.7.6 + Sodium 0.5.13).
+
+<p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
 
 ## Configuration
 
@@ -81,6 +85,8 @@ their places in the last third; then the pieces fade over the real screen in 4 t
 its plane. Closing during the gathering breaks the pieces again from where they are. It reuses the closing wave, so the
 limit of effects at once does not apply.
 
+<p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
+
 ## Custom effects
 
 Effects are JSON files (schema 2) in `config/shatter_gui/effects/`, packages (`.shatterfx`, a ZIP with
@@ -98,6 +104,8 @@ To send a correction: change `core/src/main/resources/assets/shatter_gui/lang/<c
 mod's source page, or open an issue with the key, the current text and your text. Keep the terms of
 `docs/i18n/GLOSSARY.md` and every `%s`/`%d`; `./gradlew test` checks keys and placeholders. The same note is in
 the mod: General tab → About.
+
+<p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
 
 ## Known limitations
 
@@ -178,6 +186,8 @@ reports) live in one place, `core/src/main/java/net/shattergui/links/ProjectLink
 `fabric.mod.json` (`contact`, `custom.modmenu.links`) from it and About reads it, and `ProjectLinksTest` checks that
 the two match and that each address has its platform's form.
 
+<p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
+
 ## Links
 
 - Modrinth: https://modrinth.com/mod/shattergui
@@ -201,3 +211,9 @@ lilaktt.
 
 Apache License 2.0, see `LICENSE` and `NOTICE` (Copyright 2026 lilaktt). Third-party notes: `THIRD_PARTY.md` —
 the idea was inspired by Spatial GUI by tastytrash (MIT); no code from it is included.
+
+<p align="center">
+  <img src="gifs/shard_2.png" height="34" alt="">
+  <img src="gifs/sparkle.png" height="34" alt="">
+  <img src="gifs/shard_4.png" height="34" alt="">
+</p>
