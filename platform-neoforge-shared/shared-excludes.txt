@@ -1,0 +1,3 @@
+# Fabric-only files of the shared layers that the NeoForge modules leave out (Mod Menu entry point, Fabric metadata).
+compat/modmenu/ShatterModMenu.java
+fabric.mod.json

@@ -1,0 +1,20 @@
+# Fabric Loader and Fabric API names in the shared code -> the NeoForge layer (net.shattergui.loader). Applied after the
+# rules of platform-gl-shared. Whole words; a rule with "(" or a leading "." is literal.
+FabricLoader.getInstance().getMappingResolver().mapClassName("intermediary", intermediary).replace('.', '/') -> mojangName
+out.put("Fabric Loader", version("fabricloader")); -> out.put("NeoForge", version("neoforge"));
+out.put("Fabric API", version("fabric-api")); -> out.put("FancyModLoader", net.shattergui.loader.Loader.fmlVersion());
+net.fabricmc.loader.api.FabricLoader -> net.shattergui.loader.Loader
+FabricLoader -> Loader
+net.fabricmc.loader.api.ModContainer -> net.shattergui.loader.LoadedMod
+ModContainer -> LoadedMod
+net.fabricmc.loader.api.metadata.ModMetadata -> net.shattergui.loader.ModMetadata
+net.fabricmc.loader.api.metadata.Person -> net.shattergui.loader.Person
+net.fabricmc.loader.api.metadata.ModOrigin -> net.shattergui.loader.ModOrigin
+net.fabricmc.api.ClientModInitializer -> net.shattergui.loader.ClientModInitializer
+net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents -> net.shattergui.loader.ClientTickEvents
+net.fabricmc.fabric.api.client.screen.v1.ScreenEvents -> net.shattergui.loader.ScreenEvents
+net.fabricmc.fabric.api.event.player.UseBlockCallback -> net.shattergui.loader.UseBlockCallback
+net.fabricmc.fabric.api.event.player.UseEntityCallback -> net.shattergui.loader.UseEntityCallback
+net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper -> net.shattergui.loader.KeyBindingHelper
+net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext -> net.shattergui.loader.WorldRenderContext
+"Lnet/minecraft/client/gui/screens/Screen;renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", -> "Lnet/neoforged/neoforge/client/ClientHooks;drawScreen(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphics;IIF)V",

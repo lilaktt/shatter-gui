@@ -1,0 +1,162 @@
+base {
+    archivesName = project.archives_base_name
+    group = project.maven_group
+}
+version = project.mod_version
+def jarVersion = "${project.mod_version}+mc${project.minecraft_label}-${project.mod_loader}"
+
+evaluationDependsOn(':core')
+def core = project(':core')
+ext.extraSharedLayers = ['platform-neoforge-shared']
+apply from: rootProject.file('gradle/shared-sources.gradle')
+
+sourceSets {
+    main {
+        java.srcDir core.file('src/main/java')
+        java.srcDir sharedSources('main', 'java')
+        resources.srcDir core.file('src/main/resources')
+        resources.srcDir sharedSources('main', 'resources')
+    }
+    gametest {
+        compileClasspath += main.output
+        java.srcDir sharedSources('gametest', 'java')
+        resources.srcDir sharedSources('gametest', 'resources')
+    }
+}
+
+configurations {
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestImplementation.extendsFrom implementation
+    runMods {
+        transitive = false
+        canBeConsumed = false
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+def spatialGuiVersion = { String v -> "maven.modrinth:spatial-gui:${v}-${project.spatial_suffix}" }
+def irisVersion = "maven.modrinth:iris:${project.findProperty('irisVersion') ?: project.iris_version}"
+def sodiumVersion = "maven.modrinth:sodium:${project.findProperty('sodiumVersion') ?: project.sodium_version}"
+def yaclVersion = "maven.modrinth:yacl:${project.yacl_version}"
+
+neoForge {
+    version = project.neoforge_version
+    addModdingDependenciesTo(sourceSets.gametest)
+    mods {
+        shatter_gui {
+            sourceSet(sourceSets.main)
+        }
+        shatter_gui_test {
+            sourceSet(sourceSets.gametest)
+        }
+    }
+    runs {
+        clientTest {
+            client()
+            sourceSet = sourceSets.gametest
+            loadedMods = [mods.shatter_gui, mods.shatter_gui_test]
+            gameDirectory = project.file('build/run/clientTest')
+            systemProperty 'shatter.test', 'true'
+            programArguments.addAll('--width', '1920', '--height', '1080')
+        }
+    }
+    runs.configureEach { run ->
+        ["testOnly": "only", "shaderPack": "shaderPack", "shaderOptions": "shaderOptions", "lang": "lang",
+         "spatialMode": "spatialMode", "shotsLabel": "shotsLabel", "dupOnly": "dupOnly", "repeat": "repeat",
+         "testTimeoutMinutes": "timeoutMinutes"].each { prop, key ->
+            if (project.hasProperty(prop)) {
+                run.systemProperty "shatter.test.${key}", project.property(prop).toString()
+            }
+        }
+        if (project.hasProperty("gameHeap")) {
+            run.jvmArguments.add("-Xmx${project.property('gameHeap')}".toString())
+        }
+    }
+}
+
+dependencies {
+    compileOnly(irisVersion) { transitive = false }
+
+    if (project.hasProperty("shaders")) {
+        runMods(irisVersion) { transitive = false }
+        runMods(sodiumVersion) { transitive = false }
+    }
+    if (project.hasProperty("spatialGui")) {
+        runMods(spatialGuiVersion(project.property('spatialGui').toString())) { transitive = false }
+        runMods(yaclVersion) { transitive = false }
+    }
+}
+
+tasks.matching { it.name == "runClientTest" }.configureEach {
+    doFirst {
+        def dir = file("build/run/clientTest")
+        delete new File(dir, "saves"), new File(dir, "screenshots"), new File(dir, "config/shatter_gui.json"),
+                new File(dir, "config/shatter_gui"), new File(dir, "config/iris.properties"), new File(dir, "mods")
+        def mods = new File(dir, "mods")
+        mods.mkdirs()
+        configurations.runMods.files.each { new File(mods, it.name).bytes = it.bytes }
+    }
+}
+
+if (project.hasProperty("runJavaHome")) {
+    tasks.matching { it.name.startsWith("run") && it instanceof JavaExec }.configureEach {
+        def exe = org.gradle.internal.os.OperatingSystem.current().isWindows() ? "java.exe" : "java"
+        javaLauncher.set((JavaLauncher) null)
+        executable = "${project.property('runJavaHome')}/bin/${exe}"
+    }
+}
+
+processResources {
+    def props = rootProject.projectLinks() + [version: project.version,
+                 author: project.mod_author, license: project.mod_license,
+                 minecraft_range: project.minecraft_range, neoforge_range: project.neoforge_range]
+    inputs.properties props
+    inputs.file rootProject.projectLinksFile
+    filteringCharset "UTF-8"
+
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand props
+    }
+    filesMatching("assets/shatter_gui/lang/*.json") {
+        filter { String line -> line.contains('.copy_diagnostics.tooltip"') ? line.replace('Fabric API', 'FancyModLoader') : line }
+    }
+}
+
+check.dependsOn core.tasks.named('check')
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = project.java_version as int
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(project.java_version)
+    targetCompatibility = JavaVersion.toVersion(project.java_version)
+}
+
+jar {
+    archiveVersion = jarVersion
+    destinationDirectory = layout.buildDirectory.dir('tmp/distInput')
+    ["LICENSE", "NOTICE", "THIRD_PARTY.md"].each { name ->
+        from(rootProject.layout.projectDirectory.file(name)) {
+            rename { "${it}_${project.base.archivesName.get()}" }
+        }
+    }
+}
+
+apply from: rootProject.file('gradle/build-info.gradle')
+
+apply from: rootProject.file('gradle/dist-verify-run-neoforge.gradle')
