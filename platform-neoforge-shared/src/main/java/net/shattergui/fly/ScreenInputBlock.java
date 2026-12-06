@@ -24,6 +24,7 @@ final class ScreenInputBlock {
             NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class, ScreenInputBlock::block);
             NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonReleased.Pre.class, ScreenInputBlock::block);
             NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseScrolled.Pre.class, ScreenInputBlock::block);
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseDragged.Pre.class, ScreenInputBlock::block);
         }
     }
 
