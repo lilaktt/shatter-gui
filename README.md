@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="gifs/shatter_gui_banner.png" alt="Shatter GUI: closed screens break into glass" width="100%">
-</p>
-
 # Shatter GUI (beta 0.2)
 
 ![Closing an interface: it flies back into its block](gifs/fly.gif)
