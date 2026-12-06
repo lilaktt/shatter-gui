@@ -53,7 +53,7 @@ def sodiumVersion = "maven.modrinth:sodium:${project.findProperty('sodiumVersion
 def yaclVersion = "maven.modrinth:yacl:${project.yacl_version}"
 
 neoForge {
-    version = project.neoforge_version
+    version = (project.findProperty('neoforgeVersion') ?: project.neoforge_version).toString()
     addModdingDependenciesTo(sourceSets.gametest)
     mods {
         shatter_gui {
@@ -112,10 +112,12 @@ tasks.matching { it.name == "runClientTest" }.configureEach {
 }
 
 if (project.hasProperty("runJavaHome")) {
-    tasks.matching { it.name.startsWith("run") && it instanceof JavaExec }.configureEach {
-        def exe = org.gradle.internal.os.OperatingSystem.current().isWindows() ? "java.exe" : "java"
-        javaLauncher.set((JavaLauncher) null)
-        executable = "${project.property('runJavaHome')}/bin/${exe}"
+    afterEvaluate {
+        tasks.matching { it.name.startsWith("run") && it instanceof JavaExec }.configureEach {
+            def exe = org.gradle.internal.os.OperatingSystem.current().isWindows() ? "java.exe" : "java"
+            javaLauncher.set((JavaLauncher) null)
+            executable = "${project.property('runJavaHome')}/bin/${exe}"
+        }
     }
 }
 
