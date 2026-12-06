@@ -335,6 +335,21 @@ Spatial GUI для NeoForge 1.21.1 існує від 1.4 до 1.13.2 (`<верс
 (`-PverifyOnly=1.21.1-neoforge`, Spatial GUI 1.8–1.13.2): run `distVerify` вантажить лише тестовий мод з класів, а наш jar, Spatial
 GUI і YACL — з `mods/`.
 
+Результати 06.12.2026 (ПК, gamescope headless, NeoForge 21.1.268, Java 21), усі `all checks passed`:
+
+| Прогін | Час |
+|---|---|
+| повний набір без Spatial GUI | 22 хв |
+| повний набір зі Spatial GUI 1.13.2 | 24 хв |
+| повний набір зі Spatial GUI 1.10.1 | 24 хв |
+| шейдери: Complementary Reimagined r5.8.1, Iris 1.8.8 + Sodium 0.6.13 | 6 хв |
+| crawler: 3237 дій, 0 збоїв інтерфейсу | 3 хв |
+| 12 мов | 7 хв |
+
+Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діагностика). Перший запуск повного набору без Spatial упав ще до
+завантаження мода: NPE у `FMLConfig.getBoolConfigValue` з `DisplayWindow.initRender` (рання заставка FML під gamescope);
+повтор пройшов, більше не траплялось.
+
 ### Що лишилось для NeoForge 26.1.x, 26.2, 26.3
 
 Шар `platform-neoforge-shared` (адаптери завантажувача, метадані, тестовий мод) підходить і для 26.x. Додати треба:
