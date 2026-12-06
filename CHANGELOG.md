@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### First build for NeoForge (Minecraft 1.21.1 and 1.21)
+
+- NeoForge 21.1 for Minecraft 1.21.1, and NeoForge 21.0 for 1.21 (Java 21): `shatter-gui-<version>+mc1.21.1-neoforge.jar`,
+  built from the same code as the Fabric jars, with the same features: all effects, the editor with the real preview,
+  opening and closing effects, fly-in, follow camera, reopening from the pieces, pieces in water, behind the hand and the
+  player model, walking bob, draw over blocks, config, About, diagnostics and the 12 languages. No library besides
+  NeoForge is needed.
+- The settings open from the "Config" button in NeoForge's mod list (Mod Menu on Fabric). About and its links are the same
+  as on Fabric; the links also are in `neoforge.mods.toml`.
+- Spatial GUI for NeoForge 1.21.1: 1.8 to 1.13.2 with the bridge (it shatters the 3D plane); older versions play the flat
+  effects, as on Fabric. Iris + Sodium for NeoForge work (tested with Iris 1.8.8 and Sodium 0.6.13).
+- "Copy diagnostics" and the game log name NeoForge and FancyModLoader with their versions.
+- On NeoForge a fly-in also blocks mouse drags on the screen, not only clicks, releases and scrolling.
+
+### Inside
+
+- `platform-1.21.1-neoforge` (ModDevGradle) builds from the same shared sources and rename rules as `platform-1.21.1`, with
+  one more layer, `platform-neoforge-shared`: small adapters for the Fabric Loader and Fabric API names the shared code uses,
+  the NeoForge entry point and metadata, and the test mod. No shared file changed: the Fabric jars are the same file for
+  file (`docs/PORTING.md`, "NeoForge").
+- `dist` builds the NeoForge jar after the Fabric ones; `verifyDist` checks it with Spatial GUI 1.8 to 1.13.2
+  (`-PverifyOnly=1.21.1-neoforge`).
+
 ## 0.2.2-beta — 2026-12-05
 
 ### First build for Minecraft 1.20 and 1.20.1

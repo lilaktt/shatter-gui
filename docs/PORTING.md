@@ -1,7 +1,7 @@
 # Портування на інші версії Minecraft і завантажувачі
 
-Стан на 03.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric); 1.21.1 і 1.20.1 збираються з тих самих
-спільних джерел, що й 26.x (розділи «1.21.1» і «1.20.1» нижче).
+Стан на 06.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric) і 1.21.1 (NeoForge); 1.21.1, 1.20.1 і
+NeoForge 1.21.1 збираються з тих самих спільних джерел, що й 26.x (розділи «1.21.1», «1.20.1» і «NeoForge» нижче).
 
 ## Структура
 
@@ -18,6 +18,8 @@ platform-26.3/     Minecraft 26.3 + Fabric: адаптери, source-renames.txt
 platform-gl-shared/ адаптери епохи OpenGL-рендеру 1.21.1 і 1.20.1 (імена API 1.21.1) і власний каркас тестів. Не модуль
 platform-1.21.1/   Minecraft 1.21.1 + Fabric: лише build.gradle і gradle.properties (усе з 26-shared + gl-shared)
 platform-1.20.1/   Minecraft 1.20.1 + Fabric: перейменування 1.21.1 → 1.20.1 і свої адаптери (вершини, кадр, фон)
+platform-neoforge-shared/ шар NeoForge: адаптери імен Fabric Loader/API, точка входу, neoforge.mods.toml, тестовий мод. Не модуль
+platform-1.21.1-neoforge/ Minecraft 1.21.1 + NeoForge (ModDevGradle): build.gradle, gradle.properties, accesstransformer.cfg
 ```
 
 Core не має власного jar: кожен platform-модуль компілює `core/src/main/java` ще раз разом зі своїм кодом (своя Java,
@@ -236,6 +238,122 @@ API, яку беруть спільні сценарії (`ClientGameTestContext
 `ConfirmLinkScreen.confirmLinkNow(url, parent, true)`, `GenericDirtMessageScreen`, без `Items.CRAFTER`,
 `getAbilities().instabuild`, `WorldRenderContext.matrixStack()`), тести — `source-renames-gametest.txt`. Порядок правил
 важливий: модульні правила бачать текст уже після правил gl-shared (тобто імена 1.21.1).
+
+## NeoForge (06.12.2026)
+
+### Версії й інструмент збирання
+
+Дані з `maven.neoforged.net` (метадані від 02.12.2026) і шаблонів NeoForgeMDKs.
+
+| Minecraft | NeoForge (остання) | Чим збирати | Стан у нас |
+|---|---|---|---|
+| 1.21 | 21.0.167 | ModDevGradle | той самий jar, що й 1.21.1 (`[1.21,1.21.1]`), див. нижче |
+| 1.21.1 | 21.1.268 (стабільна, її ж бере MDK-1.21.1) | ModDevGradle 2.0.149 | `platform-1.21.1-neoforge`, готово |
+| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 (26.1.0.x і 26.1.1.x були `-beta`) | ModDevGradle 2.0.149 | не почато |
+| 26.2 | 26.2.0.95 | ModDevGradle 2.0.149 | не почато |
+| 26.3 | 26.3.0.119 | ModDevGradle 2.0.149 | не почато |
+
+ModDevGradle, а не NeoGradle (7.1.39 теж існує): MDG — типовий інструмент у шаблонах NeoForge для всіх цих версій, простіший і
+швидший (готує гру через NeoFormRuntime один раз у кеш Gradle), runs описуються так само, як `loom.runs`. Одна версія MDG
+підходить і для 1.21.1, і для 26.x, тож модулі 26.x візьмуть той самий `gradle/platform-neoforge.gradle`.
+
+Співіснування з Loom: обидва плагіни оголошено в `pluginManagement` у `settings.gradle` (версія MDG — `moddev_version` у
+кореневому `gradle.properties`), а кожен модуль застосовує свій. `-Pmc=` і далі вмикає лише вибрані модулі (`-Pmc=1.21.1-neoforge`),
+тож Loom і MDG не налаштовуються в одному запуску; `dist` і `verifyDist` і так запускають окремий Gradle на кожен модуль.
+
+### Як зібрано
+
+```
+platform-neoforge-shared/   шар NeoForge для всіх модулів NeoForge (не модуль): адаптери імен Fabric, точка входу, метадані, тестовий мод
+platform-1.21.1-neoforge/   Minecraft 1.21.1 + NeoForge: build.gradle, gradle.properties, accesstransformer.cfg
+```
+
+Модуль збирається тим самим `gradle/shared-sources.gradle`, що й `platform-1.21.1`, з одним шаром більше: `platform-26-shared` →
+`platform-gl-shared` → `platform-neoforge-shared` → `src` модуля (`ext.extraSharedLayers`). Правила перейменування: спершу gl-shared
+(26.x → 1.21.1), потім `platform-neoforge-shared/source-renames.txt` (Fabric → NeoForge). `shared-excludes.txt` шару прибирає
+`compat/modmenu/ShatterModMenu.java` і `fabric.mod.json`. Жоден спільний файл не змінено, тому jar-и Fabric лишились побайтово тими
+самими (крім коміту й часу збирання). Jar: `shatter-gui-<версія>+mc1.21.1-neoforge.jar` (задача `jar`, без remap: NeoForge 1.21.1
+працює з іменами Mojang і в проді).
+
+### Що залежало від Fabric і чим замінено
+
+| Що | Fabric | NeoForge 1.21.1 | Як у коді |
+|---|---|---|---|
+| Точка входу | `ClientModInitializer` (`ShatterGuiClient`) | `@Mod(value = "shatter_gui", dist = Dist.CLIENT)`, конструктор `(IEventBus, ModContainer)` | свій `ShatterGuiClient` у шарі (той самий шлях заміняє файл gl-shared) |
+| Тік клієнта | `ClientTickEvents.END_CLIENT_TICK` | `ClientTickEvent.Post` | адаптер `loader.ClientTickEvents` |
+| Малювання у світі | `WorldRenderEvents.AFTER_ENTITIES`, `END` | `RenderLevelStageEvent`: `AFTER_ENTITIES` (перед `blockentities`, те саме місце), `AFTER_LEVEL` (після `LevelRenderer#renderLevel`, перед рукою) | `loader.WorldRenderContext` (камера, проєкція, model-view) |
+| Кадр, HUD, екран | власні міксини `GameRendererMixin` | NeoForge обгортає `Screen#renderWithTooltip` у `ClientHooks.drawScreen` | одне правило перейменування цілі `@At` |
+| Екрани | `ScreenEvents.AFTER_INIT`, `ScreenMouseEvents.allow*` | `ScreenEvent.Init.Post`; `ScreenEvent.MouseButtonPressed/Released/MouseScrolled.Pre` (скасування) | адаптер `loader.ScreenEvents`; свій `fly/ScreenInputBlock` (10 рядків) |
+| Використання блоку/сутності | `UseBlockCallback`, `UseEntityCallback` | `PlayerInteractEvent.RightClickBlock`, `EntityInteract` | адаптери з тими самими іменами |
+| Перезавантаження ресурсів | `ResourceManagerHelper` | `RegisterClientReloadListenersEvent` | у точці входу |
+| Клавіші | `KeyBindingHelper` | `RegisterKeyMappingsEvent` (шина мода) | адаптер збирає клавіші до події |
+| Mod Menu, конфіг-екран | `ShatterModMenu` | точка розширення `IConfigScreenFactory`: кнопка «Config» у списку модів NeoForge | у точці входу; «Про мод» і посилання — ті самі, з `neoforge.mods.toml` |
+| Метадані | `fabric.mod.json` | `META-INF/neoforge.mods.toml` (`displayURL`, `issueTrackerURL`, `[modproperties.shatter_gui]` з тими самими контактами) | `processResources` заповнює з `ProjectLinks` |
+| Міксини | `"mixins"` у `fabric.mod.json`, refmap від Loom | `[[mixins]]` у toml; refmap не потрібен (імена Mojang у рантаймі) | ті самі json; NeoForge має Mixin 0.8.7 (sponge-mixin 0.16.4) і MixinExtras 0.5.5 (`@Share`) |
+| Приватні поля | accessor/invoker міксини; `RenderType$CompositeRenderType` відкриває Fabric API (access widener) | міксини ті самі; клас відкриває `META-INF/accesstransformer.cfg` модуля | |
+| Інші моди | `FabricLoader.isModLoaded/getModContainer/getAllMods/getConfigDir/getGameDir`, `MappingResolver` | `LoadingModList`, `FMLPaths` (список є вже тоді, коли працюють плагіни міксинів) | адаптери `loader.Loader`, `LoadedMod`, `ModMetadata`, `Person`, `ModOrigin`; id з дефісом шукаються з `_` (`spatial-gui` → `spatial_gui`); intermediary не потрібен (правило прибирає переклад) |
+| Діагностика | рядки `Fabric Loader`, `Fabric API` | `NeoForge`, `FancyModLoader`; лог на старті: `Shatter GUI for Minecraft 1.21.1 on NeoForge 21.1.268 (FancyModLoader 4.0.45), build …` | правила; у підказці «Copy diagnostics» `Fabric API` → `FancyModLoader` (фільтр ресурсів) |
+| Тести | Fabric client gametest (26.x) / свій шар `gt` (1.21.1) | клієнтських gametest у NeoForge немає (його GameTest — серверні структури) | той самий шар `gt` (Lockstep); тестовий мод `shatter_gui_test` зі своїм `neoforge.mods.toml` і `@Mod`, що викликає `ShatterTestHarness` |
+
+Шар — 16 малих класів у `net.shattergui.loader` (імена й методи ті, що бере спільний код), точка входу, `ScreenInputBlock`,
+два toml і правила. Код модулів 1.21.1 і 26.x лишається спільним.
+
+### Міксини
+
+На NeoForge 1.21.1 і в розробці, і в проді імена Mojang, тож усі міксини компілюються й застосовуються без змін. Цілі звірено з
+патчами NeoForge 21.1.268 (`patches/` у `neoforge-21.1.268-userdev.jar`): змінено лише виклик екрана в `GameRenderer#render`
+(див. таблицю). `Minecraft#setScreen` (HEAD/RETURN), `Screen#renderWithTooltip`/`render*Background` (NeoForge додає події й
+`disableDepthTest`), `InventoryScreen#renderEntityInInventoryFollowsMouse` (тепер делегує, HEAD лишився), `processBlurEffect`,
+виклик `Gui#render`, тестові інвокери `MouseHandler`/`KeyboardHandler`/`Window` — без змін. `AbstractContainerScreen#render` у
+NeoForge не кличе `super.render`, але наші міксини не чіпляються до `Screen#render`. Міксини Spatial GUI (`@Mixin(targets=…,
+remap = false)`) знаходять цілі за іменами, плагін `SpatialGuiMixinPlugin` працює так само. В Iris і Sodium міксинів немає
+(`IrisApi` той самий).
+
+### Spatial GUI
+
+Spatial GUI для NeoForge 1.21.1 існує від 1.4 до 1.13.2 (`<версія>-neoforge+1.21.1` на Modrinth), id мода `spatial_gui` (на Fabric
+`spatial-gui`), потребує YACL (з 1.8; 1.4–1.7.2 — Cloth Config). Пакети й класи ті самі (`org.tastytrash.spatialGUI`); класи гри в
+його байткоді — імена Mojang, тож проба не перекладає їх. `SpatialGuiApi.probe` на jar-ах NeoForge (офлайн, без гри): 1.8 і 1.10.1 —
+`InventoryRenderer` через `getInventoryRenderer()`, текстура `getTargetManager().getInventoryTarget()`; 1.11.1, 1.12.0-hotfix,
+1.13.0, 1.13.2 — `WorldScreenRenderer` через `getWorldScreenRenderer()`, `getScreenTexture().getTarget()`; усі `usable`, власного
+розмиття немає (як на Fabric 1.21.1).
+
+### Iris і Sodium
+
+Для NeoForge 1.21.1 є офіційні збірки: Iris 1.8.8 (є й 1.8.12, 1.8.14-beta.1) і Sodium 0.6.13 (і новіші 0.8.x). Oculus і Embeddium
+не потрібні. Тести беруть ту саму пару, що й Fabric 1.21.1: Iris 1.8.8 + Sodium 0.6.13 (`-Pshaders`).
+
+### Запуск і тести
+
+```
+./gradlew :platform-1.21.1-neoforge:jar -Pmc=1.21.1-neoforge
+./gradlew :platform-1.21.1-neoforge:runClientTest -Pmc=1.21.1-neoforge -PrunJavaHome=/path/to/java21 [-PspatialGui=1.13.2] [-Pshaders -PshaderPack=…] [-PtestOnly=…]
+```
+
+Ті самі сценарії й параметри, що й на Fabric 1.21.1 (`runs.configureEach` передає `testOnly`, `lang`, `shaderPack`, …). Задача run
+у MDG має `javaLauncher`, тому `-PrunJavaHome` його скидає й ставить `executable`. `verifyDist` знає jar `-neoforge`
+(`-PverifyOnly=1.21.1-neoforge`, Spatial GUI 1.8–1.13.2): run `distVerify` вантажить лише тестовий мод з класів, а наш jar, Spatial
+GUI і YACL — з `mods/`.
+
+### Що лишилось для NeoForge 26.1.x, 26.2, 26.3
+
+Шар `platform-neoforge-shared` (адаптери завантажувача, метадані, тестовий мод) підходить і для 26.x. Додати треба:
+
+- модулі `platform-26-neoforge`, `-26.2-neoforge`, `-26.3-neoforge` зі скриптом, як `gradle/platform-26x.gradle`, але на MDG
+  (джерела: `platform-26-shared` + адаптери відповідного Fabric-модуля + шар NeoForge); шари збирання, а не копії: адаптери
+  26.x (`Mc26`, `ImmediateDraw`, `GameRendererMixin`, `ScreenChangeMixin`) нині лежать у модулях Fabric, їх доведеться
+  винести в спільний шар на кожну епоху (або брати як ще один шар із самого модуля Fabric);
+- точку входу 26.x: `ResourceLoader` → `AddClientReloadListenersEvent`, `LevelRenderEvents.COLLECT_SUBMITS` (подання уламків у
+  `SubmitNodeCollector`) → подія NeoForge для власної геометрії рівня (у 26.x `RenderLevelStageEvent` розділено на підкласи);
+  звірити з патчами NeoForge 26.x цілі `GameRendererMixin`/`ScreenEventsMixin` (у 26.2+ екран перейшов у `Gui`, у 26.3 кадр
+  розділено на update/extract/render), `ScreenEventsMixin` 26.2/26.3 бере `ScreenEventFactory` з Fabric API — потрібен свій шлях;
+- тести: на 26.x спільні сценарії йдуть через Fabric client gametest API, якого в NeoForge немає. Шар `gt` з `platform-gl-shared`
+  (Lockstep, підміна вікна, читання кадру) треба перенести на 26.x: `McTest`, `Pixels`, `FrameView` через GPU-API 26.x
+  (`GpuDevice`/`CommandEncoder`, у 26.3 renderpearl і SDL-клавіші) — це найбільша частина;
+- метадані `neoforge.mods.toml` (діапазони `[26.1,26.2)` тощо), Spatial GUI `neoforge+26.1.x`/`+26.2`/`+26.3`, Iris/Sodium для NeoForge.
+
+Оцінка: 26.1.x — 2–3 дні (з них 1–2 на шар тестів), 26.2 і 26.3 — ще по дню кожна (перейменування і свої цілі міксинів), плюс
+повні прогони тестів на кожній версії.
 
 ## Усі 26.1.x одним jar
 

@@ -72,6 +72,23 @@ Spatial GUI (без їх завантаження) і шукає: `SpatialGUICli
   прогонів матриці з модом (7.11.2026) і 2 із 20 стартів без мода (лише Fabric API, той самий кеш гри, поза Gradle), та сама мить. Не мод:
   26.3 + драйвер NVIDIA 610.62. Збій 6.11 у `crawler_main` у 17 прогонах, що стартували, не повторився (усі сценарії пройшли).
 
+## NeoForge (6.12.2026)
+
+Джерела: `maven.neoforged.net` (метадані від 02.12.2026), шаблони NeoForgeMDKs, Modrinth API. Як зібрано — [PORTING.md](PORTING.md),
+розділ «NeoForge».
+
+| Гра | NeoForge (остання) | Наш jar | Iris / Sodium для NeoForge | Spatial GUI для NeoForge |
+|---|---|---|---|---|
+| 1.21 | 21.0.167 | `+mc1.21.1-neoforge` (перевірено dist-jar-ом на 21.0.167) | — | немає |
+| 1.21.1 | 21.1.268 | `+mc1.21.1-neoforge` (тести на 21.1.268) | Iris 1.8.8 (є 1.8.12, 1.8.14-beta.1) + Sodium 0.6.13 (є 0.8.x) | 1.4–1.13.2 (міст: 1.8–1.13.2) |
+| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 | немає | Iris 1.11.4 + Sodium 0.9.2 | 1.5–1.13.2-hotfix (`neoforge+26.1.x`) |
+| 26.2 | 26.2.0.95 | немає | Iris 1.11.4 + Sodium 0.9.2 | 1.3–1.13.2-hotfix |
+| 26.3 | 26.3.0.119 | немає | Iris 1.12.3 / 1.11.7 + Sodium 0.9.4-beta | 1.3–1.13.2-hotfix |
+
+`neoforge.mods.toml` jar-а: `minecraft` `[1.21,1.21.1]`, `neoforge` `[21.0.0,)`, Java 21 (NeoForge не має поля для Java;
+вимогу дає сама гра 1.21.x). Збирати модулі NeoForge — ModDevGradle 2.0.149 (MDK для 1.21.1, 26.1 і 26.2 беруть саме його;
+NeoGradle 7.1.39 теж є).
+
 ## Структура модулів
 
 ```
@@ -84,6 +101,9 @@ platform-gl-shared/   адаптери 1.21.1 і 1.20.1 (імена 1.21.1). С�
 platform-1.21.1/      1.21.1: лише gradle.properties і build.gradle
 platform-1.20.1/      1.20.1: source-renames.txt (1.21.1 → 1.20.1) і свої адаптери
 gradle/platform-gl.gradle   спільний скрипт збірки 1.21.1 і 1.20.1
+platform-neoforge-shared/   шар NeoForge (адаптери імен Fabric, точка входу, метадані). Сам по собі не збирається
+platform-1.21.1-neoforge/   NeoForge 1.21.1: gradle.properties, build.gradle, accesstransformer.cfg
+gradle/platform-neoforge.gradle  спільний скрипт збірки модулів NeoForge (ModDevGradle)
 ```
 
 У кожному модулі лише адаптери, логіки там немає: `Mc26` (доступ до того, що переїхало), `ImmediateDraw` (малювання меша),
