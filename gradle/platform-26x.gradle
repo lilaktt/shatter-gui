@@ -8,8 +8,9 @@ def jarVersion = "${project.mod_version}+mc${project.minecraft_label}-${project.
 evaluationDependsOn(':core')
 def core = project(':core')
 def shared = rootProject.file('platform-26-shared/src')
+def era = rootProject.file(project.era_layer)
 
-def renamesFile = file('source-renames.txt')
+def renamesFile = new File(era, 'source-renames.txt')
 def renames = renamesFile.exists() ? renamesFile.readLines('UTF-8').findAll { it.trim() && !it.startsWith('#') }.collectMany { line ->
     def parts = line.split('->')*.trim()
     def rules = [[~('(?<![\\w.])' + java.util.regex.Pattern.quote(parts[0]) + '(?![\\w])'), parts[1]]]
@@ -37,12 +38,14 @@ sourceSets {
     main {
         java.srcDir core.file('src/main/java')
         java.srcDir sharedSource('main')
+        java.srcDir new File(era, 'src/main/java')
         resources.srcDir core.file('src/main/resources')
         resources.srcDir new File(shared, 'main/resources')
     }
 }
 sourceSets.matching { it.name == 'gametest' }.configureEach {
     java.srcDir sharedSource('gametest')
+    java.srcDir new File(era, 'src/gametest/java')
     resources.srcDir new File(shared, 'gametest/resources')
 }
 
