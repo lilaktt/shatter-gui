@@ -7,7 +7,12 @@ def jarVersion = "${project.mod_version}+mc${project.minecraft_label}-${project.
 
 evaluationDependsOn(':core')
 def core = project(':core')
-ext.extraSharedLayers = ['platform-neoforge-shared']
+def era = project.findProperty('era_layer')
+if (era == null) {
+    ext.extraSharedLayers = ['platform-neoforge-shared']
+} else {
+    ext.sharedLayers = ['platform-26-shared', 'platform-gt-shared', era, 'platform-neoforge-shared', 'platform-neoforge-26-shared']
+}
 apply from: rootProject.file('gradle/shared-sources.gradle')
 
 sourceSets {
@@ -134,6 +139,16 @@ processResources {
     }
     filesMatching("assets/shatter_gui/lang/*.json") {
         filter { String line -> line.contains('.copy_diagnostics.tooltip"') ? line.replace('Fabric API', 'FancyModLoader') : line }
+    }
+}
+
+if (era != null) {
+    processResources {
+        doLast {
+            def toml = new File(destinationDir, 'META-INF/neoforge.mods.toml')
+            def entry = ['', '[[mixins]]', 'config = "shatter_gui.version.mixins.json"', ''].join(System.lineSeparator())
+            toml.setText(toml.getText('UTF-8').replace('logoFile = ', 'iconFile = ') + entry, 'UTF-8')
+        }
     }
 }
 

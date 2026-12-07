@@ -26,6 +26,9 @@ def platforms = [
         '1.21.1': 'platform-1.21.1',
         '1.20.1': 'platform-1.20.1',
         '1.21.1-neoforge': 'platform-1.21.1-neoforge',
+        '26.1-neoforge': 'platform-26-neoforge',
+        '26.2-neoforge': 'platform-26.2-neoforge',
+        '26.3-neoforge': 'platform-26.3-neoforge',
 ]
 def active = '26.1'
 def chosen = providers.gradleProperty('mc').getOrElse(active)
