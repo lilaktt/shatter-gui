@@ -1,8 +1,8 @@
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
-def layers = [rootProject.file('platform-26-shared'), rootProject.file('platform-gl-shared')] +
-        (project.findProperty('extraSharedLayers') ?: []).collect { rootProject.file(it) }
+def layers = (project.findProperty('sharedLayers') ?: ['platform-26-shared', 'platform-gt-shared', 'platform-gl-shared'] +
+        (project.findProperty('extraSharedLayers') ?: [])).collect { rootProject.file(it) }
 
 def readLines = { File f ->
     f.exists() ? f.readLines('UTF-8').findAll { it.trim() && !it.startsWith('#') }*.trim() : []
@@ -64,7 +64,10 @@ def sharedCopy = { String part, String kind ->
                     excludeMatchers.any { it.matches(java.nio.file.Paths.get(shortPath)) }
                 }
             }
-            inputs.dir(new File(layer, "src/${part}/${kind}")).optional()
+            def sourceDir = new File(layer, "src/${part}/${kind}")
+            if (sourceDir.exists()) {
+                inputs.dir(sourceDir)
+            }
         }
         into layout.buildDirectory.dir("generated/shared/${part}/${kind}")
         inputs.property 'own', own.sort().join(',')

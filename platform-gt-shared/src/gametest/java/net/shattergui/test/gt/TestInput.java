@@ -2,11 +2,7 @@ package net.shattergui.test.gt;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.shattergui.test.mixin.KeyboardHandlerInvoker;
-import net.shattergui.test.mixin.MouseHandlerInvoker;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Function;
 
@@ -32,17 +28,6 @@ public final class TestInput {
         this.context = context;
     }
 
-    private static void send(Minecraft mc, InputConstants.Key key, int action) {
-        long window = mc.getWindow().getWindow();
-        if (key.getType() == InputConstants.Type.MOUSE) {
-            synthetic(() -> ((MouseHandlerInvoker) mc.mouseHandler).shatterTest$onPress(window, key.getValue(), action, 0));
-        } else {
-            int scancode = key.getType() == InputConstants.Type.SCANCODE ? key.getValue() : 0;
-            int code = key.getType() == InputConstants.Type.SCANCODE ? InputConstants.UNKNOWN.getValue() : key.getValue();
-            synthetic(() -> mc.keyboardHandler.keyPress(window, code, scancode, action, 0));
-        }
-    }
-
     private static InputConstants.Key bound(KeyMapping mapping) {
         InputConstants.Key key = InputConstants.getKey(mapping.saveString());
         if (key == InputConstants.UNKNOWN) {
@@ -52,11 +37,11 @@ public final class TestInput {
     }
 
     public void holdKey(InputConstants.Key key) {
-        context.runOnClient(mc -> send(mc, key, GLFW.GLFW_PRESS));
+        context.runOnClient(mc -> synthetic(() -> InputDriver.key(mc, key, true)));
     }
 
     public void releaseKey(InputConstants.Key key) {
-        context.runOnClient(mc -> send(mc, key, GLFW.GLFW_RELEASE));
+        context.runOnClient(mc -> synthetic(() -> InputDriver.key(mc, key, false)));
     }
 
     public void pressKey(InputConstants.Key key) {
@@ -111,13 +96,11 @@ public final class TestInput {
     }
 
     public void typeChar(int codePoint) {
-        context.runOnClient(mc -> synthetic(() -> ((KeyboardHandlerInvoker) mc.keyboardHandler)
-                .shatterTest$charTyped(mc.getWindow().getWindow(), codePoint, 0)));
+        context.runOnClient(mc -> synthetic(() -> InputDriver.typeChar(mc, codePoint)));
     }
 
     public void typeChars(String text) {
-        context.runOnClient(mc -> synthetic(() -> text.codePoints().forEach(c -> ((KeyboardHandlerInvoker) mc.keyboardHandler)
-                .shatterTest$charTyped(mc.getWindow().getWindow(), c, 0))));
+        context.runOnClient(mc -> synthetic(() -> text.codePoints().forEach(c -> InputDriver.typeChar(mc, c))));
     }
 
     public void scroll(double amount) {
@@ -125,18 +108,15 @@ public final class TestInput {
     }
 
     public void scroll(double horizontal, double vertical) {
-        context.runOnClient(mc -> synthetic(() -> ((MouseHandlerInvoker) mc.mouseHandler)
-                .shatterTest$onScroll(mc.getWindow().getWindow(), horizontal, vertical)));
+        context.runOnClient(mc -> synthetic(() -> InputDriver.scroll(mc, horizontal, vertical)));
     }
 
     public void setCursorPos(double x, double y) {
-        context.runOnClient(mc -> synthetic(() -> ((MouseHandlerInvoker) mc.mouseHandler)
-                .shatterTest$onMove(mc.getWindow().getWindow(), x, y)));
+        context.runOnClient(mc -> synthetic(() -> InputDriver.move(mc, x, y)));
     }
 
     public void moveCursor(double dx, double dy) {
-        context.runOnClient(mc -> synthetic(() -> ((MouseHandlerInvoker) mc.mouseHandler)
-                .shatterTest$onMove(mc.getWindow().getWindow(), mc.mouseHandler.xpos() + dx, mc.mouseHandler.ypos() + dy)));
+        context.runOnClient(mc -> synthetic(() -> InputDriver.move(mc, mc.mouseHandler.xpos() + dx, mc.mouseHandler.ypos() + dy)));
     }
 
     public void resizeWindow(int width, int height) {
