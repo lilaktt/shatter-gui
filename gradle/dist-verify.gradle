@@ -1,10 +1,13 @@
 import java.util.concurrent.TimeUnit
 
 def DIST_MODULES = ['26.1': 'platform-26', '26.2': 'platform-26.2', '26.3': 'platform-26.3', '1.21.1': 'platform-1.21.1', '1.20.1': 'platform-1.20.1',
-                    '1.21.1-neoforge': 'platform-1.21.1-neoforge']
+                    '1.21.1-neoforge': 'platform-1.21.1-neoforge', '26.1-neoforge': 'platform-26-neoforge',
+                    '26.2-neoforge': 'platform-26.2-neoforge', '26.3-neoforge': 'platform-26.3-neoforge']
+def NEOFORGE_26_SPATIAL = '1.8,1.9,1.9.1,1.10.0,1.10.1,1.11.0,1.11.1,1.12.0,1.12.0-hotfix,1.13.0,1.13.1,1.13.2,1.13.2-hotfix'
 def DEFAULT_SPATIAL = ['1.21.1': '1.8,1.9,1.9.1,1.10.0,1.10.1,1.11.0,1.11.1,1.11.1-hotfix,1.12.0,1.12.0-hotfix',
                        '1.20.1': '1.8,1.9,1.9.1,1.10.0,1.10.1,1.11.0,1.11.1,1.11.1-hotfix,1.12.0,1.12.0-hotfix,1.13.0,1.13.1',
-                       '1.21.1-neoforge': '1.8,1.9,1.9.1,1.10.0,1.10.1,1.11.0,1.11.1,1.11.1-hotfix,1.12.0,1.12.0-hotfix,1.13.0,1.13.1,1.13.2']
+                       '1.21.1-neoforge': '1.8,1.9,1.9.1,1.10.0,1.10.1,1.11.0,1.11.1,1.11.1-hotfix,1.12.0,1.12.0-hotfix,1.13.0,1.13.1,1.13.2',
+                       '26.1-neoforge': NEOFORGE_26_SPATIAL, '26.2-neoforge': NEOFORGE_26_SPATIAL, '26.3-neoforge': NEOFORGE_26_SPATIAL]
 
 tasks.register('verifyDist') {
     group = 'verification'
