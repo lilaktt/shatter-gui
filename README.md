@@ -4,7 +4,7 @@
 ![The vortex effect](gifs/vortex.gif)
 ![The visual effect editor](gifs/editor.gif)
 
-A client-side mod for Minecraft 26.1.x, 26.2, 26.3, 1.21.1 and 1.20.1 on Fabric, and for 1.21.1 on NeoForge. When you close an interface (chest, furnace, inventory, pause menu…)
+A client-side mod for Minecraft 26.1.x, 26.2, 26.3, 1.21.1 and 1.20.1 on Fabric, and for 26.1.x, 26.2, 26.3 and 1.21.1 on NeoForge. When you close an interface (chest, furnace, inventory, pause menu…)
 its last frame breaks into pieces that live in the world: glass shards, fire, ice, sand, confetti, a portal vortex…
 Effects can also play backwards when you open an interface, so it gathers from its pieces.
 
@@ -53,6 +53,9 @@ effect editor.
   with 21.1.268 and 21.0.167), Java 21; no other library is needed. Optional: Spatial GUI 1.8 to 1.13.2 for NeoForge (with
   YACL, which Spatial GUI requires), Iris + Sodium for NeoForge (tested: Iris 1.8.8 + Sodium 0.6.13). The settings open from
   the "Config" button in NeoForge's mod list.
+- NeoForge: Minecraft 26.1, 26.1.1 or 26.1.2 (one jar, `+mc26.1-neoforge`), 26.2 (`+mc26.2-neoforge`) or 26.3
+  (`+mc26.3-neoforge`), Java 25; no other library is needed. These builds are new: tested so far only briefly with NeoForge
+  26.1.2.130, 26.2.0.95 and 26.3.0.119, and not yet with Spatial GUI or Iris.
 
 ## Configuration
 
@@ -150,25 +153,27 @@ the mod: General tab → About.
 ./gradlew :platform-1.20.1:runClientTest -Pmc=1.20.1 -PrunJavaHome=/path/to/java17   # the same game tests on 1.20.1
 ./gradlew :platform-1.21.1-neoforge:jar -Pmc=1.21.1-neoforge     # NeoForge 1.21.1 (ModDevGradle)
 ./gradlew :platform-1.21.1-neoforge:runClientTest -Pmc=1.21.1-neoforge -PrunJavaHome=/path/to/java21   # the same game tests on NeoForge
+./gradlew :platform-26.3-neoforge:jar -Pmc=26.3-neoforge         # NeoForge 26.x (also 26.1-neoforge, 26.2-neoforge)
+./gradlew :platform-26.3-neoforge:runClientTest -Pmc=26.3-neoforge   # the same game tests on NeoForge 26.x
 ./gradlew runVersionMatrix --no-daemon -PshaderPack=C:/path/to/Pack.zip   # a short test set on every version, for the night
 ./gradlew verifyDist --no-daemon   # the dist/ jars themselves with Spatial GUI, see below (long)
 ```
 
 Take jars only from `dist/`, made by `./gradlew dist`: it runs the unit tests, builds 26.1.x, 26.2 and 26.3 one after another
-from a clean state (1.21.1 and 1.20.1 through `remapJar`, then NeoForge 1.21.1) and writes their SHA-256 sums. Game tests run from the compiled classes, not from a jar, so any jar left
+from a clean state (1.21.1 and 1.20.1 through `remapJar`, then NeoForge 1.21.1, 26.1.x, 26.2 and 26.3) and writes their SHA-256 sums. Game tests run from the compiled classes, not from a jar, so any jar left
 somewhere under `build/` is not what was tested. Each jar carries the commit and build time (`-dirty` when the tree had
 uncommitted changes): in its manifest, in the game log at start (`Shatter GUI for Minecraft …, build …`), in Settings →
 About and in "Copy diagnostics".
 
 `./gradlew verifyDist` tests the jars, not the classes: for every jar in `dist/` and every Spatial GUI version in
 `-PverifySpatial` (default `1.11.0,1.10.1,1.11.1,1.12.0,1.12.0-hotfix` for 26.x and every supported version, 1.8 to
-1.12.0-hotfix, for 1.21.1; 1.8 to 1.13.1 for 1.20.1; 1.8 to 1.13.2 for NeoForge 1.21.1) it starts the game with a clean `mods/`
+1.12.0-hotfix, for 1.21.1; 1.8 to 1.13.1 for 1.20.1; 1.8 to 1.13.2 for NeoForge 1.21.1, 1.8 to 1.13.2-hotfix for NeoForge 26.x) it starts the game with a clean `mods/`
 folder that holds only that jar, Fabric API (or, on NeoForge, nothing but NeoForge itself), Spatial GUI and YACL (the mod's own
 classes and the Fabric API modules are taken off the classpath), checks
 that the Spatial GUI bridge is on, that closing a furnace and the inventory plays our effect and that Spatial GUI does not
 play its own closing plane next to it. Results, game logs and screenshots go to `build/verify-dist/` (`summary.md`).
 A run takes about two minutes per jar and Spatial GUI version, so it is not part of `dist`; run it after `dist`.
-`-PverifyOnly=26.2` limits it to some versions (`1.21.1-neoforge` for the NeoForge jar). The 1.21.1 and 1.20.1 jars need their Java:
+`-PverifyOnly=26.2` limits it to some versions (`1.21.1-neoforge`, `26.3-neoforge` and so on for the NeoForge jars). The 1.21.1 and 1.20.1 jars need their Java:
 `-PverifyJavaHome1_21_1=/path/to/java21 -PverifyJavaHome1_20_1=/path/to/java17`.
 
 The Spatial GUI bridge does not check version numbers: at start the mod reads Spatial GUI's classes and enables the
@@ -178,7 +183,9 @@ or `Spatial GUI: 1.7.2, bridge disabled, this version lacks: …`; the same is s
 "Copy diagnostics". When the bridge is off, closing a screen shown by Spatial GUI plays the normal flat effect.
 
 The shared code (`core`, no Minecraft; `platform-26-shared`, all of 26.x and, through renames, 1.21.1 and 1.20.1;
-`platform-gl-shared`, the OpenGL-era adapters of 1.21.1 and 1.20.1; `platform-neoforge-shared`, the NeoForge layer) and one
+`platform-26.x-era`, what differs between 26.1, 26.2 and 26.3; `platform-gl-shared`, the OpenGL-era adapters of 1.21.1 and
+1.20.1; `platform-neoforge-shared` and `platform-neoforge-26-shared`, the NeoForge layers; `platform-gt-shared`, the game test
+harness) and one
 module per Minecraft version and loader
 (`platform-*`) are described in `docs/PORTING.md`, the versions in `docs/VERSIONS.md`, the last results in
 `docs/TEST_MATRIX.md`.

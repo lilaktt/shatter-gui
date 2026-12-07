@@ -81,11 +81,13 @@ Spatial GUI (без їх завантаження) і шукає: `SpatialGUICli
 |---|---|---|---|---|
 | 1.21 | 21.0.167 | `+mc1.21.1-neoforge` (перевірено dist-jar-ом на 21.0.167) | — | немає |
 | 1.21.1 | 21.1.268 | `+mc1.21.1-neoforge` (тести на 21.1.268) | Iris 1.8.8 (є 1.8.12, 1.8.14-beta.1) + Sodium 0.6.13 (є 0.8.x) | 1.4–1.13.2 (міст: 1.8–1.13.2) |
-| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 | немає | Iris 1.11.4 + Sodium 0.9.2 | 1.5–1.13.2-hotfix (`neoforge+26.1.x`) |
-| 26.2 | 26.2.0.95 | немає | Iris 1.11.4 + Sodium 0.9.2 | 1.3–1.13.2-hotfix |
-| 26.3 | 26.3.0.119 | немає | Iris 1.12.3 / 1.11.7 + Sodium 0.9.4-beta | 1.3–1.13.2-hotfix |
+| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 | `+mc26.1-neoforge` (короткий набір на 26.1.2) | Iris 1.11.4 + Sodium 0.9.2 | 1.5–1.13.2-hotfix (`neoforge+26.1.x`) |
+| 26.2 | 26.2.0.95 | `+mc26.2-neoforge` (короткий набір) | Iris 1.11.4 + Sodium 0.9.2 | 1.3–1.13.2-hotfix |
+| 26.3 | 26.3.0.119 | `+mc26.3-neoforge` (короткий набір) | Iris 1.11.7 + Sodium 0.9.2 (є Iris 1.12.3, Sodium 0.9.4) | 1.3–1.13.2-hotfix |
 
-`neoforge.mods.toml` jar-а: `minecraft` `[1.21,1.21.1]`, `neoforge` `[21.0.0,)`, Java 21 (NeoForge не має поля для Java;
+Jar-и 26.x мають `minecraft` `[26.1,26.2)`, `[26.2,26.3)`, `[26.3,26.4)` і Java 25.
+
+`neoforge.mods.toml` jar-а 1.21.1: `minecraft` `[1.21,1.21.1]`, `neoforge` `[21.0.0,)`, Java 21 (NeoForge не має поля для Java;
 вимогу дає сама гра 1.21.x). Збирати модулі NeoForge — ModDevGradle 2.0.149 (MDK для 1.21.1, 26.1 і 26.2 беруть саме його;
 NeoGradle 7.1.39 теж є).
 
@@ -93,9 +95,11 @@ NeoGradle 7.1.39 теж є).
 
 ```
 platform-26-shared/   спільний код усіх 26.x (логіка, ефекти, рендер, тести). Сам по собі не збирається
-platform-26/          26.1.x: лише те, що відрізняється
-platform-26.2/        26.2: те саме + source-renames.txt
-platform-26.3/        26.3: те саме + source-renames.txt
+platform-26.1-era/, -26.2-era/, -26.3-era/  те, що відрізняється між епохами, для Fabric і NeoForge. Не модулі
+platform-26/, platform-26.2/, platform-26.3/ модулі Fabric
+platform-gt-shared/   каркас ігрових тестів без Fabric gametest API. Не модуль
+platform-neoforge-26-shared/  шар NeoForge для 26.x. Не модуль
+platform-26-neoforge/, platform-26.2-neoforge/, platform-26.3-neoforge/  модулі NeoForge 26.x
 gradle/platform-26x.gradle  спільний скрипт збірки
 platform-gl-shared/   адаптери 1.21.1 і 1.20.1 (імена 1.21.1). Сам по собі не збирається
 platform-1.21.1/      1.21.1: лише gradle.properties і build.gradle
@@ -106,7 +110,7 @@ platform-1.21.1-neoforge/   NeoForge 1.21.1: gradle.properties, build.gradle, ac
 gradle/platform-neoforge.gradle  спільний скрипт збірки модулів NeoForge (ModDevGradle)
 ```
 
-У кожному модулі лише адаптери, логіки там немає: `Mc26` (доступ до того, що переїхало), `ImmediateDraw` (малювання меша),
+У шарах епох лише адаптери, логіки там немає: `Mc26` (доступ до того, що переїхало), `ImmediateDraw` (малювання меша),
 `ScreenChangeMixin` і `GameRendererMixin` (точки вставки, логіка в `ScreenTransition` і `FrameHooks`), у тестах `McTest`.
 Перейменування класів не копіюють код: `source-renames.txt` застосовується до спільних вихідників перед компіляцією
 (`old -> new`, цілі слова, і крапки в коді, і слеші в рядках mixin). Канонічні імена в спільному коді — 26.1.

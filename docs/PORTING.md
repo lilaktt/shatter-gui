@@ -1,7 +1,7 @@
 # Портування на інші версії Minecraft і завантажувачі
 
-Стан на 06.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric) і 1.21.1 (NeoForge); 1.21.1, 1.20.1 і
-NeoForge 1.21.1 збираються з тих самих спільних джерел, що й 26.x (розділи «1.21.1», «1.20.1» і «NeoForge» нижче).
+Стан на 07.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric) і 26.1.x, 26.2, 26.3, 1.21.1 (NeoForge; 26.x поки
+з коротким набором тестів, розділ «NeoForge 26.x»); 1.21.1, 1.20.1 і NeoForge 1.21.1 збираються з тих самих спільних джерел, що й 26.x (розділи «1.21.1», «1.20.1» і «NeoForge» нижче).
 
 ## Структура
 
@@ -12,14 +12,18 @@ core/              чиста логіка: без Minecraft, без заван�
   src/contract/java  контракт PlatformScreen: компілюється лише з core, у jar не потрапляє
   src/test/java      юніт-тести (усі 85 колишніх)
 platform-26-shared/ спільний код усіх 26.x: усе, що залежить від гри, але не від епохи; game tests (src/gametest). Не модуль
-platform-26/       Minecraft 26.1.x + Fabric (один jar для 26.1, 26.1.1, 26.1.2; компілюється проти 26.1.2): адаптери
-platform-26.2/     Minecraft 26.2 + Fabric: адаптери, source-renames.txt
-platform-26.3/     Minecraft 26.3 + Fabric: адаптери, source-renames.txt
-platform-gl-shared/ адаптери епохи OpenGL-рендеру 1.21.1 і 1.20.1 (імена API 1.21.1) і власний каркас тестів. Не модуль
+platform-26.1-era/, platform-26.2-era/, platform-26.3-era/ адаптери епохи, спільні для Fabric і NeoForge; у 26.2 і 26.3 ще source-renames.txt. Не модулі
+platform-26/       Minecraft 26.1.x + Fabric (один jar для 26.1, 26.1.1, 26.1.2; компілюється проти 26.1.2)
+platform-26.2/     Minecraft 26.2 + Fabric
+platform-26.3/     Minecraft 26.3 + Fabric
+platform-gt-shared/ каркас ігрових тестів без Fabric gametest API, спільний для 1.21.1, 1.20.1 і NeoForge. Не модуль
+platform-gl-shared/ адаптери епохи OpenGL-рендеру 1.21.1 і 1.20.1 (імена API 1.21.1) і їхня частина тестового шару. Не модуль
 platform-1.21.1/   Minecraft 1.21.1 + Fabric: лише build.gradle і gradle.properties (усе з 26-shared + gl-shared)
 platform-1.20.1/   Minecraft 1.20.1 + Fabric: перейменування 1.21.1 → 1.20.1 і свої адаптери (вершини, кадр, фон)
 platform-neoforge-shared/ шар NeoForge: адаптери імен Fabric Loader/API, точка входу, neoforge.mods.toml, тестовий мод. Не модуль
 platform-1.21.1-neoforge/ Minecraft 1.21.1 + NeoForge (ModDevGradle): build.gradle, gradle.properties, accesstransformer.cfg
+platform-neoforge-26-shared/ шар NeoForge для 26.x: точка входу, ScreenEventsMixin, тестовий шар на API 26.x. Не модуль
+platform-26-neoforge/, platform-26.2-neoforge/, platform-26.3-neoforge/ NeoForge 26.x: build.gradle, gradle.properties (у 26.3 і тестовий ввід SDL)
 ```
 
 Core не має власного jar: кожен platform-модуль компілює `core/src/main/java` ще раз разом зі своїм кодом (своя Java,
@@ -249,9 +253,9 @@ API, яку беруть спільні сценарії (`ClientGameTestContext
 |---|---|---|---|
 | 1.21 | 21.0.167 | ModDevGradle | той самий jar, що й 1.21.1 (`[1.21,1.21.1]`), див. нижче |
 | 1.21.1 | 21.1.268 (стабільна, її ж бере MDK-1.21.1) | ModDevGradle 2.0.149 | `platform-1.21.1-neoforge`, готово |
-| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 (26.1.0.x і 26.1.1.x були `-beta`) | ModDevGradle 2.0.149 | не почато |
-| 26.2 | 26.2.0.95 | ModDevGradle 2.0.149 | не почато |
-| 26.3 | 26.3.0.119 | ModDevGradle 2.0.149 | не почато |
+| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 (26.1.0.x і 26.1.1.x були `-beta`) | ModDevGradle 2.0.149 | `platform-26-neoforge`, короткий набір |
+| 26.2 | 26.2.0.95 | ModDevGradle 2.0.149 | `platform-26.2-neoforge`, короткий набір |
+| 26.3 | 26.3.0.119 | ModDevGradle 2.0.149 | `platform-26.3-neoforge`, короткий набір |
 
 ModDevGradle, а не NeoGradle (7.1.39 теж існує): MDG — типовий інструмент у шаблонах NeoForge для всіх цих версій, простіший і
 швидший (готує гру через NeoFormRuntime один раз у кеш Gradle), runs описуються так само, як `loom.runs`. Одна версія MDG
@@ -350,25 +354,51 @@ Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діа�
 завантаження мода: NPE у `FMLConfig.getBoolConfigValue` з `DisplayWindow.initRender` (рання заставка FML під gamescope);
 повтор пройшов, більше не траплялось.
 
-### Що лишилось для NeoForge 26.1.x, 26.2, 26.3
+### NeoForge 26.x (07.12.2026)
 
-Шар `platform-neoforge-shared` (адаптери завантажувача, метадані, тестовий мод) підходить і для 26.x. Додати треба:
+| Модуль | Гра | NeoForge | FancyModLoader | Jar |
+|---|---|---|---|---|
+| `platform-26-neoforge` | 26.1, 26.1.1, 26.1.2 | 26.1.2.130 | 11.0.15 | `+mc26.1-neoforge`, `[26.1,26.2)` |
+| `platform-26.2-neoforge` | 26.2 | 26.2.0.95 | 11.0.16 | `+mc26.2-neoforge`, `[26.2,26.3)` |
+| `platform-26.3-neoforge` | 26.3 | 26.3.0.119 | 12.0.17 | `+mc26.3-neoforge`, `[26.3,26.4)` |
 
-- модулі `platform-26-neoforge`, `-26.2-neoforge`, `-26.3-neoforge` зі скриптом, як `gradle/platform-26x.gradle`, але на MDG
-  (джерела: `platform-26-shared` + адаптери відповідного Fabric-модуля + шар NeoForge); шари збирання, а не копії: адаптери
-  26.x (`Mc26`, `ImmediateDraw`, `GameRendererMixin`, `ScreenChangeMixin`) нині лежать у модулях Fabric, їх доведеться
-  винести в спільний шар на кожну епоху (або брати як ще один шар із самого модуля Fabric);
-- точку входу 26.x: `ResourceLoader` → `AddClientReloadListenersEvent`, `LevelRenderEvents.COLLECT_SUBMITS` (подання уламків у
-  `SubmitNodeCollector`) → подія NeoForge для власної геометрії рівня (у 26.x `RenderLevelStageEvent` розділено на підкласи);
-  звірити з патчами NeoForge 26.x цілі `GameRendererMixin`/`ScreenEventsMixin` (у 26.2+ екран перейшов у `Gui`, у 26.3 кадр
-  розділено на update/extract/render), `ScreenEventsMixin` 26.2/26.3 бере `ScreenEventFactory` з Fabric API — потрібен свій шлях;
-- тести: на 26.x спільні сценарії йдуть через Fabric client gametest API, якого в NeoForge немає. Шар `gt` з `platform-gl-shared`
-  (Lockstep, підміна вікна, читання кадру) треба перенести на 26.x: `McTest`, `Pixels`, `FrameView` через GPU-API 26.x
-  (`GpuDevice`/`CommandEncoder`, у 26.3 renderpearl і SDL-клавіші) — це найбільша частина;
-- метадані `neoforge.mods.toml` (діапазони `[26.1,26.2)` тощо), Spatial GUI `neoforge+26.1.x`/`+26.2`/`+26.3`, Iris/Sodium для NeoForge.
+Шари модуля (`gradle/platform-neoforge.gradle`, властивість `era_layer`): `platform-26-shared` → `platform-gt-shared` →
+`platform-26.x-era` → `platform-neoforge-shared` → `platform-neoforge-26-shared` → `src` модуля. Адаптери епохи (`Mc26`,
+`ImmediateDraw`, `GameRendererMixin`, `ScreenChangeMixin`, тестовий `McTest`, `source-renames.txt`) перенесено з модулів Fabric у
+`platform-26.1-era`, `-26.2-era`, `-26.3-era`: ними користуються обидва завантажувачі, копій немає. `platform-gl-shared` у ці модулі
+не входить.
 
-Оцінка: 26.1.x — 2–3 дні (з них 1–2 на шар тестів), 26.2 і 26.3 — ще по дню кожна (перейменування і свої цілі міксинів), плюс
-повні прогони тестів на кожній версії.
+Чим замінено Fabric (`platform-neoforge-26-shared`):
+
+- перезавантаження ресурсів: `AddClientReloadListenersEvent`;
+- `LevelRenderEvents.COLLECT_SUBMITS`: `SubmitCustomGeometryEvent` (`getLevelRenderState`, `getSubmitNodeCollector`,
+  `getPoseStack`), тобто та сама точка подання геометрії; `loader.LevelRenderContext` несе ці три значення;
+- `ScreenEventsMixin`: NeoForge сам кидає `ScreenEvent.Render.Background/Foreground` усередині
+  `Screen#extractRenderStateWithTooltipAndSubtitles` і `AbstractContainerScreen#extractRenderState`/`extractContents`. Міксин
+  обгортає `IEventBus#post` і мовчить, поки `RealPreview` витягує екран для редактора. Набір методів різний у різних версіях,
+  тому `require = 0`; після оновлення NeoForge цілі треба перевірити `javap`-ом, бо збірка й тест не впадуть;
+- метадані: у 26.x `logoFile` застарів, `processResources` пише `iconFile` і додає `[[mixins]]` з
+  `shatter_gui.version.mixins.json`.
+
+Решта цілей `GameRendererMixin`, `ScreenChangeMixin` і `ScreenMixin` у патчах NeoForge не змінилась (`defaultRequire = 1`, гра
+з модом стартує на всіх трьох версіях).
+
+Тести. Нейтральну до версії частину шару `gt` (каркас, `Lockstep`, `TestInput`, підміна вікна) винесено в `platform-gt-shared`, а
+залежну (`InputDriver`, `Screenshots`, світ, інвокери) мають `platform-gl-shared` і `platform-neoforge-26-shared`. Кадр читається
+через `Screenshot.takeScreenshot` гри, тож `GpuDevice`/`CommandEncoder` і renderpearl окремого коду не потребували. У 26.3 свої
+чотири файли в `platform-26.3-neoforge/src/gametest`: у `KeyEvent` скан-код і keycode SDL, `MouseHandler#onMove` має ще відносний
+зсув, а `Window#onResize` не отримує хендл. 26.2 і 26.3 мають по два перейменування в `source-renames-gametest.txt` своєї епохи
+(готовність чанків); Fabric ці файли не читає.
+
+```
+./gradlew :platform-26-neoforge:jar -Pmc=26.1-neoforge
+./gradlew :platform-26.3-neoforge:runClientTest -Pmc=26.3-neoforge [-PspatialGui=1.13.2-hotfix] [-Pshaders -PshaderPack=…] [-PtestOnly=…]
+```
+
+Перевірено 07.12.2026 лише коротким набором на ноутбуці (Windows, Java 25, без Spatial GUI): `diagnostics`, `realpreview`,
+`doubleclick`, `bob`, на всіх трьох версіях `all checks passed`. Ще не перевірено (потрібен тестовий ПК): повний набір без Spatial
+GUI і з ним (1.13.2-hotfix і одна стара), шейдери (Iris + Sodium), crawler, 12 мов, `verifyDist`, запуск jar-а 26.1 на NeoForge
+для 26.1 і 26.1.1 (там лише beta).
 
 ## Усі 26.1.x одним jar
 
@@ -386,9 +416,10 @@ Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діа�
 
 - `platform-26-shared/src/{main,gametest}` — увесь код 26.x, що не залежить від епохи. Як і `core`, він не модуль: кожен
   `platform-26*` компілює його ще раз (`gradle/platform-26x.gradle`).
-- У самому `platform-26`, `platform-26.2`, `platform-26.3` лише адаптери: `platform.impl.Mc26` (те, що переїхало; однакові
-  методи в кожному модулі, як `PlatformScreen`), `render.ImmediateDraw`, `mixin.ScreenChangeMixin`, `mixin.GameRendererMixin`,
-  у 26.2+ `mixin.ScreenEventsMixin`, у тестах `test.McTest`. Їхній список mixin-ів — `shatter_gui.version.mixins.json`.
+- У `platform-26.1-era`, `-26.2-era`, `-26.3-era` адаптери епохи: `platform.impl.Mc26` (те, що переїхало; однакові
+  методи в кожній епосі, як `PlatformScreen`), `render.ImmediateDraw`, `mixin.ScreenChangeMixin`, `mixin.GameRendererMixin`,
+  у тестах `test.McTest`. Модуль називає свою епоху властивістю `era_layer`. У модулях Fabric лишились `mixin.ScreenEventsMixin`
+  (26.2+) і список mixin-ів `shatter_gui.version.mixins.json`.
   Логіка цих mixin-ів — у спільних `ScreenTransition` і `render.FrameHooks`.
 - `source-renames.txt`: класи, що лише змінили ім'я чи пакет (`old -> new`). Спільний код пишеться іменами 26.1, а перед
   компіляцією `Sync` із фільтром кладе перейменовану копію в `build/generated/shared` (цілі слова, крапки в коді й слеші в рядках
@@ -401,7 +432,7 @@ Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діа�
   у клас; на старому Loader MixinExtras падає на старті. Dev-запуски цього не показують, це виявив запуск jar-а поза Gradle.
 
 Нова версія тієї самої епохи — новий рядок у `settings.gradle`, `VERSIONS` у `gradle/version-matrix.gradle` і, якщо треба,
-властивості. Нова епоха — копія найближчого модуля (це 100–200 рядків адаптерів), далі компілятор показує, що змінилось.
+властивості. Нова епоха — копія найближчого шару `-era` (це 100–200 рядків адаптерів) і нові модулі, далі компілятор показує, що змінилось.
 Але компілятор бачить не все: reversed-Z у 26.2 і SDL у 26.3 — це ті самі типи з іншим значенням, тож після компіляції
 обов'язково запускати ігрові тести.
 

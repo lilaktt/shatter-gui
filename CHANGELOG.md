@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### NeoForge for Minecraft 26.1.x, 26.2 and 26.3
+
+- `shatter-gui-<version>+mc26.1-neoforge.jar` (26.1, 26.1.1, 26.1.2), `+mc26.2-neoforge` and `+mc26.3-neoforge` (Java 25),
+  built from the same code as the Fabric jars. No library besides NeoForge is needed; the settings open from the "Config"
+  button in NeoForge's mod list.
+- "Copy diagnostics" and the game log name NeoForge and FancyModLoader with their versions.
+- Inside: what differs between 26.1, 26.2 and 26.3 moved from the Fabric modules into `platform-26.x-era` layers used by
+  both loaders; the version-neutral part of the game test harness moved to `platform-gt-shared`; `dist` and `verifyDist`
+  cover the three new jars.
+
 ### First build for NeoForge (Minecraft 1.21.1 and 1.21)
 
 - NeoForge 21.1 for Minecraft 1.21.1, and NeoForge 21.0 for 1.21 (Java 21): `shatter-gui-<version>+mc1.21.1-neoforge.jar`,
