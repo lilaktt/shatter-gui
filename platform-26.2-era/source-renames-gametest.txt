@@ -1,0 +1,2 @@
+mc.levelRenderer.countRenderedSections() > 0 -> !mc.levelRenderer.visibleSections().isEmpty()
+mc.levelRenderer.getSectionRenderDispatcher().isQueueEmpty() -> mc.levelRenderer.hasRenderedAllSections()

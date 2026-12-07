@@ -1,5 +1,6 @@
 package net.shattergui.test.gt;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -25,7 +26,8 @@ public final class TestWorldBuilder {
             LevelSettings settings = new LevelSettings(name, GameType.SURVIVAL,
                     new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), false, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(1L, false, false),
-                    WorldPresets::createFlatWorldDimensions, Mc26.screen());
+                    registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value()
+                            .createWorldDimensions(), Mc26.screen());
         });
         context.waitFor(mc -> mc.level != null && mc.player != null && Mc26.screen() == null
                 && mc.getSingleplayerServer() != null, LOAD_TIMEOUT);
