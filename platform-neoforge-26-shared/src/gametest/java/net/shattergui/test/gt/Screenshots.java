@@ -11,6 +11,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 final class Screenshots {
+    private static final long READBACK_MILLIS = 10_000;
+
     private Screenshots() {
     }
 
@@ -27,6 +29,7 @@ final class Screenshots {
                 done.set(true);
             }
         }));
+        Lockstep.renderWithoutTicks(done::get, READBACK_MILLIS);
         context.waitFor(mc -> done.get());
         if (failure.get() != null) {
             throw new UncheckedIOException(failure.get());

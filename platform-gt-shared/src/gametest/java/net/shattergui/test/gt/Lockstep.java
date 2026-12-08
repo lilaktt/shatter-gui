@@ -19,6 +19,7 @@ public final class Lockstep {
     private static volatile boolean serverGated;
     private static int serverPermits;
     private static long serverTicks;
+    private static volatile boolean holding;
 
     private Lockstep() {
     }
@@ -49,9 +50,12 @@ public final class Lockstep {
         return ticks;
     }
 
-    public static void clientBoundary() {
+    public static boolean clientBoundary() {
         if (!active || runningTask || Thread.currentThread() == testThread) {
-            return;
+            return false;
+        }
+        if (holding) {
+            return true;
         }
         try {
             while (true) {
@@ -63,11 +67,14 @@ public final class Lockstep {
                         LOCK.wait(1000);
                     }
                     if (!active || advance) {
+                        boolean skip = active && holding;
                         advance = false;
                         atBoundary = false;
-                        ticks++;
+                        if (!skip) {
+                            ticks++;
+                        }
                         LOCK.notifyAll();
-                        return;
+                        return skip;
                     }
                     run = task;
                     task = null;
@@ -93,6 +100,7 @@ public final class Lockstep {
                 atBoundary = false;
                 LOCK.notifyAll();
             }
+            return false;
         }
     }
 
@@ -102,6 +110,39 @@ public final class Lockstep {
                 throw new IllegalStateException("the client stopped");
             }
             LOCK.wait(1000);
+        }
+    }
+
+    static void renderWithoutTicks(BooleanSupplier done, long timeoutMillis) {
+        if (done.getAsBoolean()) {
+            return;
+        }
+        synchronized (LOCK) {
+            try {
+                awaitBoundary();
+                holding = true;
+                advance = true;
+                LOCK.notifyAll();
+                while (advance && active) {
+                    LOCK.wait(5);
+                }
+                long deadline = System.currentTimeMillis() + timeoutMillis;
+                while (active && !done.getAsBoolean() && System.currentTimeMillis() < deadline) {
+                    LOCK.wait(5);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            } finally {
+                holding = false;
+                LOCK.notifyAll();
+            }
+            try {
+                awaitBoundary();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
         }
     }
 
