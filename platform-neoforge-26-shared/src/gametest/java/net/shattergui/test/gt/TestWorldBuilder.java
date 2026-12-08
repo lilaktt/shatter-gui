@@ -43,7 +43,8 @@ public final class TestWorldBuilder {
             rules.set(GameRules.SPAWN_MOBS, false, server);
             rules.set(GameRules.RESPAWN_RADIUS, 0, server);
         });
-        LevelData.RespawnData spawn = world.getServer().computeOnServer(server -> server.overworld().getRespawnData());
+        world.getServer().runCommand("kill @e[type=!minecraft:player]");
+        LevelData.RespawnData spawn =world.getServer().computeOnServer(server -> server.overworld().getRespawnData());
         BlockPos at = spawn.pos();
         world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 %.2f %.2f", at.getX(), at.getY(), at.getZ(),
                 spawn.yaw(), spawn.pitch()));
