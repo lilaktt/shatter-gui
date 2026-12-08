@@ -146,7 +146,7 @@ if (era != null) {
     processResources {
         doLast {
             def toml = new File(destinationDir, 'META-INF/neoforge.mods.toml')
-            def entry = ['', '[[mixins]]', 'config = "shatter_gui.version.mixins.json"', ''].join(System.lineSeparator())
+            def entry = ['', '[[mixins]]', 'config = "shatter_gui.version.mixins.json"', ''].join('\n')
             toml.setText(toml.getText('UTF-8').replace('logoFile = ', 'iconFile = ') + entry, 'UTF-8')
         }
     }
