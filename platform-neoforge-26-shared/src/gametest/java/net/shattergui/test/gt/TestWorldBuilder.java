@@ -1,5 +1,6 @@
 package net.shattergui.test.gt;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
@@ -8,7 +9,10 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelData;
 import net.shattergui.platform.impl.Mc26;
+
+import java.util.Locale;
 
 public final class TestWorldBuilder {
     private static final int LOAD_TIMEOUT = 20 * 120;
@@ -39,6 +43,11 @@ public final class TestWorldBuilder {
             rules.set(GameRules.SPAWN_MOBS, false, server);
             rules.set(GameRules.RESPAWN_RADIUS, 0, server);
         });
+        LevelData.RespawnData spawn = world.getServer().computeOnServer(server -> server.overworld().getRespawnData());
+        BlockPos at = spawn.pos();
+        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 %.2f %.2f", at.getX(), at.getY(), at.getZ(),
+                spawn.yaw(), spawn.pitch()));
+        context.waitFor(mc -> mc.player.blockPosition().equals(at), LOAD_TIMEOUT);
         Lockstep.gateServer(true);
         return world;
     }
