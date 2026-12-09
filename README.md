@@ -54,8 +54,12 @@ effect editor.
   YACL, which Spatial GUI requires), Iris + Sodium for NeoForge (tested: Iris 1.8.8 + Sodium 0.6.13). The settings open from
   the "Config" button in NeoForge's mod list.
 - NeoForge: Minecraft 26.1, 26.1.1 or 26.1.2 (one jar, `+mc26.1-neoforge`), 26.2 (`+mc26.2-neoforge`) or 26.3
-  (`+mc26.3-neoforge`), Java 25; no other library is needed. These builds are new: tested so far only briefly with NeoForge
-  26.1.2.130, 26.2.0.95 and 26.3.0.119, and not yet with Spatial GUI or Iris.
+  (`+mc26.3-neoforge`), Java 25; no other library is needed. Tested with NeoForge 26.1.2.130, 26.2.0.95 and 26.3.0.119.
+  Optional: Spatial GUI 1.8 to 1.13.2-hotfix for NeoForge (with YACL), Iris + Sodium for NeoForge (tested on 26.1: Iris 1.11.4
+  + Sodium 0.9.2; on 26.3: Iris 1.12.3 + Sodium 0.9.4). On 26.2, Iris 1.11.4 for NeoForge crashes on the first frame in a
+  world with a shader pack on; the crash report shows only Iris and the game, and the same Iris works on Fabric 26.2. On
+  26.2 and 26.3 NeoForge shows a screen of loading warnings at start when YACL, Iris or Sodium is installed; the warnings
+  come from those mods' metadata, and the screen's button goes on to the title screen.
 
 ## Configuration
 

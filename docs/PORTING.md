@@ -395,10 +395,51 @@ Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діа�
 ./gradlew :platform-26.3-neoforge:runClientTest -Pmc=26.3-neoforge [-PspatialGui=1.13.2-hotfix] [-Pshaders -PshaderPack=…] [-PtestOnly=…]
 ```
 
-Перевірено 07.12.2026 лише коротким набором на ноутбуці (Windows, Java 25, без Spatial GUI): `diagnostics`, `realpreview`,
-`doubleclick`, `bob`, на всіх трьох версіях `all checks passed`. Ще не перевірено (потрібен тестовий ПК): повний набір без Spatial
-GUI і з ним (1.13.2-hotfix і одна стара), шейдери (Iris + Sodium), crawler, 12 мов, `verifyDist`, запуск jar-а 26.1 на NeoForge
-для 26.1 і 26.1.1 (там лише beta).
+Що знадобилось тестовому шару NeoForge 26.x (і чого Fabric не потребує, бо там це робить client game test API):
+
+- світ: `TestWorldBuilder` після створення плаского світу прибирає мобів (`kill @e[type=!minecraft:player]`, на 26.3 гравця
+  вбивав слиз) і ставить гравця точно в точку появи світу, чекаючи, поки клієнт це побачить. Без цього гравець з'являвся у
+  випадковому місці поруч, і наступний `tp` змагався з клієнтом (`fly` MISS, `ontop_flat`);
+- `ShatterTestMod` пропускає `LoadingErrorScreen`: NeoForge 26.2/26.3 показує його через застарілий `logoFile` у YACL, Iris і
+  Sodium, і прогони зі Spatial GUI на ньому зависали. Гравець побачить той самий екран попереджень (це не помилка мода);
+- готовність чанків під Sodium: Sodium підміняє `hasRenderedAllSections`/`isSectionCompiledAndVisible`, а `visibleSections`
+  лишається порожнім, тому `source-renames-gametest.txt` епох 26.2/26.3 перевіряють секцію під гравцем (у 26.3 метод має ще
+  `fadeMillis`);
+- знімки екрана: `Screenshot.takeScreenshot` читає кадр асинхронно, і шар чекав на нього, крокуючи тіками гри. На повільному
+  клієнті зі Spatial GUI кожен знімок з'їдав 2–4 тіки, і `VortexScenario` пропускав замір на 3-му тіку. Тепер, поки знімок не
+  готовий, `Lockstep.renderWithoutTicks` пускає кадри з відміненим `Minecraft#tick` і закритим сервером (так робить Fabric). Значення
+  `vortex` після цього збігаються з Fabric до третього знака.
+
+Перевірено 07–09.12.2026 (ПК — Arch, gamescope без вікна; ноутбук — Windows, RTX 3050, Java 25). Критерій — `all checks passed`.
+
+| | 26.1 (NeoForge 26.1.2.130) | 26.2 (26.2.0.95) | 26.3 (26.3.0.119) |
+|---|---|---|---|
+| повний набір без Spatial GUI | так (ПК; ноутбук після 9bfce46) | так (ПК); ноутбук після 9bfce46 — крім `editor` | так (ПК; ноутбук після 9bfce46) |
+| Spatial GUI 1.13.2-hotfix | ПК: `spatial_first_furnace_open_glass`; ноутбук після 9bfce46: `ontop` і `spatialflow`, повтор — `ontop` так, `spatial_third_close_frozen` на межі | так (ПК) | так (ноутбук після 9bfce46) |
+| Spatial GUI 1.10.1 | `ontop_spatial_on_glass` (ПК) | `spatial_third_close_frozen`, повтор `spatialflow` — так | `spatialflow` і `editor`, повтор `spatialflow` — так, `editor` — то так, то ні |
+| шейдери (Complementary Reimagined r5.8.1) | так, Iris 1.11.4 + Sodium 0.9.2 (ПК) | ні: Iris 1.11.4 падає на першому кадрі світу | так, Iris 1.12.3 + Sodium 0.9.4 (ноутбук після 9bfce46; до нього — крім `editor`) |
+| crawler | так (ПК) | так (ноутбук, 3237 дій) | так (ноутбук, 3237 дій) |
+| 12 мов | так (ПК) | так (ПК) | так (ПК) |
+| `verifyDist` (Spatial GUI 1.8–1.13.2-hotfix, міст) | 13/13 | 13/13 | 13/13 |
+
+Збої, що лишились, однакового роду і всі проходять при повторі або окремо:
+
+- `spatial_*_close_frozen` (перший кадр ефекту проти останнього кадру площини: зсув 0.022 при межі 0.02, рамка 1.06–1.12) і
+  `ontop_spatial_*` (рука 0.94–0.97 змінена, двомодально) — ті самі, що на Fabric описано як кадр із запізненням під навантаженням;
+- `editor: a click outside must close the list` у повних наборах на ноутбуці при 20–30 к/с (без Spatial GUI на 26.2, зі
+  Spatial GUI 1.10.1 і під шейдерами на 26.3): клік спрацьовує (список переходить у `CLOSING`), але за 6 тіків анімація
+  закриття (0.09 с, її крокує `Popup#draw` через `UiClock`) не доходить до `CLOSED`. Причину не знайдено. Окремо (62 к/с), у
+  повних наборах на ПК і на Fabric — так.
+
+Шейдери на 26.2: `ArrayIndexOutOfBoundsException` у `GlCommandEncoder.validateDraw` з `HandRenderer.renderSolid` Iris 1.11.4
+(конвеєр має дві прив'язки вершин, прохід — одну), однаково на NeoForge 26.2.0.88 (вийшов того ж дня, що Iris) і 26.2.0.95. Коду
+Shatter GUI у стеку немає; Fabric 26.2 з тим самим Iris 1.11.4 проходить. Sodium 0.9.4 вимагає Iris ≥ 1.11.5, а для NeoForge 26.2
+такого Iris немає. Запуск без Shatter GUI для остаточного доказу не вдався (`--quickPlaySingleplayer` на NeoForge світ не відкрив).
+
+На 26.3 модуль тепер тестується з Iris 1.12.3 + Sodium 0.9.4: Sodium 0.9.2 для 26.3 на NeoForge 26.3.0.119 падає при застосуванні
+`LevelExtractorMixin`.
+
+Не перевірено: запуск jar-а 26.1 на NeoForge для 26.1 і 26.1.1 (там лише beta-збірки NeoForge).
 
 ## Усі 26.1.x одним jar
 

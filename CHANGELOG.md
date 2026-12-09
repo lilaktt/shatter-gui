@@ -8,9 +8,18 @@
   built from the same code as the Fabric jars. No library besides NeoForge is needed; the settings open from the "Config"
   button in NeoForge's mod list.
 - "Copy diagnostics" and the game log name NeoForge and FancyModLoader with their versions.
+- Spatial GUI for NeoForge 26.x: 1.8 to 1.13.2-hotfix with the bridge (it shatters the 3D plane), as on Fabric.
+- Iris + Sodium for NeoForge: tested on 26.1 (Iris 1.11.4, Sodium 0.9.2) and 26.3 (Iris 1.12.3, Sodium 0.9.4). On 26.2,
+  Iris 1.11.4 for NeoForge crashes on the first frame in a world with a shader pack; Shatter GUI is not in the crash report,
+  and no newer Iris for NeoForge 26.2 exists yet.
+- On 26.2 and 26.3, NeoForge shows a loading warnings screen when YACL, Iris or Sodium is installed (their metadata uses the
+  old `logoFile`); it is not an error of Shatter GUI.
 - Inside: what differs between 26.1, 26.2 and 26.3 moved from the Fabric modules into `platform-26.x-era` layers used by
   both loaders; the version-neutral part of the game test harness moved to `platform-gt-shared`; `dist` and `verifyDist`
   cover the three new jars.
+- Game tests on NeoForge 26.x: the flat test world is cleared of mobs and the player starts exactly at the world spawn;
+  NeoForge's loading warnings screen is skipped; chunk readiness works under Sodium; a screenshot no longer advances the
+  game while the frame is read back (it cost 2 to 4 ticks on a slow client with Spatial GUI).
 
 ### First build for NeoForge (Minecraft 1.21.1 and 1.21)
 
