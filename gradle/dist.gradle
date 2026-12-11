@@ -45,6 +45,10 @@ tasks.register('dist') {
             def target = new File(out, name)
             target.bytes = built.bytes
             built.delete()
+            def iconProblems = jarIconProblems(target)
+            if (iconProblems) {
+                throw new GradleException("dist: ${iconProblems.join('; ')}")
+            }
             def digest = MessageDigest.getInstance('SHA-256').digest(target.bytes).encodeHex().toString()
             sums << "${digest}  ${name}"
             println "dist: ${name} ${digest}"

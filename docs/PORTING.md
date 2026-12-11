@@ -377,8 +377,10 @@ Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діа�
   `Screen#extractRenderStateWithTooltipAndSubtitles` і `AbstractContainerScreen#extractRenderState`/`extractContents`. Міксин
   обгортає `IEventBus#post` і мовчить, поки `RealPreview` витягує екран для редактора. Набір методів різний у різних версіях,
   тому `require = 0`; після оновлення NeoForge цілі треба перевірити `javap`-ом, бо збірка й тест не впадуть;
-- метадані: у 26.x `logoFile` застарів, `processResources` пише `iconFile` і додає `[[mixins]]` з
-  `shatter_gui.version.mixins.json`.
+- метадані: у 26.x `logoFile` застарів, `processResources` додає перед ним `iconFile` з тим самим шляхом і додає
+  `[[mixins]]` з `shatter_gui.version.mixins.json`. `logoFile` лишається: Prism Launcher (`LocalModParseTask`) і NeoForge
+  до 26.1.2.130 / 26.2.0.95 читають лише його. NeoForge 26.x попереджає про `logoFile` тільки тоді, коли немає ні
+  `iconFile`, ні `bannerFile`. `dist` і `checkDistIcons` (`gradle/jar-icon.gradle`) перевіряють іконку кожного jar-а.
 
 Решта цілей `GameRendererMixin`, `ScreenChangeMixin` і `ScreenMixin` у патчах NeoForge не змінилась (`defaultRequire = 1`, гра
 з модом стартує на всіх трьох версіях).

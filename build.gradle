@@ -1,4 +1,5 @@
 apply from: 'gradle/project-links.gradle'
 apply from: 'gradle/version-matrix.gradle'
 apply from: 'gradle/dist.gradle'
+apply from: 'gradle/jar-icon.gradle'
 apply from: 'gradle/dist-verify.gradle'

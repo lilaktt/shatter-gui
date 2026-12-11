@@ -147,7 +147,11 @@ if (era != null) {
         doLast {
             def toml = new File(destinationDir, 'META-INF/neoforge.mods.toml')
             def entry = ['', '[[mixins]]', 'config = "shatter_gui.version.mixins.json"', ''].join('\n')
-            toml.setText(toml.getText('UTF-8').replace('logoFile = ', 'iconFile = ') + entry, 'UTF-8')
+            def text = toml.getText('UTF-8')
+            if (!(text =~ /(?m)^logoFile = /)) {
+                throw new GradleException('neoforge.mods.toml has no logoFile')
+            }
+            toml.setText(text.replaceFirst(/(?m)^(logoFile = (.+))$/, 'iconFile = $2\n$1') + entry, 'UTF-8')
         }
     }
 }

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Icon in Prism Launcher for the NeoForge 26.x jars
+
+- The `+mc26.1-neoforge`, `+mc26.2-neoforge` and `+mc26.3-neoforge` jars named their icon only with `iconFile`, which
+  Prism Launcher and NeoForge before 26.1.2.130 do not read, so the mod had no icon there. `neoforge.mods.toml` now has
+  both `iconFile` and `logoFile`; NeoForge 26.x does not warn about `logoFile` when `iconFile` is present.
+- `dist` checks every jar: the icon named in `fabric.mod.json` or `neoforge.mods.toml` (`logoFile`, and `iconFile` on
+  26.x) is a square 8-bit PNG inside the jar. `./gradlew checkDistIcons` runs the same check on `dist/`.
+- The Modrinth App and the CurseForge App show the icon of the project page, not the one in the jar.
+
 ### Which interfaces get effects
 
 - README explains General → Interfaces: "All" (the default) animates the pause menu and chat too, "Only with items"
