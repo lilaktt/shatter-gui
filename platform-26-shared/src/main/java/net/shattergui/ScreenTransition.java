@@ -51,6 +51,9 @@ public final class ScreenTransition {
         }
         state.closing = newScreen == null ? current : null;
         state.opening = newScreen != null && current == null;
+        if (state.opening) {
+            ShatterProfiler.screenOpening(state.start);
+        }
         state.spatial = newScreen == null && SpatialGuiCompat.isShowing(current);
         return state;
     }

@@ -19,7 +19,9 @@ public final class FrameHooks {
 
     public static void frameStart() {
         ShatterProfiler.frameStart();
+        net.shattergui.shatter.EffectClock.frameStarted();
         OnTopPass.frameStart();
+        ShardRenderer.frameStarted();
         screenDone = false;
     }
 
@@ -32,6 +34,9 @@ public final class FrameHooks {
             if (OnTopPass.levelSeen()) {
                 ShardRenderer.drawOpenings(null);
             }
+        }
+        if (ShardRenderer.gatherShardsDrawn() > 0 || net.shattergui.fly.FlyOpen.running()) {
+            ShatterProfiler.openEffectFrameDrawn();
         }
         ShatterProfiler.frameEnd();
         CloseWatchdog.frameEnd();

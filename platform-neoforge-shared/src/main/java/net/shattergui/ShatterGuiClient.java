@@ -48,11 +48,16 @@ public final class ShatterGuiClient {
         FlyController.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ShatterKeys.tick(client);
-            EffectClock.tick();
-            FlyOpen.tick();
+            boolean effects = EffectClock.tickAllowed();
+            if (effects) {
+                EffectClock.tick();
+                FlyOpen.tick();
+            }
             PreviewRunner.tick();
-            ShardManager.tick();
-            OpenAssemble.tick();
+            if (effects) {
+                ShardManager.tick();
+                OpenAssemble.tick();
+            }
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ShatterGuiClient::renderStage);
         container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new ShatterConfigScreen(parent));

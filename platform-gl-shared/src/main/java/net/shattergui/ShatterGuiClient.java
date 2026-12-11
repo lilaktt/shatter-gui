@@ -52,11 +52,16 @@ public final class ShatterGuiClient implements ClientModInitializer {
         FlyController.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ShatterKeys.tick(client);
-            EffectClock.tick();
-            FlyOpen.tick();
+            boolean effects = EffectClock.tickAllowed();
+            if (effects) {
+                EffectClock.tick();
+                FlyOpen.tick();
+            }
             PreviewRunner.tick();
-            ShardManager.tick();
-            OpenAssemble.tick();
+            if (effects) {
+                ShardManager.tick();
+                OpenAssemble.tick();
+            }
         });
         WorldRenderEvents.AFTER_ENTITIES.register(FrameHooks::afterEntities);
         WorldRenderEvents.END.register(FrameHooks::afterLevel);

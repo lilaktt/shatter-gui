@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Effects no longer skip ahead after a stutter
+
+- When one frame takes long (a garbage collection, shader or chunk work, another mod, a slow laptop GPU), Minecraft runs the
+  missed ticks one after another in the next frame. The effects used to advance with every one of them, so a 0.5 s hitch
+  right before or during an opening ate the whole animation: the screen simply appeared. Now a frame longer than 150 ms
+  counts for the effects as one tick, and the catch-up ticks after it are skipped for them (the game itself still runs
+  them). An opening plays from the first frame that is shown, and so does a close effect.
+- Normal play is not affected: from 144 down to about 7 frames per second the effects get every tick, as before.
+- Profiling (`"profiling": true`) now also logs, for every opening: the time from `setScreen` to the open hook, the 4
+  frames before and 12 frames after the opening (frame interval, `GameRenderer.render` time, client ticks and the ticks the
+  effects got, memory allocated on the render thread) and the time until the first frame with the opening drawn.
+- Game test `-PtestOnly=openperf`: opens the inventory, the creative inventory, a furnace and a chest (real blocks, opened
+  with the keys) four times each, without and with the effect, and logs a table of frame times; on the NeoForge and
+  1.20.1/1.21.1 test harness it also lets the game run freely (key clicked as a player would) and adds a 450 ms stall before
+  and during an opening to check that the animation survives it.
+
 ### NeoForge for Minecraft 26.1.x, 26.2 and 26.3
 
 - `shatter-gui-<version>+mc26.1-neoforge.jar` (26.1, 26.1.1, 26.1.2), `+mc26.2-neoforge` and `+mc26.3-neoforge` (Java 25),

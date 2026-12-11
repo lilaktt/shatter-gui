@@ -14,10 +14,15 @@ public final class FrameHooks {
 
     public static void frameStart() {
         ShatterProfiler.frameStart();
+        net.shattergui.shatter.EffectClock.frameStarted();
         OnTopPass.frameStart();
+        ShardRenderer.frameStarted();
     }
 
     public static void frameEnd() {
+        if (ShardRenderer.gatherShardsDrawn() > 0 || net.shattergui.fly.FlyOpen.running()) {
+            ShatterProfiler.openEffectFrameDrawn();
+        }
         ShatterProfiler.frameEnd();
         CloseWatchdog.frameEnd();
         net.shattergui.debug.FrameAudit.endFrame();
