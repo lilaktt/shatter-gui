@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Which interfaces get effects
+
+- README explains General → Interfaces: "All" (the default) animates the pause menu and chat too, "Only with items"
+  (`"applyTo": "containers"`) leaves them without effects by design, and a screen opened from another one (Options from
+  the pause menu) replaces it without an effect in both modes.
+- Game test `esc` checks both modes: with "All" the pause menu opens and closes with the effect, with "Only with items"
+  it has neither while a chest still has both.
+
 ### Effects no longer skip ahead after a stutter
 
 - When one frame takes long (a garbage collection, shader or chunk work, another mod, a slow laptop GPU), Minecraft runs the

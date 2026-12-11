@@ -46,6 +46,7 @@ final class EscScenario {
         String effect = config.effect;
         String open = config.openEffect;
         boolean thematic = config.thematic;
+        String applyTo = config.applyTo;
         EscScenario s = new EscScenario(context, check, tag);
         try {
             BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
@@ -61,10 +62,18 @@ final class EscScenario {
                     s.all((theme ? "thematic " : "") + o + "/" + config.effect);
                 }
             }
+            config.thematic = false;
+            config.openEffect = ShatterConfig.OPEN_DATA_PREFIX + "glass";
+            config.effect = "glass";
+            for (String mode : List.of(ShatterConfig.APPLY_ALL, ShatterConfig.APPLY_CONTAINERS)) {
+                config.applyTo = mode;
+                s.applyTo(mode);
+            }
         } finally {
             config.effect = effect;
             config.openEffect = open;
             config.thematic = thematic;
+            config.applyTo = applyTo;
         }
         ShatterGuiClient.LOGGER.info("[ShatterTest] esc {}: {} cases; Esc → first frame of the close effect: {}", tag,
                 s.cases, String.join(", ", s.latencies));
@@ -98,6 +107,37 @@ final class EscScenario {
         context.waitTicks(2);
         esc(set + " pause menu, 2 ticks after opening", true);
         waitClear();
+    }
+
+    private void applyTo(String mode) {
+        boolean all = ShatterConfig.APPLY_ALL.equals(mode);
+        String name = "applyTo " + mode + ", pause menu";
+        waitClear();
+        int opens = context.computeOnClient(mc -> ShatterProfiler.openCount());
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        check(context.computeOnClient(mc -> Mc26.screen() instanceof PauseScreen), name + ": Esc in the world must open the pause menu");
+        context.waitTicks(MAX_SHOW_TICKS + 5);
+        int opened = context.computeOnClient(mc -> ShatterProfiler.openCount()) - opens;
+        ShatterProfiler.OpenReport report = context.computeOnClient(mc -> ShatterProfiler.lastOpen());
+        long drawn = opened > 0 ? report.after().stream().filter(ShatterProfiler.FrameSample::openingDrawn).count() : 0;
+        int first = opened > 0 ? report.firstEffectFrame() : -1;
+        check(all ? opened == 1 && first >= 0 && drawn >= 3 : opened == 0, name + (all ? ": must open with the effect"
+                : ": must open without an effect") + ", openings " + opened + ", first effect frame " + first + ", frames drawn " + drawn);
+        int closes = context.computeOnClient(mc -> ShatterProfiler.closeCount());
+        esc(name, all);
+        int closed = context.computeOnClient(mc -> ShatterProfiler.closeCount()) - closes;
+        check(all ? closed == 1 : closed == 0, name + ": close effects " + closed);
+        waitClear();
+        int chestOpens = context.computeOnClient(mc -> ShatterProfiler.openCount());
+        openChest("applyTo " + mode + " chest");
+        context.waitTicks(20);
+        int chestOpened = context.computeOnClient(mc -> ShatterProfiler.openCount()) - chestOpens;
+        check(chestOpened == 1, "applyTo " + mode + " chest: must open with the effect, openings " + chestOpened);
+        esc("applyTo " + mode + " chest", true);
+        waitClear();
+        log(name, String.format(Locale.ROOT, "openings with the effect %d (first effect frame %s, frames drawn %d of %d), "
+                        + "close effects %d; chest openings with the effect %d, close effect started", opened,
+                first >= 0 ? "+" + first : "-", drawn, opened > 0 ? report.after().size() : 0, closed, chestOpened));
     }
 
     private void pause(String name, int settle) {

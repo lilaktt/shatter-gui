@@ -74,6 +74,13 @@ wall right in front of you stay over it until they come into view, and pieces fl
 stay over blocks. The player's hand, the HUD
 and screens stay on top, with or without a shader pack. The config is `config/shatter_gui.json`.
 
+**Which interfaces get effects.** General → Interfaces: "All" (the default, `"applyTo": "all"`) plays the opening and
+closing effects on any interface opened in the world, the pause menu and chat included; "Only with items"
+(`"applyTo": "containers"`) limits them to chests, furnaces, the inventory and other screens with slots, so the pause
+menu, chat, signs and books open and close without an effect. In both modes a screen opened from another one (Options
+from the pause menu) replaces it without an effect; the close effect plays when you go back to the world. To keep "All"
+but leave out one interface, switch it off in the Screens tab.
+
 **Page status in About.** By each page button a dot says whether the page is up: green (yes), yellow (not published yet
 or in moderation; the button explains before opening the link), grey (could not check). To know this the mod asks
 `api.modrinth.com` and `api.github.com` once per session, only while the About section is open, off the game's thread,
