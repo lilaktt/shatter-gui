@@ -1,0 +1,6 @@
+# Extra NeoForge renames for the shared game tests only (see source-renames.txt).
+List.of("Shatter GUI:", "Build:", "Minecraft:", "Fabric Loader:", "Fabric API:", -> List.of("Shatter GUI:", "Build:", "Minecraft:", "NeoForge:", "FancyModLoader:",
+meta.getCustomValue("modmenu").getAsObject().get("links").getAsObject() -> NeoLinks.declared(meta)
+if (loader.isModLoaded("modmenu")) { -> if (loader.isModLoaded("neoforge")) {
+Screen screen = new net.shattergui.compat.modmenu.ShatterModMenu().getModConfigScreenFactory().create(null); -> Screen screen = NeoConfigScreen.open();
+check.accept("ShatterConfigScreen".equals(opened), "startup: Mod Menu's config button opens the settings, got " + opened); -> check.accept("ShatterConfigScreen".equals(opened), "startup: the config button in NeoForge's mod list opens the settings, got " + opened);

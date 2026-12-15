@@ -1,0 +1,4 @@
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext -> net.shattergui.loader.LevelRenderContext
+net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper -> net.shattergui.loader.KeyBindingHelper
+KeyMappingHelper.registerKeyMapping( -> KeyBindingHelper.registerKeyBinding(
+return mod.getLogoFile(); -> return mod.getConfig().getConfigElement("iconFile").map(Object::toString).or(mod::getLogoFile);

@@ -1,15 +1,11 @@
 package net.shattergui.test.gt;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
+import net.shattergui.platform.impl.Mc26;
 import org.apache.commons.lang3.function.FailableConsumer;
 import org.apache.commons.lang3.function.FailableFunction;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -47,25 +43,17 @@ public final class ClientGameTestContext {
     }
 
     public int waitForScreen(Class<? extends Screen> type) {
-        return waitFor(mc -> type == null ? mc.screen == null : type.isInstance(mc.screen));
+        return waitFor(mc -> type == null ? Mc26.screen() == null : type.isInstance(Mc26.screen()));
     }
 
     public void setScreen(Supplier<Screen> screen) {
-        runOnClient(mc -> mc.setScreen(screen.get()));
+        runOnClient(mc -> Mc26.setScreen(screen.get()));
     }
 
     public Path takeScreenshot(String name) {
-        return computeOnClient(mc -> {
-            Path dir = mc.gameDirectory.toPath().resolve("screenshots");
-            Path file = dir.resolve(name + ".png");
-            try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-                Files.createDirectories(dir);
-                image.writeToFile(file);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-            return file;
-        });
+        Path file = computeOnClient(mc -> mc.gameDirectory.toPath().resolve("screenshots").resolve(name + ".png"));
+        Screenshots.write(this, file);
+        return file;
     }
 
     public TestInput getInput() {

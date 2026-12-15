@@ -1,0 +1,45 @@
+if (project.hasProperty("distJar")) {
+    def distJar = file(project.property('distJar').toString())
+    def distSpatial = project.findProperty('distSpatial')?.toString()
+    configurations {
+        distMods {
+            transitive = false
+            canBeConsumed = false
+        }
+    }
+    dependencies {
+        if (distSpatial) {
+            distMods "maven.modrinth:spatial-gui:${distSpatial}-${project.spatial_suffix}"
+            distMods "maven.modrinth:yacl:${project.yacl_version}"
+        }
+    }
+    neoForge {
+        runs {
+            distVerify {
+                client()
+                sourceSet = sourceSets.gametest
+                loadedMods = [neoForge.mods.shatter_gui_test]
+                gameDirectory = project.file('build/run/distVerify')
+                systemProperty 'shatter.test', 'true'
+                systemProperty 'shatter.test.only', (project.findProperty('distTests') ?: 'dist').toString()
+                systemProperty 'shatter.test.distJar', distJar.name
+                programArguments.addAll('--width', '1920', '--height', '1080')
+            }
+        }
+    }
+    tasks.matching { it.name == 'runDistVerify' }.configureEach {
+        def runDir = file('build/run/distVerify')
+        def mods = configurations.distMods
+        doFirst {
+            if (!distJar.isFile()) {
+                throw new GradleException("distVerify: ${distJar} does not exist")
+            }
+            runDir.deleteDir()
+            def modsDir = new File(runDir, 'mods')
+            modsDir.mkdirs()
+            new File(modsDir, distJar.name).bytes = distJar.bytes
+            mods.files.each { new File(modsDir, it.name).bytes = it.bytes }
+            logger.lifecycle("distVerify: mods = ${modsDir.list().sort().join(', ')}")
+        }
+    }
+}

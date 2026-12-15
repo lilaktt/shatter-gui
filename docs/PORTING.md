@@ -1,7 +1,7 @@
 # Портування на інші версії Minecraft і завантажувачі
 
-Стан на 03.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric); 1.21.1 і 1.20.1 збираються з тих самих
-спільних джерел, що й 26.x (розділи «1.21.1» і «1.20.1» нижче).
+Стан на 07.12.2026. Підтримуються 26.1.x, 26.2, 26.3, 1.21.1 і 1.20.1 (Fabric) і 26.1.x, 26.2, 26.3, 1.21.1 (NeoForge; 26.x поки
+з коротким набором тестів, розділ «NeoForge 26.x»); 1.21.1, 1.20.1 і NeoForge 1.21.1 збираються з тих самих спільних джерел, що й 26.x (розділи «1.21.1», «1.20.1» і «NeoForge» нижче).
 
 ## Структура
 
@@ -12,12 +12,18 @@ core/              чиста логіка: без Minecraft, без заван�
   src/contract/java  контракт PlatformScreen: компілюється лише з core, у jar не потрапляє
   src/test/java      юніт-тести (усі 85 колишніх)
 platform-26-shared/ спільний код усіх 26.x: усе, що залежить від гри, але не від епохи; game tests (src/gametest). Не модуль
-platform-26/       Minecraft 26.1.x + Fabric (один jar для 26.1, 26.1.1, 26.1.2; компілюється проти 26.1.2): адаптери
-platform-26.2/     Minecraft 26.2 + Fabric: адаптери, source-renames.txt
-platform-26.3/     Minecraft 26.3 + Fabric: адаптери, source-renames.txt
-platform-gl-shared/ адаптери епохи OpenGL-рендеру 1.21.1 і 1.20.1 (імена API 1.21.1) і власний каркас тестів. Не модуль
+platform-26.1-era/, platform-26.2-era/, platform-26.3-era/ адаптери епохи, спільні для Fabric і NeoForge; у 26.2 і 26.3 ще source-renames.txt. Не модулі
+platform-26/       Minecraft 26.1.x + Fabric (один jar для 26.1, 26.1.1, 26.1.2; компілюється проти 26.1.2)
+platform-26.2/     Minecraft 26.2 + Fabric
+platform-26.3/     Minecraft 26.3 + Fabric
+platform-gt-shared/ каркас ігрових тестів без Fabric gametest API, спільний для 1.21.1, 1.20.1 і NeoForge. Не модуль
+platform-gl-shared/ адаптери епохи OpenGL-рендеру 1.21.1 і 1.20.1 (імена API 1.21.1) і їхня частина тестового шару. Не модуль
 platform-1.21.1/   Minecraft 1.21.1 + Fabric: лише build.gradle і gradle.properties (усе з 26-shared + gl-shared)
 platform-1.20.1/   Minecraft 1.20.1 + Fabric: перейменування 1.21.1 → 1.20.1 і свої адаптери (вершини, кадр, фон)
+platform-neoforge-shared/ шар NeoForge: адаптери імен Fabric Loader/API, точка входу, neoforge.mods.toml, тестовий мод. Не модуль
+platform-1.21.1-neoforge/ Minecraft 1.21.1 + NeoForge (ModDevGradle): build.gradle, gradle.properties, accesstransformer.cfg
+platform-neoforge-26-shared/ шар NeoForge для 26.x: точка входу, ScreenEventsMixin, тестовий шар на API 26.x. Не модуль
+platform-26-neoforge/, platform-26.2-neoforge/, platform-26.3-neoforge/ NeoForge 26.x: build.gradle, gradle.properties (у 26.3 і тестовий ввід SDL)
 ```
 
 Core не має власного jar: кожен platform-модуль компілює `core/src/main/java` ще раз разом зі своїм кодом (своя Java,
@@ -237,6 +243,217 @@ API, яку беруть спільні сценарії (`ClientGameTestContext
 `getAbilities().instabuild`, `WorldRenderContext.matrixStack()`), тести — `source-renames-gametest.txt`. Порядок правил
 важливий: модульні правила бачать текст уже після правил gl-shared (тобто імена 1.21.1).
 
+## NeoForge (06.12.2026)
+
+### Версії й інструмент збирання
+
+Дані з `maven.neoforged.net` (метадані від 02.12.2026) і шаблонів NeoForgeMDKs.
+
+| Minecraft | NeoForge (остання) | Чим збирати | Стан у нас |
+|---|---|---|---|
+| 1.21 | 21.0.167 | ModDevGradle | той самий jar, що й 1.21.1 (`[1.21,1.21.1]`), див. нижче |
+| 1.21.1 | 21.1.268 (стабільна, її ж бере MDK-1.21.1) | ModDevGradle 2.0.149 | `platform-1.21.1-neoforge`, готово |
+| 26.1.2 | 26.1.2.130 (26.1.0.x і 26.1.1.x були `-beta`) | ModDevGradle 2.0.149 | `platform-26-neoforge`, короткий набір |
+| 26.2 | 26.2.0.95 | ModDevGradle 2.0.149 | `platform-26.2-neoforge`, короткий набір |
+| 26.3 | 26.3.0.119 | ModDevGradle 2.0.149 | `platform-26.3-neoforge`, короткий набір |
+
+ModDevGradle, а не NeoGradle (7.1.39 теж існує): MDG — типовий інструмент у шаблонах NeoForge для всіх цих версій, простіший і
+швидший (готує гру через NeoFormRuntime один раз у кеш Gradle), runs описуються так само, як `loom.runs`. Одна версія MDG
+підходить і для 1.21.1, і для 26.x, тож модулі 26.x візьмуть той самий `gradle/platform-neoforge.gradle`.
+
+Співіснування з Loom: обидва плагіни оголошено в `pluginManagement` у `settings.gradle` (версія MDG — `moddev_version` у
+кореневому `gradle.properties`), а кожен модуль застосовує свій. `-Pmc=` і далі вмикає лише вибрані модулі (`-Pmc=1.21.1-neoforge`),
+тож Loom і MDG не налаштовуються в одному запуску; `dist` і `verifyDist` і так запускають окремий Gradle на кожен модуль.
+
+### Як зібрано
+
+```
+platform-neoforge-shared/   шар NeoForge для всіх модулів NeoForge (не модуль): адаптери імен Fabric, точка входу, метадані, тестовий мод
+platform-1.21.1-neoforge/   Minecraft 1.21.1 + NeoForge: build.gradle, gradle.properties, accesstransformer.cfg
+```
+
+Модуль збирається тим самим `gradle/shared-sources.gradle`, що й `platform-1.21.1`, з одним шаром більше: `platform-26-shared` →
+`platform-gl-shared` → `platform-neoforge-shared` → `src` модуля (`ext.extraSharedLayers`). Правила перейменування: спершу gl-shared
+(26.x → 1.21.1), потім `platform-neoforge-shared/source-renames.txt` (Fabric → NeoForge). `shared-excludes.txt` шару прибирає
+`compat/modmenu/ShatterModMenu.java` і `fabric.mod.json`. Жоден спільний файл не змінено, тому jar-и Fabric лишились побайтово тими
+самими (крім коміту й часу збирання). Jar: `shatter-gui-<версія>+mc1.21.1-neoforge.jar` (задача `jar`, без remap: NeoForge 1.21.1
+працює з іменами Mojang і в проді).
+
+### Що залежало від Fabric і чим замінено
+
+| Що | Fabric | NeoForge 1.21.1 | Як у коді |
+|---|---|---|---|
+| Точка входу | `ClientModInitializer` (`ShatterGuiClient`) | `@Mod(value = "shatter_gui", dist = Dist.CLIENT)`, конструктор `(IEventBus, ModContainer)` | свій `ShatterGuiClient` у шарі (той самий шлях заміняє файл gl-shared) |
+| Тік клієнта | `ClientTickEvents.END_CLIENT_TICK` | `ClientTickEvent.Post` | адаптер `loader.ClientTickEvents` |
+| Малювання у світі | `WorldRenderEvents.AFTER_ENTITIES`, `END` | `RenderLevelStageEvent`: `AFTER_ENTITIES` (перед `blockentities`, те саме місце), `AFTER_LEVEL` (після `LevelRenderer#renderLevel`, перед рукою) | `loader.WorldRenderContext` (камера, проєкція, model-view) |
+| Кадр, HUD, екран | власні міксини `GameRendererMixin` | NeoForge обгортає `Screen#renderWithTooltip` у `ClientHooks.drawScreen` | одне правило перейменування цілі `@At` |
+| Екрани | `ScreenEvents.AFTER_INIT`, `ScreenMouseEvents.allow*` | `ScreenEvent.Init.Post`; `ScreenEvent.MouseButtonPressed/Released/MouseScrolled.Pre` (скасування) | адаптер `loader.ScreenEvents`; свій `fly/ScreenInputBlock` (10 рядків) |
+| Використання блоку/сутності | `UseBlockCallback`, `UseEntityCallback` | `PlayerInteractEvent.RightClickBlock`, `EntityInteract` | адаптери з тими самими іменами |
+| Перезавантаження ресурсів | `ResourceManagerHelper` | `RegisterClientReloadListenersEvent` | у точці входу |
+| Клавіші | `KeyBindingHelper` | `RegisterKeyMappingsEvent` (шина мода) | адаптер збирає клавіші до події |
+| Mod Menu, конфіг-екран | `ShatterModMenu` | точка розширення `IConfigScreenFactory`: кнопка «Config» у списку модів NeoForge | у точці входу; «Про мод» і посилання — ті самі, з `neoforge.mods.toml` |
+| Метадані | `fabric.mod.json` | `META-INF/neoforge.mods.toml` (`displayURL`, `issueTrackerURL`, `[modproperties.shatter_gui]` з тими самими контактами) | `processResources` заповнює з `ProjectLinks` |
+| Міксини | `"mixins"` у `fabric.mod.json`, refmap від Loom | `[[mixins]]` у toml; refmap не потрібен (імена Mojang у рантаймі) | ті самі json; NeoForge має Mixin 0.8.7 (sponge-mixin 0.16.4) і MixinExtras 0.5.5 (`@Share`) |
+| Приватні поля | accessor/invoker міксини; `RenderType$CompositeRenderType` відкриває Fabric API (access widener) | міксини ті самі; клас відкриває `META-INF/accesstransformer.cfg` модуля | |
+| Інші моди | `FabricLoader.isModLoaded/getModContainer/getAllMods/getConfigDir/getGameDir`, `MappingResolver` | `LoadingModList`, `FMLPaths` (список є вже тоді, коли працюють плагіни міксинів) | адаптери `loader.Loader`, `LoadedMod`, `ModMetadata`, `Person`, `ModOrigin`; id з дефісом шукаються з `_` (`spatial-gui` → `spatial_gui`); intermediary не потрібен (правило прибирає переклад) |
+| Діагностика | рядки `Fabric Loader`, `Fabric API` | `NeoForge`, `FancyModLoader`; лог на старті: `Shatter GUI for Minecraft 1.21.1 on NeoForge 21.1.268 (FancyModLoader 4.0.45), build …` | правила; у підказці «Copy diagnostics» `Fabric API` → `FancyModLoader` (фільтр ресурсів) |
+| Тести | Fabric client gametest (26.x) / свій шар `gt` (1.21.1) | клієнтських gametest у NeoForge немає (його GameTest — серверні структури) | той самий шар `gt` (Lockstep); тестовий мод `shatter_gui_test` зі своїм `neoforge.mods.toml` і `@Mod`, що викликає `ShatterTestHarness` |
+
+Шар — 16 малих класів у `net.shattergui.loader` (імена й методи ті, що бере спільний код), точка входу, `ScreenInputBlock`,
+два toml і правила. Код модулів 1.21.1 і 26.x лишається спільним.
+
+### Міксини
+
+На NeoForge 1.21.1 і в розробці, і в проді імена Mojang, тож усі міксини компілюються й застосовуються без змін. Цілі звірено з
+патчами NeoForge 21.1.268 (`patches/` у `neoforge-21.1.268-userdev.jar`): змінено лише виклик екрана в `GameRenderer#render`
+(див. таблицю). `Minecraft#setScreen` (HEAD/RETURN), `Screen#renderWithTooltip`/`render*Background` (NeoForge додає події й
+`disableDepthTest`), `InventoryScreen#renderEntityInInventoryFollowsMouse` (тепер делегує, HEAD лишився), `processBlurEffect`,
+виклик `Gui#render`, тестові інвокери `MouseHandler`/`KeyboardHandler`/`Window` — без змін. `AbstractContainerScreen#render` у
+NeoForge не кличе `super.render`, але наші міксини не чіпляються до `Screen#render`. Міксини Spatial GUI (`@Mixin(targets=…,
+remap = false)`) знаходять цілі за іменами, плагін `SpatialGuiMixinPlugin` працює так само. В Iris і Sodium міксинів немає
+(`IrisApi` той самий).
+
+### Spatial GUI
+
+Spatial GUI для NeoForge 1.21.1 існує від 1.4 до 1.13.2 (`<версія>-neoforge+1.21.1` на Modrinth), id мода `spatial_gui` (на Fabric
+`spatial-gui`), потребує YACL (з 1.8; 1.4–1.7.2 — Cloth Config). Пакети й класи ті самі (`org.tastytrash.spatialGUI`); класи гри в
+його байткоді — імена Mojang, тож проба не перекладає їх. `SpatialGuiApi.probe` на jar-ах NeoForge (офлайн, без гри): 1.8 і 1.10.1 —
+`InventoryRenderer` через `getInventoryRenderer()`, текстура `getTargetManager().getInventoryTarget()`; 1.11.1, 1.12.0-hotfix,
+1.13.0, 1.13.2 — `WorldScreenRenderer` через `getWorldScreenRenderer()`, `getScreenTexture().getTarget()`; усі `usable`, власного
+розмиття немає (як на Fabric 1.21.1).
+
+### Iris і Sodium
+
+Для NeoForge 1.21.1 є офіційні збірки: Iris 1.8.8 (є й 1.8.12, 1.8.14-beta.1) і Sodium 0.6.13 (і новіші 0.8.x). Oculus і Embeddium
+не потрібні. Тести беруть ту саму пару, що й Fabric 1.21.1: Iris 1.8.8 + Sodium 0.6.13 (`-Pshaders`).
+
+### Запуск і тести
+
+```
+./gradlew :platform-1.21.1-neoforge:jar -Pmc=1.21.1-neoforge
+./gradlew :platform-1.21.1-neoforge:runClientTest -Pmc=1.21.1-neoforge -PrunJavaHome=/path/to/java21 [-PspatialGui=1.13.2] [-Pshaders -PshaderPack=…] [-PtestOnly=…]
+```
+
+Ті самі сценарії й параметри, що й на Fabric 1.21.1 (`runs.configureEach` передає `testOnly`, `lang`, `shaderPack`, …). Задача run
+у MDG має `javaLauncher`, тому `-PrunJavaHome` його скидає й ставить `executable`. `verifyDist` знає jar `-neoforge`
+(`-PverifyOnly=1.21.1-neoforge`, Spatial GUI 1.8–1.13.2): run `distVerify` вантажить лише тестовий мод з класів, а наш jar, Spatial
+GUI і YACL — з `mods/`.
+
+Результати 06.12.2026 (ПК, gamescope headless, NeoForge 21.1.268, Java 21), усі `all checks passed`:
+
+| Прогін | Час |
+|---|---|
+| повний набір без Spatial GUI | 22 хв |
+| повний набір зі Spatial GUI 1.13.2 | 24 хв |
+| повний набір зі Spatial GUI 1.10.1 | 24 хв |
+| шейдери: Complementary Reimagined r5.8.1, Iris 1.8.8 + Sodium 0.6.13 | 6 хв |
+| crawler: 3237 дій, 0 збоїв інтерфейсу | 3 хв |
+| 12 мов | 7 хв |
+
+Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діагностика). Перший запуск повного набору без Spatial упав ще до
+завантаження мода: NPE у `FMLConfig.getBoolConfigValue` з `DisplayWindow.initRender` (рання заставка FML під gamescope);
+повтор пройшов, більше не траплялось.
+
+### NeoForge 26.x (07.12.2026)
+
+| Модуль | Гра | NeoForge | FancyModLoader | Jar |
+|---|---|---|---|---|
+| `platform-26-neoforge` | 26.1.2 | 26.1.2.130 | 11.0.15 | `+mc26.1-neoforge`, `[26.1.2]` |
+| `platform-26.2-neoforge` | 26.2 | 26.2.0.95 | 11.0.16 | `+mc26.2-neoforge`, `[26.2]` |
+| `platform-26.3-neoforge` | 26.3 | 26.3.0.119 | 12.0.17 | `+mc26.3-neoforge`, `[26.3]` |
+
+Шари модуля (`gradle/platform-neoforge.gradle`, властивість `era_layer`): `platform-26-shared` → `platform-gt-shared` →
+`platform-26.x-era` → `platform-neoforge-shared` → `platform-neoforge-26-shared` → `src` модуля. Адаптери епохи (`Mc26`,
+`ImmediateDraw`, `GameRendererMixin`, `ScreenChangeMixin`, тестовий `McTest`, `source-renames.txt`) перенесено з модулів Fabric у
+`platform-26.1-era`, `-26.2-era`, `-26.3-era`: ними користуються обидва завантажувачі, копій немає. `platform-gl-shared` у ці модулі
+не входить.
+
+Чим замінено Fabric (`platform-neoforge-26-shared`):
+
+- перезавантаження ресурсів: `AddClientReloadListenersEvent`;
+- `LevelRenderEvents.COLLECT_SUBMITS`: `SubmitCustomGeometryEvent` (`getLevelRenderState`, `getSubmitNodeCollector`,
+  `getPoseStack`), тобто та сама точка подання геометрії; `loader.LevelRenderContext` несе ці три значення;
+- `ScreenEventsMixin`: NeoForge сам кидає `ScreenEvent.Render.Background/Foreground` усередині
+  `Screen#extractRenderStateWithTooltipAndSubtitles` і `AbstractContainerScreen#extractRenderState`/`extractContents`. Міксин
+  обгортає `IEventBus#post` і мовчить, поки `RealPreview` витягує екран для редактора. Набір методів різний у різних версіях,
+  тому `require = 0`; після оновлення NeoForge цілі треба перевірити `javap`-ом, бо збірка й тест не впадуть;
+- метадані: у 26.x `logoFile` застарів, `processResources` додає перед ним `iconFile` з тим самим шляхом і додає
+  `[[mixins]]` з `shatter_gui.version.mixins.json`. `logoFile` лишається: Prism Launcher (`LocalModParseTask`) і NeoForge
+  до 26.1.2.130 / 26.2.0.95 читають лише його. NeoForge 26.x попереджає про `logoFile` тільки тоді, коли немає ні
+  `iconFile`, ні `bannerFile`. `dist` і `checkDistIcons` (`gradle/jar-icon.gradle`) перевіряють іконку кожного jar-а.
+
+Решта цілей `GameRendererMixin`, `ScreenChangeMixin` і `ScreenMixin` у патчах NeoForge не змінилась (`defaultRequire = 1`, гра
+з модом стартує на всіх трьох версіях).
+
+Тести. Нейтральну до версії частину шару `gt` (каркас, `Lockstep`, `TestInput`, підміна вікна) винесено в `platform-gt-shared`, а
+залежну (`InputDriver`, `Screenshots`, світ, інвокери) мають `platform-gl-shared` і `platform-neoforge-26-shared`. Кадр читається
+через `Screenshot.takeScreenshot` гри, тож `GpuDevice`/`CommandEncoder` і renderpearl окремого коду не потребували. У 26.3 свої
+чотири файли в `platform-26.3-neoforge/src/gametest`: у `KeyEvent` скан-код і keycode SDL, `MouseHandler#onMove` має ще відносний
+зсув, а `Window#onResize` не отримує хендл. 26.2 і 26.3 мають по два перейменування в `source-renames-gametest.txt` своєї епохи
+(готовність чанків); Fabric ці файли не читає.
+
+```
+./gradlew :platform-26-neoforge:jar -Pmc=26.1-neoforge
+./gradlew :platform-26.3-neoforge:runClientTest -Pmc=26.3-neoforge [-PspatialGui=1.13.2-hotfix] [-Pshaders -PshaderPack=…] [-PtestOnly=…]
+```
+
+Що знадобилось тестовому шару NeoForge 26.x (і чого Fabric не потребує, бо там це робить client game test API):
+
+- світ: `TestWorldBuilder` після створення плаского світу прибирає мобів (`kill @e[type=!minecraft:player]`, на 26.3 гравця
+  вбивав слиз) і ставить гравця точно в точку появи світу, чекаючи, поки клієнт це побачить. Без цього гравець з'являвся у
+  випадковому місці поруч, і наступний `tp` змагався з клієнтом (`fly` MISS, `ontop_flat`);
+- `ShatterTestMod` пропускає `LoadingErrorScreen`: NeoForge 26.2/26.3 показує його через застарілий `logoFile` у YACL, Iris і
+  Sodium, і прогони зі Spatial GUI на ньому зависали. Гравець побачить той самий екран попереджень (це не помилка мода);
+- готовність чанків під Sodium: Sodium підміняє `hasRenderedAllSections`/`isSectionCompiledAndVisible`, а `visibleSections`
+  лишається порожнім, тому `source-renames-gametest.txt` епох 26.2/26.3 перевіряють секцію під гравцем (у 26.3 метод має ще
+  `fadeMillis`);
+- знімки екрана: `Screenshot.takeScreenshot` читає кадр асинхронно, і шар чекав на нього, крокуючи тіками гри. На повільному
+  клієнті зі Spatial GUI кожен знімок з'їдав 2–4 тіки, і `VortexScenario` пропускав замір на 3-му тіку. Тепер, поки знімок не
+  готовий, `Lockstep.renderWithoutTicks` пускає кадри з відміненим `Minecraft#tick` і закритим сервером (так робить Fabric). Значення
+  `vortex` після цього збігаються з Fabric до третього знака.
+
+Перевірено 07–09.12.2026 (ПК — Arch, gamescope без вікна; ноутбук — Windows, RTX 3050, Java 25). Критерій — `all checks passed`.
+
+| | 26.1 (NeoForge 26.1.2.130) | 26.2 (26.2.0.95) | 26.3 (26.3.0.119) |
+|---|---|---|---|
+| повний набір без Spatial GUI | так (ПК; ноутбук після 9bfce46) | так (ПК); ноутбук після 9bfce46 — крім `editor` | так (ПК; ноутбук після 9bfce46) |
+| Spatial GUI 1.13.2-hotfix | так (ПК, 5b377e9); ноутбук: `ontop`, `spatialflow` (див. нижче) | так (ПК, 5b377e9); ноутбук: `ontop`, `spatialflow` | так (ноутбук після 9bfce46) |
+| Spatial GUI 1.10.1 | ПК до 9bfce46: `ontop_spatial_on_glass`; повтор `ontop` на 5b377e9 (ПК) — так | ноутбук: `spatial_third_close_frozen`, повтор `spatialflow` — так | так (ПК, 5b377e9); ноутбук: `spatialflow`, `editor` |
+| шейдери (Complementary Reimagined r5.8.1) | так, Iris 1.11.4 + Sodium 0.9.2 (ПК, і на 5b377e9) | ні: Iris 1.11.4 падає на першому кадрі світу | так, Iris 1.12.3 + Sodium 0.9.4 (ноутбук після 9bfce46; до нього — крім `editor`) |
+| crawler | так (ПК, і на 5b377e9) | так (ноутбук, 3237 дій) | так (ноутбук, 3237 дій) |
+| 12 мов | так (ПК; ноутбук на 5b377e9) | так (ПК) | так (ПК) |
+| `verifyDist` (Spatial GUI 1.8–1.13.2-hotfix, міст; jar-и з dist/ на 5b377e9) | 13/13 | 13/13 | 13/13 |
+
+На ПК на 5b377e9 усі повні набори, що там ішли, — `all checks passed`. Збої нижче бачено лише на ноутбуці (20–30 к/с, паузи
+між кадрами); вони однакового роду і проходять при повторі, окремо або на ПК:
+
+- `spatial_*_close_frozen` (перший кадр ефекту проти останнього кадру площини: зсув 0.022 при межі 0.02, рамка 1.06–1.12) і
+  `ontop_spatial_*` (рука 0.94–0.97 змінена, двомодально) — ті самі, що на Fabric описано як кадр із запізненням під навантаженням;
+- `editor: a click outside must close the list` у повних наборах на ноутбуці при 20–30 к/с (без Spatial GUI на 26.2, зі
+  Spatial GUI 1.10.1 і під шейдерами на 26.3): клік спрацьовує (список переходить у `CLOSING`), але за 6 тіків анімація
+  закриття (0.09 с, її крокує `Popup#draw` через `UiClock`) не доходить до `CLOSED`. Причину не знайдено. Окремо (62 к/с), у
+  повних наборах на ПК і на Fabric — так.
+
+`spatialflow` на ноутбуці падає на NeoForge частіше, ніж на Fabric. Той самий `-PtestOnly=spatialflow` зі
+Spatial GUI 1.13.2-hotfix на 26.2 на тому самому ноутбуці: Fabric — `all checks passed`, NeoForge — `spatial_third_close_frozen`
+і `spatial_third_open_soul_fire`. У NeoForge-прогоні між кадрами бувають паузи 450–600 мс (170 інтервалів понад 300 мс проти 32
+на Fabric), хоча сам `GameRenderer.render` триває 1–2 мс, а в третій особі після закриття ефект живий (`live 128`), але кілька
+кадрів поспіль не має жодного пікселя (до +1.1 с). `spatialflow` не робить знімків через `Screenshots`, тож 9bfce46 тут ні до чого.
+На ПК (5b377e9) той самий прогін проходить і на NeoForge, і на Fabric, а пауз понад 300 мс там 1 з 624 інтервалів на NeoForge і
+0 на Fabric. Отже паузи — це ноутбук із NeoForge, а не тестовий шар як такий. Імовірна, але не перевірена причина — збирач
+сміття: NeoForge-прогони на ноутбуці йшли з `-PgameHeap=2G` (на ПК 2500m, Fabric без обмеження), а сценарій щокадру читає кадр
+1920×1080. Для таких прогонів на ноутбуці варто дати більшу купу.
+
+Шейдери на 26.2: `ArrayIndexOutOfBoundsException` у `GlCommandEncoder.validateDraw` з `HandRenderer.renderSolid` Iris 1.11.4
+(конвеєр має дві прив'язки вершин, прохід — одну), однаково на NeoForge 26.2.0.88 (вийшов того ж дня, що Iris) і 26.2.0.95. Коду
+Shatter GUI у стеку немає; Fabric 26.2 з тим самим Iris 1.11.4 проходить. Sodium 0.9.4 вимагає Iris ≥ 1.11.5, а для NeoForge 26.2
+такого Iris немає. Запуск без Shatter GUI для остаточного доказу не вдався (`--quickPlaySingleplayer` на NeoForge світ не відкрив).
+
+На 26.3 модуль тепер тестується з Iris 1.12.3 + Sodium 0.9.4: Sodium 0.9.2 для 26.3 на NeoForge 26.3.0.119 падає при застосуванні
+`LevelExtractorMixin`.
+
+NeoForge 26.1 перевірено лише на 26.1.2: jar оголошує `[26.1.2]`, на 26.1 і 26.1.1 (там лише beta-збірки NeoForge) не завантажується.
+
 ## Усі 26.1.x одним jar
 
 `fabric.mod.json`: `"minecraft": "~26.1"`. У Fabric Loader 0.19.3 `~` — це `SAME_TO_NEXT_MINOR` (вихідний код
@@ -253,9 +470,10 @@ API, яку беруть спільні сценарії (`ClientGameTestContext
 
 - `platform-26-shared/src/{main,gametest}` — увесь код 26.x, що не залежить від епохи. Як і `core`, він не модуль: кожен
   `platform-26*` компілює його ще раз (`gradle/platform-26x.gradle`).
-- У самому `platform-26`, `platform-26.2`, `platform-26.3` лише адаптери: `platform.impl.Mc26` (те, що переїхало; однакові
-  методи в кожному модулі, як `PlatformScreen`), `render.ImmediateDraw`, `mixin.ScreenChangeMixin`, `mixin.GameRendererMixin`,
-  у 26.2+ `mixin.ScreenEventsMixin`, у тестах `test.McTest`. Їхній список mixin-ів — `shatter_gui.version.mixins.json`.
+- У `platform-26.1-era`, `-26.2-era`, `-26.3-era` адаптери епохи: `platform.impl.Mc26` (те, що переїхало; однакові
+  методи в кожній епосі, як `PlatformScreen`), `render.ImmediateDraw`, `mixin.ScreenChangeMixin`, `mixin.GameRendererMixin`,
+  у тестах `test.McTest`. Модуль називає свою епоху властивістю `era_layer`. У модулях Fabric лишились `mixin.ScreenEventsMixin`
+  (26.2+) і список mixin-ів `shatter_gui.version.mixins.json`.
   Логіка цих mixin-ів — у спільних `ScreenTransition` і `render.FrameHooks`.
 - `source-renames.txt`: класи, що лише змінили ім'я чи пакет (`old -> new`). Спільний код пишеться іменами 26.1, а перед
   компіляцією `Sync` із фільтром кладе перейменовану копію в `build/generated/shared` (цілі слова, крапки в коді й слеші в рядках
@@ -268,7 +486,7 @@ API, яку беруть спільні сценарії (`ClientGameTestContext
   у клас; на старому Loader MixinExtras падає на старті. Dev-запуски цього не показують, це виявив запуск jar-а поза Gradle.
 
 Нова версія тієї самої епохи — новий рядок у `settings.gradle`, `VERSIONS` у `gradle/version-matrix.gradle` і, якщо треба,
-властивості. Нова епоха — копія найближчого модуля (це 100–200 рядків адаптерів), далі компілятор показує, що змінилось.
+властивості. Нова епоха — копія найближчого шару `-era` (це 100–200 рядків адаптерів) і нові модулі, далі компілятор показує, що змінилось.
 Але компілятор бачить не все: reversed-Z у 26.2 і SDL у 26.3 — це ті самі типи з іншим значенням, тож після компіляції
 обов'язково запускати ігрові тести.
 

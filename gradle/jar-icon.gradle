@@ -1,0 +1,91 @@
+import groovy.json.JsonSlurper
+
+import java.util.zip.ZipFile
+
+ext.jarIconProblems = { File jar ->
+    def problems = []
+    def label = (jar.name =~ /\+mc([0-9.]+)-(\w+)\.jar$/)
+    if (!label.find()) {
+        return ["${jar.name}: no +mc<version>-<loader> in the name".toString()]
+    }
+    def mc = label.group(1)
+    def loader = label.group(2)
+    new ZipFile(jar).withCloseable { zip ->
+        def png = { String field, String path ->
+            def entry = path == null ? null : zip.getEntry(path)
+            if (entry == null) {
+                problems << "${jar.name}: ${field} points to ${path}, which is not in the jar".toString()
+                return
+            }
+            byte[] bytes = zip.getInputStream(entry).withCloseable { it.readAllBytes() }
+            byte[] signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A] as byte[]
+            if (bytes.length < 26 || !Arrays.equals(Arrays.copyOf(bytes, 8), signature)
+                    || new String(bytes, 12, 4, 'US-ASCII') != 'IHDR') {
+                problems << "${jar.name}: ${path} is not a PNG".toString()
+                return
+            }
+            def number = { int at -> ((bytes[at] & 0xFF) << 24) | ((bytes[at + 1] & 0xFF) << 16) | ((bytes[at + 2] & 0xFF) << 8) | (bytes[at + 3] & 0xFF) }
+            int width = number(16)
+            int height = number(20)
+            if (width != height || width < 32 || width > 1024) {
+                problems << "${jar.name}: ${path} is ${width}x${height}, launchers want a square icon".toString()
+            }
+            if ((bytes[24] & 0xFF) != 8) {
+                problems << "${jar.name}: ${path} has bit depth ${bytes[24] & 0xFF}, not 8".toString()
+            }
+        }
+        if (loader == 'fabric') {
+            def entry = zip.getEntry('fabric.mod.json')
+            def json = entry == null ? null : new JsonSlurper().parse(zip.getInputStream(entry), 'UTF-8')
+            if (json == null) {
+                problems << "${jar.name}: no fabric.mod.json".toString()
+            } else if (!(json.icon instanceof String)) {
+                problems << "${jar.name}: fabric.mod.json has no \"icon\" string".toString()
+            } else {
+                png('fabric.mod.json icon', json.icon as String)
+            }
+        } else {
+            def entry = zip.getEntry('META-INF/neoforge.mods.toml')
+            def toml = entry == null ? '' : zip.getInputStream(entry).withCloseable { it.getText('UTF-8') }
+            def field = { String name ->
+                def match = (toml =~ /(?m)^${name} = "([^"]+)"$/)
+                match.find() ? match.group(1) : null
+            }
+            def logo = field('logoFile')
+            def icon = field('iconFile')
+            if (logo == null) {
+                problems << "${jar.name}: neoforge.mods.toml has no logoFile (Prism Launcher and NeoForge before 26.1.2.130 and 26.2.0.95 read only it)".toString()
+            } else {
+                png('logoFile', logo)
+            }
+            if (mc.startsWith('26.')) {
+                if (icon == null) {
+                    problems << "${jar.name}: neoforge.mods.toml has no iconFile (NeoForge 26.x warns about logoFile without it)".toString()
+                } else {
+                    png('iconFile', icon)
+                }
+            }
+        }
+    }
+    problems
+}
+
+tasks.register('checkDistIcons') {
+    group = 'verification'
+    description = 'Checks that every dist/ jar names an icon in its metadata that launchers can read.'
+    outputs.upToDateWhen { false }
+    doLast {
+        def jars = (new File(rootProject.projectDir, 'dist').listFiles() ?: []).findAll { it.name.endsWith('.jar') }.sort { it.name }
+        if (jars.isEmpty()) {
+            throw new GradleException('checkDistIcons: dist/ has no jars, run ./gradlew dist first')
+        }
+        def problems = jars.collectMany { jar ->
+            def found = jarIconProblems(jar)
+            println "checkDistIcons: ${jar.name} ${found ? 'FAILED' : 'OK'}"
+            found
+        }
+        if (problems) {
+            throw new GradleException("checkDistIcons:\n" + problems.join('\n'))
+        }
+    }
+}

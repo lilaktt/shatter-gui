@@ -1,0 +1,2 @@
+mc.levelRenderer.countRenderedSections() > 0 -> mc.player != null && mc.levelRenderer.isSectionCompiledAndVisible(mc.player.blockPosition())
+mc.levelRenderer.getSectionRenderDispatcher().isQueueEmpty() -> mc.levelRenderer.hasRenderedAllSections()

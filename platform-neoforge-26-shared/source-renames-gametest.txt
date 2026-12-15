@@ -1,0 +1,6 @@
+net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext -> net.shattergui.test.gt.ClientGameTestContext
+net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext -> net.shattergui.test.gt.TestSingleplayerContext
+net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest -> net.shattergui.test.gt.FabricClientGameTest
+advanceTime(JZ)I -> advanceGameTime(J)I
+(DeltaTracker.Timer timer, long millis, boolean renderLevel) -> (DeltaTracker.Timer timer, long millis)
+timer.advanceTime(millis, renderLevel) -> timer.advanceGameTime(millis)

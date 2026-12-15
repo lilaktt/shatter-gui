@@ -1,5 +1,89 @@
 # Changelog
 
+## 0.2.3-beta — 2026-12-15
+
+- New: NeoForge builds for Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Settings open from the mod list, since NeoForge has no Mod Menu.
+- Fixed: after a long frame, the opening animation could skip ahead or not be visible at all. Effects no longer jump forward after a stutter.
+- NeoForge builds now show the mod icon in Prism Launcher.
+- README now explains which interfaces get effects ("applyTo": all or containers only).
+- Known: the first interface opened in a session can hitch for a moment. NeoForge 26.1 is tested on 26.1.2 only. On NeoForge 26.2 and 26.3, YACL, Iris and Sodium trigger a warnings screen. On NeoForge 26.2, Iris 1.11.4 crashes on the first frame in a world (an Iris issue, not ours).
+
+### Icon in Prism Launcher for the NeoForge 26.x jars
+
+- The `+mc26.1-neoforge`, `+mc26.2-neoforge` and `+mc26.3-neoforge` jars named their icon only with `iconFile`, which
+  Prism Launcher and NeoForge before 26.1.2.130 do not read, so the mod had no icon there. `neoforge.mods.toml` now has
+  both `iconFile` and `logoFile`; NeoForge 26.x does not warn about `logoFile` when `iconFile` is present.
+- `dist` checks every jar: the icon named in `fabric.mod.json` or `neoforge.mods.toml` (`logoFile`, and `iconFile` on
+  26.x) is a square 8-bit PNG inside the jar. `./gradlew checkDistIcons` runs the same check on `dist/`.
+- The Modrinth App and the CurseForge App show the icon of the project page, not the one in the jar.
+
+### Which interfaces get effects
+
+- README explains General → Interfaces: "All" (the default) animates the pause menu and chat too, "Only with items"
+  (`"applyTo": "containers"`) leaves them without effects by design, and a screen opened from another one (Options from
+  the pause menu) replaces it without an effect in both modes.
+- Game test `esc` checks both modes: with "All" the pause menu opens and closes with the effect, with "Only with items"
+  it has neither while a chest still has both.
+
+### Effects no longer skip ahead after a stutter
+
+- When one frame takes long (a garbage collection, shader or chunk work, another mod, a slow laptop GPU), Minecraft runs the
+  missed ticks one after another in the next frame. The effects used to advance with every one of them, so a 0.5 s hitch
+  right before or during an opening ate the whole animation: the screen simply appeared. Now a frame longer than 150 ms
+  counts for the effects as one tick, and the catch-up ticks after it are skipped for them (the game itself still runs
+  them). An opening plays from the first frame that is shown, and so does a close effect.
+- Normal play is not affected: from 144 down to about 7 frames per second the effects get every tick, as before.
+- Profiling (`"profiling": true`) now also logs, for every opening: the time from `setScreen` to the open hook, the 4
+  frames before and 12 frames after the opening (frame interval, `GameRenderer.render` time, client ticks and the ticks the
+  effects got, memory allocated on the render thread) and the time until the first frame with the opening drawn.
+- Game test `-PtestOnly=openperf`: opens the inventory, the creative inventory, a furnace and a chest (real blocks, opened
+  with the keys) four times each, without and with the effect, and logs a table of frame times; on the NeoForge and
+  1.20.1/1.21.1 test harness it also lets the game run freely (key clicked as a player would) and adds a 450 ms stall before
+  and during an opening to check that the animation survives it.
+
+### NeoForge for Minecraft 26.1.2, 26.2 and 26.3
+
+- `shatter-gui-<version>+mc26.1-neoforge.jar` (26.1.2 only), `+mc26.2-neoforge` and `+mc26.3-neoforge` (Java 25),
+  built from the same code as the Fabric jars. Each jar accepts only the Minecraft version it is tested on: NeoForge for
+  26.1 and 26.1.1 exists only as beta builds, and NeoForge refuses to start the jar there with its usual message. No library
+  besides NeoForge is needed; the settings open from the "Config" button in NeoForge's mod list.
+- "Copy diagnostics" and the game log name NeoForge and FancyModLoader with their versions.
+- Spatial GUI for NeoForge 26.x: 1.8 to 1.13.2-hotfix with the bridge (it shatters the 3D plane), as on Fabric.
+- Iris + Sodium for NeoForge: tested on 26.1.2 (Iris 1.11.4, Sodium 0.9.2) and 26.3 (Iris 1.12.3, Sodium 0.9.4). On 26.2,
+  Iris 1.11.4 for NeoForge crashes on the first frame in a world with a shader pack; Shatter GUI is not in the crash report,
+  and no newer Iris for NeoForge 26.2 exists yet.
+- On 26.2 and 26.3, NeoForge shows a loading warnings screen when YACL, Iris or Sodium is installed (their metadata uses the
+  old `logoFile`); it is not an error of Shatter GUI.
+- Inside: what differs between 26.1, 26.2 and 26.3 moved from the Fabric modules into `platform-26.x-era` layers used by
+  both loaders; the version-neutral part of the game test harness moved to `platform-gt-shared`; `dist` and `verifyDist`
+  cover the three new jars.
+- Game tests on NeoForge 26.x: the flat test world is cleared of mobs and the player starts exactly at the world spawn;
+  NeoForge's loading warnings screen is skipped; chunk readiness works under Sodium; a screenshot no longer advances the
+  game while the frame is read back (it cost 2 to 4 ticks on a slow client with Spatial GUI).
+
+### First build for NeoForge (Minecraft 1.21.1 and 1.21)
+
+- NeoForge 21.1 for Minecraft 1.21.1, and NeoForge 21.0 for 1.21 (Java 21): `shatter-gui-<version>+mc1.21.1-neoforge.jar`,
+  built from the same code as the Fabric jars, with the same features: all effects, the editor with the real preview,
+  opening and closing effects, fly-in, follow camera, reopening from the pieces, pieces in water, behind the hand and the
+  player model, walking bob, draw over blocks, config, About, diagnostics and the 12 languages. No library besides
+  NeoForge is needed.
+- The settings open from the "Config" button in NeoForge's mod list (Mod Menu on Fabric). About and its links are the same
+  as on Fabric; the links also are in `neoforge.mods.toml`.
+- Spatial GUI for NeoForge 1.21.1: 1.8 to 1.13.2 with the bridge (it shatters the 3D plane); older versions play the flat
+  effects, as on Fabric. Iris + Sodium for NeoForge work (tested with Iris 1.8.8 and Sodium 0.6.13).
+- "Copy diagnostics" and the game log name NeoForge and FancyModLoader with their versions.
+- On NeoForge a fly-in also blocks mouse drags on the screen, not only clicks, releases and scrolling.
+
+### Inside
+
+- `platform-1.21.1-neoforge` (ModDevGradle) builds from the same shared sources and rename rules as `platform-1.21.1`, with
+  one more layer, `platform-neoforge-shared`: small adapters for the Fabric Loader and Fabric API names the shared code uses,
+  the NeoForge entry point and metadata, and the test mod. No shared file changed: the Fabric jars are the same file for
+  file (`docs/PORTING.md`, "NeoForge").
+- `dist` builds the NeoForge jar after the Fabric ones; `verifyDist` checks it with Spatial GUI 1.8 to 1.13.2
+  (`-PverifyOnly=1.21.1-neoforge`).
+
 ## 0.2.2-beta — 2026-12-05
 
 ### First build for Minecraft 1.20 and 1.20.1

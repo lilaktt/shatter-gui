@@ -1,0 +1,49 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "${license}"
+issueTrackerURL = "${issues}"
+
+[[mods]]
+modId = "shatter_gui"
+version = "${version}"
+displayName = "Shatter GUI"
+displayURL = "${modrinth}"
+logoFile = "assets/shatter_gui/icon.png"
+authors = "${author}"
+credits = "tastytrash — Spatial GUI, the idea that inspired this mod (MIT): https://github.com/tastytrash/Spatial-GUI"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''Interfaces break into shards, burn, freeze, explode or fly back into their block when you close them, and can gather from their pieces when you open them. 32 effects, a visual effect editor, a thematic mode and 12 languages. Client-side only; works with Spatial GUI and Iris shader packs.'''
+
+[modproperties.shatter_gui]
+homepage = "${modrinth}"
+sources = "${sources}"
+issues = "${issues}"
+modrinth = "${modrinth}"
+curseforge = "${curseforge}"
+
+[[mixins]]
+config = "shatter_gui.mixins.json"
+
+[[mixins]]
+config = "shatter_gui.spatial.mixins.json"
+
+[[dependencies.shatter_gui]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.shatter_gui]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.shatter_gui]]
+modId = "spatial_gui"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "CLIENT"

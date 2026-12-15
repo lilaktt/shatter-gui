@@ -1,10 +1,10 @@
-# Shatter GUI (beta 0.2)
+# Shatter GUI (0.2.3-beta)
 
 ![Closing an interface: it flies back into its block](gifs/fly.gif)
 ![The vortex effect](gifs/vortex.gif)
 ![The visual effect editor](gifs/editor.gif)
 
-A client-side Fabric mod for Minecraft 26.1.x, 26.2, 26.3, 1.21.1 and 1.20.1. When you close an interface (chest, furnace, inventory, pause menu…)
+A client-side mod for Minecraft 26.1.x, 26.2, 26.3, 1.21.1 and 1.20.1 on Fabric, and for 26.1.2, 26.2, 26.3 and 1.21.1 on NeoForge. When you close an interface (chest, furnace, inventory, pause menu…)
 its last frame breaks into pieces that live in the world: glass shards, fire, ice, sand, confetti, a portal vortex…
 Effects can also play backwards when you open an interface, so it gathers from its pieces.
 
@@ -17,7 +17,8 @@ Effects can also play backwards when you open an interface, so it gathers from i
 - Visual effect editor with live preview, timeline, curves, textures, particles and sounds.
 - Thematic mode (off by default): furnaces burn, enchanting tables break into runes, ender chests vanish into a
   portal… The table is editable in the Screens tab.
-- Works with Spatial GUI (shatters its 3D plane) and Iris shader packs. Mod Menu adds a config button.
+- Works with Spatial GUI (shatters its 3D plane) and Iris shader packs. Mod Menu (Fabric) or NeoForge's mod list adds a
+  config button.
 - Accessibility: "Reduce motion" (calmer versions, no flicker), at most 3 flashes per second.
 
 <p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
@@ -50,6 +51,18 @@ effect editor.
 - Minecraft 1.20.1 or 1.20 (one jar, `+mc1.20.1`). Fabric Loader ≥ 0.19.3, Fabric API (tested with 0.92.12+1.20.1 and
   0.83.0+1.20), Java 17. Optional: Mod Menu, Spatial GUI 1.8 to 1.13.1 (Spatial GUI exists only for 1.20.1), Iris + Sodium
   (tested on 1.20.1: Iris 1.7.6 + Sodium 0.5.13).
+- NeoForge: Minecraft 1.21.1 or 1.21 (one jar, `+mc1.21.1-neoforge`). NeoForge 21.1.x for 1.21.1 or 21.0.x for 1.21 (tested
+  with 21.1.268 and 21.0.167), Java 21; no other library is needed. Optional: Spatial GUI 1.8 to 1.13.2 for NeoForge (with
+  YACL, which Spatial GUI requires), Iris + Sodium for NeoForge (tested: Iris 1.8.8 + Sodium 0.6.13). The settings open from
+  the "Config" button in NeoForge's mod list.
+- NeoForge: Minecraft 26.1.2 (`+mc26.1-neoforge`), 26.2 (`+mc26.2-neoforge`) or 26.3 (`+mc26.3-neoforge`), Java 25; no other
+  library is needed. NeoForge 26.1 is tested on 26.1.2 only, so the jar does not load on 26.1 and 26.1.1 (NeoForge for them
+  exists only as beta builds). Tested with NeoForge 26.1.2.130, 26.2.0.95 and 26.3.0.119.
+  Optional: Spatial GUI 1.8 to 1.13.2-hotfix for NeoForge (with YACL), Iris + Sodium for NeoForge (tested on 26.1.2: Iris 1.11.4
+  + Sodium 0.9.2; on 26.3: Iris 1.12.3 + Sodium 0.9.4). On 26.2, Iris 1.11.4 for NeoForge crashes on the first frame in a
+  world with a shader pack on; the crash report shows only Iris and the game, and the same Iris works on Fabric 26.2. On
+  26.2 and 26.3 NeoForge shows a screen of loading warnings at start when YACL, Iris or Sodium is installed; the warnings
+  come from those mods' metadata, and the screen's button goes on to the title screen.
 
 <p align="center"><img src="gifs/divider.png" width="100%" alt=""></p>
 
@@ -65,6 +78,13 @@ once a solid block stands between it and the camera (you walk under a roof or be
 wall right in front of you stay over it until they come into view, and pieces flying into their container ("Fly") always
 stay over blocks. The player's hand, the HUD
 and screens stay on top, with or without a shader pack. The config is `config/shatter_gui.json`.
+
+**Which interfaces get effects.** General → Interfaces: "All" (the default, `"applyTo": "all"`) plays the opening and
+closing effects on any interface opened in the world, the pause menu and chat included; "Only with items"
+(`"applyTo": "containers"`) limits them to chests, furnaces, the inventory and other screens with slots, so the pause
+menu, chat, signs and books open and close without an effect. In both modes a screen opened from another one (Options
+from the pause menu) replaces it without an effect; the close effect plays when you go back to the world. To keep "All"
+but leave out one interface, switch it off in the Screens tab.
 
 **Page status in About.** By each page button a dot says whether the page is up: green (yes), yellow (not published yet
 or in moderation; the button explains before opening the link), grey (could not check). To know this the mod asks
@@ -127,7 +147,8 @@ the mod: General tab → About.
   shown by Spatial GUI plays the normal flat effect. Spatial GUI 1.8 and newer are supported.
 - Minecraft 1.21.1: Spatial GUI there has no blur pass of its own (`WorldBlurRenderer.applyBlur`), so nothing is held back
   while the pieces gather on its plane; the vanilla menu blur still fades in with the opening. During a fly-in only clicks,
-  releases and scrolling are blocked: Fabric API for 1.21.1 has no drag event (a drag needs a click, which is blocked).
+  releases and scrolling are blocked: Fabric API for 1.21.1 has no drag event (a drag needs a click, which is blocked). On
+  NeoForge drags are blocked too.
 - Minecraft 1.20.1 has no menu blur at all (it came in 1.20.5), so there is nothing to fade with the effect; the darkened
   gradient behind a screen fades as on the other versions. Spatial GUI 1.7–1.7.2 for 1.20.1 has no closing animation, so the
   bridge stays off there, as on 1.21.1. Spatial GUI has no blur pass of its own there either.
@@ -150,24 +171,29 @@ the mod: General tab → About.
 ./gradlew :platform-1.21.1:runClientTest -Pmc=1.21.1 -PrunJavaHome=/path/to/java21   # the same game tests on 1.21.1
 ./gradlew build -Pmc=1.20.1     # 1.20.1
 ./gradlew :platform-1.20.1:runClientTest -Pmc=1.20.1 -PrunJavaHome=/path/to/java17   # the same game tests on 1.20.1
+./gradlew :platform-1.21.1-neoforge:jar -Pmc=1.21.1-neoforge     # NeoForge 1.21.1 (ModDevGradle)
+./gradlew :platform-1.21.1-neoforge:runClientTest -Pmc=1.21.1-neoforge -PrunJavaHome=/path/to/java21   # the same game tests on NeoForge
+./gradlew :platform-26.3-neoforge:jar -Pmc=26.3-neoforge         # NeoForge 26.x (also 26.1-neoforge, 26.2-neoforge)
+./gradlew :platform-26.3-neoforge:runClientTest -Pmc=26.3-neoforge   # the same game tests on NeoForge 26.x
 ./gradlew runVersionMatrix --no-daemon -PshaderPack=C:/path/to/Pack.zip   # a short test set on every version, for the night
 ./gradlew verifyDist --no-daemon   # the dist/ jars themselves with Spatial GUI, see below (long)
 ```
 
 Take jars only from `dist/`, made by `./gradlew dist`: it runs the unit tests, builds 26.1.x, 26.2 and 26.3 one after another
-from a clean state (1.21.1 and 1.20.1 through `remapJar`) and writes their SHA-256 sums. Game tests run from the compiled classes, not from a jar, so any jar left
+from a clean state (1.21.1 and 1.20.1 through `remapJar`, then NeoForge 1.21.1, 26.1.x, 26.2 and 26.3) and writes their SHA-256 sums. Game tests run from the compiled classes, not from a jar, so any jar left
 somewhere under `build/` is not what was tested. Each jar carries the commit and build time (`-dirty` when the tree had
 uncommitted changes): in its manifest, in the game log at start (`Shatter GUI for Minecraft …, build …`), in Settings →
 About and in "Copy diagnostics".
 
 `./gradlew verifyDist` tests the jars, not the classes: for every jar in `dist/` and every Spatial GUI version in
 `-PverifySpatial` (default `1.11.0,1.10.1,1.11.1,1.12.0,1.12.0-hotfix` for 26.x and every supported version, 1.8 to
-1.12.0-hotfix, for 1.21.1; 1.8 to 1.13.1 for 1.20.1) it starts the game with a clean `mods/` folder that holds only that jar,
-Fabric API, Spatial GUI and YACL (the mod's own classes and the Fabric API modules are taken off the classpath), checks
+1.12.0-hotfix, for 1.21.1; 1.8 to 1.13.1 for 1.20.1; 1.8 to 1.13.2 for NeoForge 1.21.1, 1.8 to 1.13.2-hotfix for NeoForge 26.x) it starts the game with a clean `mods/`
+folder that holds only that jar, Fabric API (or, on NeoForge, nothing but NeoForge itself), Spatial GUI and YACL (the mod's own
+classes and the Fabric API modules are taken off the classpath), checks
 that the Spatial GUI bridge is on, that closing a furnace and the inventory plays our effect and that Spatial GUI does not
 play its own closing plane next to it. Results, game logs and screenshots go to `build/verify-dist/` (`summary.md`).
 A run takes about two minutes per jar and Spatial GUI version, so it is not part of `dist`; run it after `dist`.
-`-PverifyOnly=26.2` limits it to some versions. The 1.21.1 and 1.20.1 jars need their Java:
+`-PverifyOnly=26.2` limits it to some versions (`1.21.1-neoforge`, `26.3-neoforge` and so on for the NeoForge jars). The 1.21.1 and 1.20.1 jars need their Java:
 `-PverifyJavaHome1_21_1=/path/to/java21 -PverifyJavaHome1_20_1=/path/to/java17`.
 
 The Spatial GUI bridge does not check version numbers: at start the mod reads Spatial GUI's classes and enables the
@@ -177,7 +203,10 @@ or `Spatial GUI: 1.7.2, bridge disabled, this version lacks: …`; the same is s
 "Copy diagnostics". When the bridge is off, closing a screen shown by Spatial GUI plays the normal flat effect.
 
 The shared code (`core`, no Minecraft; `platform-26-shared`, all of 26.x and, through renames, 1.21.1 and 1.20.1;
-`platform-gl-shared`, the OpenGL-era adapters of 1.21.1 and 1.20.1) and one module per Minecraft version
+`platform-26.x-era`, what differs between 26.1, 26.2 and 26.3; `platform-gl-shared`, the OpenGL-era adapters of 1.21.1 and
+1.20.1; `platform-neoforge-shared` and `platform-neoforge-26-shared`, the NeoForge layers; `platform-gt-shared`, the game test
+harness) and one
+module per Minecraft version and loader
 (`platform-*`) are described in `docs/PORTING.md`, the versions in `docs/VERSIONS.md`, the last results in
 `docs/TEST_MATRIX.md`.
 

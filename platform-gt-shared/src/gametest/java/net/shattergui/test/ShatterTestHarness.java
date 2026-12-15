@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.shattergui.ShatterMod;
+import net.shattergui.platform.impl.Mc26;
 import net.shattergui.test.gt.ClientGameTestContext;
 import net.shattergui.test.gt.Lockstep;
 
@@ -21,13 +22,13 @@ public final class ShatterTestHarness implements ClientModInitializer {
             return;
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (started || client.getOverlay() != null) {
+            if (started || McTest.overlay(client) != null) {
                 return;
             }
-            if (client.screen instanceof AccessibilityOnboardingScreen) {
+            if (Mc26.screen() instanceof AccessibilityOnboardingScreen) {
                 client.options.onboardAccessibility = false;
-                client.setScreen(new TitleScreen(false));
-            } else if (client.screen instanceof TitleScreen) {
+                Mc26.setScreen(new TitleScreen(false));
+            } else if (Mc26.screen() instanceof TitleScreen) {
                 started = true;
                 quietOptions(client);
                 start(client);

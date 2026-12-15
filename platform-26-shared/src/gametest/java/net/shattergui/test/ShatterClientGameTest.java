@@ -72,6 +72,9 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
             McTest.waitForChunksRender(singleplayer);
             context.waitTicks(20);
             check(closeCount(context) == closes, "level loading screen must not shatter");
+            if (System.getProperty("shatter.test.only", "").contains("openperf")) {
+                OpenPerfScenario.run(context, singleplayer, this::check);
+            }
             StartupScenario.run(context, this::check, ShatterClientGameTest::furnace);
 
             String irisOnly = System.getProperty("shatter.test.only", "");

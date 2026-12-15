@@ -52,6 +52,10 @@ public final class ShardRenderer {
         return gatherShardsDrawn;
     }
 
+    public static void frameStarted() {
+        gatherShardsDrawn = 0;
+    }
+
     interface Sink {
         void add(RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry);
     }
