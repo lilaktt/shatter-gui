@@ -1,10 +1,10 @@
-# Shatter GUI (beta 0.2)
+# Shatter GUI (0.2.3-beta)
 
 ![Closing an interface: it flies back into its block](gifs/fly.gif)
 ![The vortex effect](gifs/vortex.gif)
 ![The visual effect editor](gifs/editor.gif)
 
-A client-side mod for Minecraft 26.1.x, 26.2, 26.3, 1.21.1 and 1.20.1 on Fabric, and for 26.1.x, 26.2, 26.3 and 1.21.1 on NeoForge. When you close an interface (chest, furnace, inventory, pause menu…)
+A client-side mod for Minecraft 26.1.x, 26.2, 26.3, 1.21.1 and 1.20.1 on Fabric, and for 26.1.2, 26.2, 26.3 and 1.21.1 on NeoForge. When you close an interface (chest, furnace, inventory, pause menu…)
 its last frame breaks into pieces that live in the world: glass shards, fire, ice, sand, confetti, a portal vortex…
 Effects can also play backwards when you open an interface, so it gathers from its pieces.
 
@@ -53,9 +53,10 @@ effect editor.
   with 21.1.268 and 21.0.167), Java 21; no other library is needed. Optional: Spatial GUI 1.8 to 1.13.2 for NeoForge (with
   YACL, which Spatial GUI requires), Iris + Sodium for NeoForge (tested: Iris 1.8.8 + Sodium 0.6.13). The settings open from
   the "Config" button in NeoForge's mod list.
-- NeoForge: Minecraft 26.1, 26.1.1 or 26.1.2 (one jar, `+mc26.1-neoforge`), 26.2 (`+mc26.2-neoforge`) or 26.3
-  (`+mc26.3-neoforge`), Java 25; no other library is needed. Tested with NeoForge 26.1.2.130, 26.2.0.95 and 26.3.0.119.
-  Optional: Spatial GUI 1.8 to 1.13.2-hotfix for NeoForge (with YACL), Iris + Sodium for NeoForge (tested on 26.1: Iris 1.11.4
+- NeoForge: Minecraft 26.1.2 (`+mc26.1-neoforge`), 26.2 (`+mc26.2-neoforge`) or 26.3 (`+mc26.3-neoforge`), Java 25; no other
+  library is needed. NeoForge 26.1 is tested on 26.1.2 only, so the jar does not load on 26.1 and 26.1.1 (NeoForge for them
+  exists only as beta builds). Tested with NeoForge 26.1.2.130, 26.2.0.95 and 26.3.0.119.
+  Optional: Spatial GUI 1.8 to 1.13.2-hotfix for NeoForge (with YACL), Iris + Sodium for NeoForge (tested on 26.1.2: Iris 1.11.4
   + Sodium 0.9.2; on 26.3: Iris 1.12.3 + Sodium 0.9.4). On 26.2, Iris 1.11.4 for NeoForge crashes on the first frame in a
   world with a shader pack on; the crash report shows only Iris and the game, and the same Iris works on Fabric 26.2. On
   26.2 and 26.3 NeoForge shows a screen of loading warnings at start when YACL, Iris or Sodium is installed; the warnings

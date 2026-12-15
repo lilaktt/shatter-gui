@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.3-beta — 2026-12-15
+
+- New: NeoForge builds for Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Settings open from the mod list, since NeoForge has no Mod Menu.
+- Fixed: after a long frame, the opening animation could skip ahead or not be visible at all. Effects no longer jump forward after a stutter.
+- NeoForge builds now show the mod icon in Prism Launcher.
+- README now explains which interfaces get effects ("applyTo": all or containers only).
+- Known: the first interface opened in a session can hitch for a moment. NeoForge 26.1 is tested on 26.1.2 only. On NeoForge 26.2 and 26.3, YACL, Iris and Sodium trigger a warnings screen. On NeoForge 26.2, Iris 1.11.4 crashes on the first frame in a world (an Iris issue, not ours).
 
 ### Icon in Prism Launcher for the NeoForge 26.x jars
 
@@ -35,14 +41,15 @@
   1.20.1/1.21.1 test harness it also lets the game run freely (key clicked as a player would) and adds a 450 ms stall before
   and during an opening to check that the animation survives it.
 
-### NeoForge for Minecraft 26.1.x, 26.2 and 26.3
+### NeoForge for Minecraft 26.1.2, 26.2 and 26.3
 
-- `shatter-gui-<version>+mc26.1-neoforge.jar` (26.1, 26.1.1, 26.1.2), `+mc26.2-neoforge` and `+mc26.3-neoforge` (Java 25),
-  built from the same code as the Fabric jars. No library besides NeoForge is needed; the settings open from the "Config"
-  button in NeoForge's mod list.
+- `shatter-gui-<version>+mc26.1-neoforge.jar` (26.1.2 only), `+mc26.2-neoforge` and `+mc26.3-neoforge` (Java 25),
+  built from the same code as the Fabric jars. Each jar accepts only the Minecraft version it is tested on: NeoForge for
+  26.1 and 26.1.1 exists only as beta builds, and NeoForge refuses to start the jar there with its usual message. No library
+  besides NeoForge is needed; the settings open from the "Config" button in NeoForge's mod list.
 - "Copy diagnostics" and the game log name NeoForge and FancyModLoader with their versions.
 - Spatial GUI for NeoForge 26.x: 1.8 to 1.13.2-hotfix with the bridge (it shatters the 3D plane), as on Fabric.
-- Iris + Sodium for NeoForge: tested on 26.1 (Iris 1.11.4, Sodium 0.9.2) and 26.3 (Iris 1.12.3, Sodium 0.9.4). On 26.2,
+- Iris + Sodium for NeoForge: tested on 26.1.2 (Iris 1.11.4, Sodium 0.9.2) and 26.3 (Iris 1.12.3, Sodium 0.9.4). On 26.2,
   Iris 1.11.4 for NeoForge crashes on the first frame in a world with a shader pack; Shatter GUI is not in the crash report,
   and no newer Iris for NeoForge 26.2 exists yet.
 - On 26.2 and 26.3, NeoForge shows a loading warnings screen when YACL, Iris or Sodium is installed (their metadata uses the

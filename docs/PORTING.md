@@ -253,7 +253,7 @@ API, яку беруть спільні сценарії (`ClientGameTestContext
 |---|---|---|---|
 | 1.21 | 21.0.167 | ModDevGradle | той самий jar, що й 1.21.1 (`[1.21,1.21.1]`), див. нижче |
 | 1.21.1 | 21.1.268 (стабільна, її ж бере MDK-1.21.1) | ModDevGradle 2.0.149 | `platform-1.21.1-neoforge`, готово |
-| 26.1, 26.1.1, 26.1.2 | 26.1.2.130 (26.1.0.x і 26.1.1.x були `-beta`) | ModDevGradle 2.0.149 | `platform-26-neoforge`, короткий набір |
+| 26.1.2 | 26.1.2.130 (26.1.0.x і 26.1.1.x були `-beta`) | ModDevGradle 2.0.149 | `platform-26-neoforge`, короткий набір |
 | 26.2 | 26.2.0.95 | ModDevGradle 2.0.149 | `platform-26.2-neoforge`, короткий набір |
 | 26.3 | 26.3.0.119 | ModDevGradle 2.0.149 | `platform-26.3-neoforge`, короткий набір |
 
@@ -358,9 +358,9 @@ Jar з `mods/` перевірено й на MC 1.21 + NeoForge 21.0.167 (діа�
 
 | Модуль | Гра | NeoForge | FancyModLoader | Jar |
 |---|---|---|---|---|
-| `platform-26-neoforge` | 26.1, 26.1.1, 26.1.2 | 26.1.2.130 | 11.0.15 | `+mc26.1-neoforge`, `[26.1,26.2)` |
-| `platform-26.2-neoforge` | 26.2 | 26.2.0.95 | 11.0.16 | `+mc26.2-neoforge`, `[26.2,26.3)` |
-| `platform-26.3-neoforge` | 26.3 | 26.3.0.119 | 12.0.17 | `+mc26.3-neoforge`, `[26.3,26.4)` |
+| `platform-26-neoforge` | 26.1.2 | 26.1.2.130 | 11.0.15 | `+mc26.1-neoforge`, `[26.1.2]` |
+| `platform-26.2-neoforge` | 26.2 | 26.2.0.95 | 11.0.16 | `+mc26.2-neoforge`, `[26.2]` |
+| `platform-26.3-neoforge` | 26.3 | 26.3.0.119 | 12.0.17 | `+mc26.3-neoforge`, `[26.3]` |
 
 Шари модуля (`gradle/platform-neoforge.gradle`, властивість `era_layer`): `platform-26-shared` → `platform-gt-shared` →
 `platform-26.x-era` → `platform-neoforge-shared` → `platform-neoforge-26-shared` → `src` модуля. Адаптери епохи (`Mc26`,
@@ -452,7 +452,7 @@ Shatter GUI у стеку немає; Fabric 26.2 з тим самим Iris 1.11
 На 26.3 модуль тепер тестується з Iris 1.12.3 + Sodium 0.9.4: Sodium 0.9.2 для 26.3 на NeoForge 26.3.0.119 падає при застосуванні
 `LevelExtractorMixin`.
 
-Не перевірено: запуск jar-а 26.1 на NeoForge для 26.1 і 26.1.1 (там лише beta-збірки NeoForge).
+NeoForge 26.1 перевірено лише на 26.1.2: jar оголошує `[26.1.2]`, на 26.1 і 26.1.1 (там лише beta-збірки NeoForge) не завантажується.
 
 ## Усі 26.1.x одним jar
 
