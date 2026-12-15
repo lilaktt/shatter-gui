@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "shatter_gui_promo",
+  "version": "1",
+  "name": "Shatter GUI promo recorder",
+  "description": "Records promo videos frame by frame on virtual time; loaded only by runClientPromo, never packaged.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.shattergui.promo.PromoMod"
+    ]
+  },
+  "depends": {
+    "shatter_gui": "*",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "shatter_gui_promo.mixins.json",
+    "shatter_gui_promo_iris.mixins.json"
+  ]
+}
