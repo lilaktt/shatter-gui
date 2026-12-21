@@ -13,11 +13,18 @@ import org.joml.Quaternionf;
 
 public final class FrameHooks {
     private static boolean screenDone;
+    private static boolean insideFrame;
 
     private FrameHooks() {
     }
 
+    public static boolean insideFrame() {
+        return insideFrame;
+    }
+
     public static void frameStart() {
+        insideFrame = true;
+        ScreenCapture.dropSnapshot();
         ShatterProfiler.frameStart();
         net.shattergui.shatter.EffectClock.frameStarted();
         OnTopPass.frameStart();
@@ -26,6 +33,7 @@ public final class FrameHooks {
     }
 
     public static void frameEnd() {
+        insideFrame = false;
         if (Mc26.screen() != null) {
             if (!screenDone) {
                 SpatialGuiCompat.completeOpenPending();

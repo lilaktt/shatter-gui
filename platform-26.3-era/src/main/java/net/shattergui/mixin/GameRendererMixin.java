@@ -1,12 +1,18 @@
 package net.shattergui.mixin;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.shattergui.platform.impl.Mc26;
 import net.shattergui.render.FrameHooks;
+import net.shattergui.render.GuiDraw;
 import net.shattergui.render.OnTopPass;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
@@ -18,13 +24,36 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
-public abstract class GameRendererMixin {
+public abstract class GameRendererMixin implements GuiDraw {
     @Shadow
     @Final
     private GameRenderState gameRenderState;
     @Shadow
     @Final
     private FogRenderer fogRenderer;
+    @Shadow
+    @Final
+    private GuiRenderer guiRenderer;
+    @Shadow
+    private boolean useUiLightmap;
+
+    @Override
+    public GuiRenderState shatterGui$guiState() {
+        return gameRenderState.guiRenderState;
+    }
+
+    @Override
+    public void shatterGui$drawGui() {
+        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(Mc26.mainTarget().getDepthTexture(), Mc26.DEPTH_FAR);
+        Mc26.lighting().setupFor(Lighting.Entry.ITEMS_3D);
+        useUiLightmap = true;
+        try {
+            guiRenderer.render();
+            guiRenderer.endFrame();
+        } finally {
+            useUiLightmap = false;
+        }
+    }
 
     @ModifyArg(method = "renderLevel", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;"))

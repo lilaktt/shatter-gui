@@ -25,7 +25,7 @@
     "client": ["net.shattergui.ShatterGuiClient"],
     "modmenu": ["net.shattergui.compat.modmenu.ShatterModMenu"]
   },
-  "mixins": ["shatter_gui.mixins.json", "shatter_gui.version.mixins.json", "shatter_gui.spatial.mixins.json"],
+  "mixins": ["shatter_gui.mixins.json", "shatter_gui.version.mixins.json", "shatter_gui.spatial.mixins.json", "shatter_gui.modmenu.mixins.json"],
   "depends": {
     "fabricloader": ">=0.19.3",
     "fabric-api": "*",

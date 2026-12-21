@@ -1,5 +1,6 @@
 package net.shattergui;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,6 +19,7 @@ import net.shattergui.fly.FlySource;
 import net.shattergui.fly.FlyTarget;
 import net.shattergui.params.ParamValues;
 import net.shattergui.params.Params;
+import net.shattergui.platform.impl.Mc26;
 import net.shattergui.shatter.ShardManager;
 
 import java.util.List;
@@ -32,6 +34,22 @@ public final class ScreenTransition {
         boolean scattered;
         boolean spatial;
         long start;
+    }
+
+    public static void beforeClose(Screen screen) {
+        if (screen == null || screen != Mc26.screen() || SpatialGuiCompat.isShowing(screen) || !breaksOnClose(screen)) {
+            return;
+        }
+        long start = ShatterProfiler.now();
+        ScreenCapture.takeSnapshot(screen);
+        CloseWatchdog.step("capture: draw the screen before it closes", start);
+    }
+
+    private static boolean breaksOnClose(Screen screen) {
+        ShatterConfig config = ShatterConfig.get();
+        Minecraft mc = Minecraft.getInstance();
+        return config.enabled && mc.level != null && mc.player != null && !mc.player.isDeadOrDying()
+                && ScreenRules.shouldShatter(screen, ScreenRules.keys(screen), config);
     }
 
     public static State before(Screen current, Screen newScreen) {
@@ -55,10 +73,25 @@ public final class ScreenTransition {
             ShatterProfiler.screenOpening(state.start);
         }
         state.spatial = newScreen == null && SpatialGuiCompat.isShowing(current);
+        if (newScreen == null && !state.scattered && !state.spatial) {
+            beforeClose(current);
+        } else {
+            ScreenCapture.dropSnapshot();
+        }
         return state;
     }
 
     public static void after(Screen current, Screen newScreen, State state, ClientLevel level, LocalPlayer player) {
+        try {
+            changed(current, newScreen, state, level, player);
+        } finally {
+            if (state.closing != null || newScreen != null) {
+                ScreenCapture.dropSnapshot();
+            }
+        }
+    }
+
+    private static void changed(Screen current, Screen newScreen, State state, ClientLevel level, LocalPlayer player) {
         if (current != null) {
             net.shattergui.fly.OpenBackdrop.cancelClose();
         }

@@ -3,3 +3,4 @@ mixin/GuiGraphicsExtractorAccessor.java
 mixin/GuiRenderStateMixin.java
 mixin/RenderPipelinesAccessor.java
 mixin/SingleQuadParticleAccessor.java
+render/GuiDraw.java
