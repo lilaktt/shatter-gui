@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "shatter_gui_compat",
+  "version": "1",
+  "name": "Shatter GUI compatibility check",
+  "environment": "client",
+  "mixins": ["shatter_gui_test.mixins.json", "shatter_gui_compat.mixins.json"]
+}

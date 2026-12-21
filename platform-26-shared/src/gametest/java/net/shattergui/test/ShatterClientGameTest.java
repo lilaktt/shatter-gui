@@ -245,6 +245,12 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                         EscScenario.run(context, singleplayer, this::check, "flat");
                     }
                 }
+                if (chosen.contains("closecapture")) {
+                    CloseCaptureScenario.run(context, this::check, prefix + "close_capture");
+                }
+                if (chosen.contains("flyframes")) {
+                    FlyFramesScenario.run(context, this::check, "flyframe");
+                }
                 if (chosen.contains("backdrop")) {
                     if (spatial) {
                         SpatialScenarios setup = new SpatialScenarios(context, this::check);
@@ -382,6 +388,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                 spatial ? "spatial_bounds" : "bounds", ShatterClientGameTest::furnace);
         FlyScenario.run(context, singleplayer, this::check, context::takeScreenshot, spatial ? "spatial_fly" : "fly");
         EscScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");
+        CloseCaptureScenario.run(context, this::check, (spatial ? "spatial_" : "") + "close_capture");
         OnTopScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");
         SettleScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");
         BobScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");

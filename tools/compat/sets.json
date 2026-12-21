@@ -1,0 +1,19 @@
+{
+  "minimal-jei": ["sodium", "iris", "modmenu", "jei"],
+  "minimal-rei": ["sodium", "iris", "modmenu", "rei"],
+  "qol": ["sodium=sodium-for-extra", "iris", "sodium-extra", "jei", "emi", "ipn", "mouse-tweaks", "controlling", "xaero-minimap", "xaero-worldmap", "modmenu", "yacl", "cloth-config", "appleskin", "jade", "better-advancements", "shulkerboxtooltip"],
+  "qol-alt": ["sodium=sodium-for-extra", "iris", "sodium-extra", "rei", "ipn", "mouse-tweaks", "controlling", "journeymap", "modmenu", "yacl", "cloth-config", "appleskin", "jade", "better-advancements", "shulkerboxtooltip"],
+  "modded": ["sodium", "iris", "modmenu", "jei", "sophisticated-backpacks", "create", "farmers-delight", "ae2"],
+  "jei": ["jei"],
+  "rei": ["rei"],
+  "emi": ["emi"],
+  "ipn": ["ipn"],
+  "xaero": ["xaero-minimap", "xaero-worldmap"],
+  "journeymap": ["journeymap"],
+  "backpacks": ["sophisticated-backpacks"],
+  "create": ["create"],
+  "ae2": ["ae2"],
+  "embeddium": ["embeddium", "jei"],
+  "spatial": ["spatial-gui", "yacl", "jei"],
+  "none": []
+}

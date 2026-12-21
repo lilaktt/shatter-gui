@@ -1,0 +1,14 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "shatter_gui_compat"
+version = "1"
+displayName = "Shatter GUI compatibility check"
+
+[[mixins]]
+config = "shatter_gui_test.mixins.json"
+
+[[mixins]]
+config = "shatter_gui_compat.mixins.json"

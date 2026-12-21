@@ -1,0 +1,181 @@
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
+def tool = rootProject.file('tools/compat/src')
+def neo = project.mod_loader == 'neoforge'
+def modern = project.minecraft_version.startsWith('26')
+def ownHarness = neo || !modern
+
+def layers = !ownHarness ? [project.era_layer] :
+        (project.findProperty('sharedLayers') ?: ['platform-26-shared', 'platform-gt-shared', 'platform-gl-shared']
+                + (project.findProperty('extraSharedLayers') ?: [])).drop(1)
+def ruleDirs = layers.collect { rootProject.file(it) } + [projectDir]
+def rules = ruleDirs.collectMany { File d -> ['source-renames.txt', 'source-renames-gametest.txt'].collectMany { name ->
+    def f = new File(d, name)
+    f.exists() ? f.readLines('UTF-8')*.trim().findAll { it && !it.startsWith('#') } : []
+} }.collectMany { String line ->
+    int arrow = line.lastIndexOf(' -> ')
+    def from = line.substring(0, arrow).trim()
+    def to = line.substring(arrow + 4).trim()
+    if (from.contains('(') || from.startsWith('.')) {
+        return [[Pattern.compile(Pattern.quote(from)), to]]
+    }
+    def out = [[Pattern.compile('(?<![\\w.])' + Pattern.quote(from) + '(?![\\w])'), to]]
+    if (from.contains('.')) {
+        out << [Pattern.compile(Pattern.quote(from.replace('.', '/')) + '(?![\\w])'), to.replace('.', '/')]
+    }
+    out
+}
+def renamed = { String line -> rules.inject(line) { text, rule -> rule[0].matcher(text).replaceAll(Matcher.quoteReplacement(rule[1])) } }
+
+def compatJava = tasks.register('compatJava', Sync) {
+    filteringCharset = 'UTF-8'
+    inputs.property 'renames', rules.collect { it.toString() }.join('\n')
+    from(new File(tool, 'shared/java')) { filter(renamed) }
+    from(new File(tool, modern ? 'm26/java' : 'gl/java')) { filter(renamed) }
+    if (neo) {
+        from(new File(tool, 'neoforge/java'))
+    }
+    if (!ownHarness) {
+        from(new File(tool, 'fabric-26/java')) { filter(renamed) }
+    }
+    if (ownHarness) {
+        from(new File(tool, 'gt/java')) { filter(renamed) }
+        from(tasks.named('sharedGametestJava')) {
+            include 'net/shattergui/test/gt/**', 'net/shattergui/test/mixin/**'
+            filter { String line ->
+                line.replace('net.shattergui.platform.impl.Mc26', 'net.shattergui.compatcheck.Native').replaceAll(/(?<![\w.])Mc26(?![\w])/, 'Native')
+            }
+        }
+    }
+    if (neo) {
+        from(file('src/gametest/java')) {
+            include 'net/shattergui/test/gt/**', 'net/shattergui/test/mixin/**'
+            filter { String line ->
+                line.replace('net.shattergui.platform.impl.Mc26', 'net.shattergui.compatcheck.Native').replaceAll(/(?<![\w.])Mc26(?![\w])/, 'Native')
+            }
+        }
+    }
+    into layout.buildDirectory.dir('generated/compat/java')
+}
+def compatResources = tasks.register('compatResources', Sync) {
+    from(new File(tool, 'shared/resources'))
+    from(new File(tool, neo ? 'neoforge/resources' : modern ? 'fabric-26/resources' : 'fabric-gl/resources'))
+    if (ownHarness) {
+        from(tasks.named('sharedGametestResources')) { include 'shatter_gui_test.mixins.json' }
+    }
+    into layout.buildDirectory.dir('generated/compat/resources')
+}
+
+sourceSets {
+    compat {
+        java.srcDir compatJava
+        resources.srcDir compatResources
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath - main.output
+    }
+}
+
+def runDirectory = file('build/run/compat')
+def settings = ['mode', 'phases', 'cases', 'shaderPack', 'rounds', 'repeatAll', 'hidden'].collectEntries { key ->
+    [key, project.findProperty('compat' + key.capitalize())]
+}.findAll { it.value != null }
+def heap = project.findProperty('gameHeap') ?: '4g'
+
+def prepare = { Task task ->
+    task.doFirst {
+        runDirectory.deleteDir()
+        def mods = new File(runDirectory, 'mods')
+        mods.mkdirs()
+        file(project.property('compatMods')).readLines('UTF-8').findAll { it.trim() }.each { line ->
+            def jar = new File(line.trim())
+            new File(mods, jar.name).bytes = jar.bytes
+        }
+        new File(runDirectory, 'config').mkdirs()
+        new File(runDirectory, 'config/neoforge-client.toml').text = 'showLoadWarnings = false\n'
+        logger.lifecycle("compat mods: ${mods.list().sort().join(', ')}")
+    }
+}
+
+if (neo) {
+    neoForge {
+        addModdingDependenciesTo(sourceSets.compat)
+        mods {
+            shatter_gui_compat {
+                sourceSet(sourceSets.compat)
+            }
+        }
+        runs {
+            compat {
+                client()
+                sourceSet = sourceSets.compat
+                loadedMods = [neoForge.mods.shatter_gui_compat]
+                gameDirectory = runDirectory
+                settings.each { k, v -> systemProperty "shatter.compat.${k}", v.toString() }
+                programArguments.addAll('--width', '1920', '--height', '1080')
+                jvmArguments.add("-Xmx${heap}".toString())
+            }
+        }
+    }
+} else if (modern) {
+    dependencies {
+        runtimeOnly "net.fabricmc:fabric-loader:${project.runtime_loader}"
+        runtimeOnly "io.github.llamalad7:mixinextras-fabric:${project.runtime_mixinextras}"
+    }
+    loom {
+        mods {
+            shatter_gui_compat {
+                sourceSet sourceSets.compat
+            }
+        }
+        runs {
+            compat {
+                client()
+                configName = 'Compat'
+                source sourceSets.compat
+                runDir 'build/run/compat'
+                ideConfigGenerated false
+                property 'fabric.client.gametest'
+                settings.each { k, v -> vmArg "-Dshatter.compat.${k}=${v}" }
+                vmArg "-Xmx${heap}"
+                programArgs '--width', '1920', '--height', '1080'
+            }
+        }
+    }
+} else {
+    def loomTask = { String name -> project.extensions.getByName('loom').class.classLoader.loadClass("net.fabricmc.loom.task.${name}") }
+    def compatJar = tasks.register('compatJar', Jar) {
+        from sourceSets.compat.output
+        archiveClassifier = 'compat-dev'
+        destinationDirectory = layout.buildDirectory.dir('tmp/compat')
+    }
+    def compatRemapJar = tasks.register('compatRemapJar', loomTask('RemapJarTask')) {
+        inputFile = compatJar.flatMap { it.archiveFile }
+        classpath.from sourceSets.compat.compileClasspath
+        archiveClassifier = 'compat'
+        destinationDirectory = layout.buildDirectory.dir('tmp/compat')
+        addNestedDependencies = false
+    }
+    tasks.register('runCompat', loomTask('prod.ClientProductionRunTask')) {
+        runDir = layout.projectDirectory.dir('build/run/compat')
+        mods.setFrom(compatRemapJar)
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(project.java_version as int) }
+        settings.each { k, v -> jvmArgs.add("-Dshatter.compat.${k}=${v}".toString()) }
+        jvmArgs.add("-Xmx${heap}".toString())
+        programArgs.addAll('--width', '1920', '--height', '1080')
+        useXVFB = false
+    }
+}
+def compatMixin = modern && !neo ? configurations.detachedConfiguration(
+        dependencies.create("net.fabricmc:sponge-mixin:${project.findProperty('compatMixin') ?: '0.17.5+mixin.0.8.7'}@jar")) : files()
+tasks.matching { it.name == 'runCompat' }.configureEach { task ->
+    prepare(task)
+    if (modern && !neo) {
+        classpath = files(new ArrayList(classpath.from)).filter { f ->
+            def path = f.path.replace('\\', '/')
+            def api = path.contains('/net/fabricmc/fabric-api/') || path.contains('/net.fabricmc.fabric-api/')
+            !(api && !path.contains('fabric-client-gametest-api-v1') || path.contains('/maven/modrinth/') || path.contains('/maven.modrinth/')
+                    || path.contains('/sponge-mixin-'))
+        } + compatMixin
+    }
+}
