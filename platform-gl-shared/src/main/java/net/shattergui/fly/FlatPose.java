@@ -1,37 +1,52 @@
 package net.shattergui.fly;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix4f;
 
 public final class FlatPose {
-    private final PoseStack pose;
+    private static final Matrix4f UNMOVED = new Matrix4f();
 
-    private FlatPose(PoseStack pose) {
-        this.pose = pose;
+    private final GuiGraphics graphics;
+
+    private FlatPose(GuiGraphics graphics) {
+        this.graphics = graphics;
     }
 
     public static FlatPose of(GuiGraphics graphics) {
-        return new FlatPose(graphics.pose());
+        return new FlatPose(graphics);
     }
 
     public void push() {
-        pose.pushPose();
+        graphics.flush();
+        UNMOVED.set(RenderSystem.getModelViewStack());
+        RenderSystem.getModelViewStack().pushMatrix();
     }
 
     public void pop() {
-        pose.popPose();
+        graphics.flush();
+        RenderSystem.getModelViewStack().popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    public void suspend() {
+        graphics.flush();
+        RenderSystem.getModelViewStack().pushMatrix().set(UNMOVED);
+        RenderSystem.applyModelViewMatrix();
     }
 
     public void translate(float x, float y) {
-        pose.translate(x, y, 0f);
+        RenderSystem.getModelViewStack().translate(x, y, 0f);
+        RenderSystem.applyModelViewMatrix();
     }
 
     public void rotate(float radians) {
-        pose.mulPose(Axis.ZP.rotation(radians));
+        RenderSystem.getModelViewStack().rotateZ(radians);
+        RenderSystem.applyModelViewMatrix();
     }
 
     public void scale(float factor) {
-        pose.scale(factor, factor, 1f);
+        RenderSystem.getModelViewStack().scale(factor, factor, 1f);
+        RenderSystem.applyModelViewMatrix();
     }
 }

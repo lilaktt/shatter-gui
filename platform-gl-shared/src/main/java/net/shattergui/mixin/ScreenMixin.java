@@ -6,6 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.shattergui.capture.ScreenCapture;
+import net.shattergui.fly.FlatPose;
 import net.shattergui.fly.FlyOpen;
 import net.shattergui.fly.OpenAssemble;
 import net.shattergui.fly.OpenBackdrop;
@@ -147,8 +148,7 @@ public abstract class ScreenMixin {
             return;
         }
         if (shatterGui$flyPushed) {
-            graphics.pose().pushPose();
-            graphics.pose().setIdentity();
+            FlatPose.of(graphics).suspend();
             shatterGui$backgroundPushed++;
         }
     }
@@ -161,7 +161,7 @@ public abstract class ScreenMixin {
         OpenBackdrop.endDrawing();
         if (shatterGui$backgroundPushed > 0) {
             shatterGui$backgroundPushed--;
-            graphics.pose().popPose();
+            FlatPose.of(graphics).pop();
         }
     }
 }
