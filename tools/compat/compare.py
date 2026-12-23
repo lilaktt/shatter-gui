@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw
 THRESHOLD = 24
 CELL = 20
 CHEST_LID = (800, 130, 1120, 320)
+ENCHANTING_BOOK = (840, 220, 1080, 300)
+MOVING_BLOCKS = {"_chest": CHEST_LID, "_enchanting": ENCHANTING_BOOK}
 JEI_SEARCH = (1380, 980, 1900, 1080)
 
 
@@ -74,7 +76,7 @@ def compare(shots, name, panel, skipped=()):
         outside[y0:y1, x0:x1] = False
         result["outsideContent"] = int((content & outside).sum())
         result["outsideLost"] = int((lost & outside).sum())
-        for left, top, right, bottom in (*skipped, *([CHEST_LID] if name.endswith("_chest") else [])):
+        for left, top, right, bottom in (*skipped, *(box for screen_name, box in MOVING_BLOCKS.items() if name.endswith(screen_name))):
             outside[top:bottom, left:right] = False
         result["overlay"] = int((content & outside).sum())
         result["overlayLost"] = int((lost & outside).sum())
