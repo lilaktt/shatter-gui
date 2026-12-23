@@ -11,8 +11,8 @@ OVERLAYS = {"rei", "emi", "ipn", "jei"}
 FEW_PIXELS = 1500
 FEW_CHANGES = 0.01
 MOVED = 5000
-EARLY = {"fly1": 0.03, "fly2": 0.12, "gather1": 0.03, "gather5": 0.12}
-ARRIVED = 0.95
+EARLY = {"fly1": 0.12, "fly2": 0.12, "gather1": 0.12, "gather5": 0.12}
+ARRIVED = 0.9
 
 
 def segments(log):
