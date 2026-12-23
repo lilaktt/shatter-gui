@@ -5,12 +5,13 @@ def tool = rootProject.file('tools/compat/src')
 def neo = project.mod_loader == 'neoforge'
 def modern = project.minecraft_version.startsWith('26')
 def ownHarness = neo || !modern
+def legacy = project.minecraft_version == '1.20.1'
 
 def layers = !ownHarness ? [project.era_layer] :
         (project.findProperty('sharedLayers') ?: ['platform-26-shared', 'platform-gt-shared', 'platform-gl-shared']
                 + (project.findProperty('extraSharedLayers') ?: [])).drop(1)
-def ruleDirs = layers.collect { rootProject.file(it) } + [projectDir]
-def rules = ruleDirs.collectMany { File d -> ['source-renames.txt', 'source-renames-gametest.txt'].collectMany { name ->
+def ruleDirs = layers.collect { rootProject.file(it) } + [projectDir] + (legacy ? [new File(tool, 'gl-1.20.1')] : [])
+def rules = ruleDirs.collectMany { File d -> ['source-renames.txt', 'source-renames-gametest.txt', 'renames.txt'].collectMany { name ->
     def f = new File(d, name)
     f.exists() ? f.readLines('UTF-8')*.trim().findAll { it && !it.startsWith('#') } : []
 } }.collectMany { String line ->
@@ -32,7 +33,15 @@ def compatJava = tasks.register('compatJava', Sync) {
     filteringCharset = 'UTF-8'
     inputs.property 'renames', rules.collect { it.toString() }.join('\n')
     from(new File(tool, 'shared/java')) { filter(renamed) }
-    from(new File(tool, modern ? 'm26/java' : 'gl/java')) { filter(renamed) }
+    from(new File(tool, modern ? 'm26/java' : 'gl/java')) {
+        filter(renamed)
+        if (legacy) {
+            exclude '**/BlankScreen.java'
+        }
+    }
+    if (legacy) {
+        from(new File(tool, 'gl-1.20.1/java'))
+    }
     if (neo) {
         from(new File(tool, 'neoforge/java'))
     }
@@ -48,7 +57,7 @@ def compatJava = tasks.register('compatJava', Sync) {
             }
         }
     }
-    if (neo) {
+    if (neo || legacy) {
         from(file('src/gametest/java')) {
             include 'net/shattergui/test/gt/**', 'net/shattergui/test/mixin/**'
             filter { String line ->
@@ -63,6 +72,9 @@ def compatResources = tasks.register('compatResources', Sync) {
     from(new File(tool, neo ? 'neoforge/resources' : modern ? 'fabric-26/resources' : 'fabric-gl/resources'))
     if (ownHarness) {
         from(tasks.named('sharedGametestResources')) { include 'shatter_gui_test.mixins.json' }
+    }
+    if (legacy) {
+        from(file('src/gametest/resources')) { include 'shatter_gui_test.mixins.json' }
     }
     into layout.buildDirectory.dir('generated/compat/resources')
 }
@@ -162,6 +174,9 @@ if (neo) {
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(project.java_version as int) }
         settings.each { k, v -> jvmArgs.add("-Dshatter.compat.${k}=${v}".toString()) }
         jvmArgs.add("-Xmx${heap}".toString())
+        if (legacy) {
+            jvmArgs.add('-Dsodium.checks.issue2561=false')
+        }
         programArgs.addAll('--width', '1920', '--height', '1080')
         useXVFB = false
     }

@@ -1,0 +1,7 @@
+net.minecraft.client.gui.screens.options.controls.KeyBindsScreen -> net.minecraft.client.gui.screens.controls.KeyBindsScreen
+shulker_box[container=[{slot:0,item:{id:\"minecraft:diamond\",count:5}},{slot:4,item:{id:\"minecraft:apple\",count:9}}]] -> shulker_box{BlockEntityTag:{Items:[{Slot:0b,id:\"minecraft:diamond\",Count:5b},{Slot:4b,id:\"minecraft:apple\",Count:9b}]}}
+count:7} -> Count:7b}
+count:12} -> Count:12b}
+count:1} -> Count:1b}
+count:4} -> Count:4b}
+count:20} -> Count:20b}

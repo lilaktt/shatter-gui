@@ -1,6 +1,7 @@
 {
   "platforms": [
     {"id": "fabric-1.21.1", "loader": "fabric", "mc": "1.21.1"},
+    {"id": "fabric-1.20.1", "loader": "fabric", "mc": "1.20.1"},
     {"id": "neoforge-1.21.1", "loader": "neoforge", "mc": "1.21.1"},
     {"id": "fabric-26.3", "loader": "fabric", "mc": "26.3"},
     {"id": "fabric-26.2", "loader": "fabric", "mc": "26.2"},

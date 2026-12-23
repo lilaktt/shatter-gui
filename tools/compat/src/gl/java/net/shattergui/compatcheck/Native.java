@@ -4,10 +4,8 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
-import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -61,18 +59,7 @@ public final class Native {
     }
 
     static Screen blank(Background background) {
-        return new Screen(Component.literal("blank")) {
-            @Override
-            public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-                switch (background) {
-                    case GAME -> renderTransparentBackground(graphics);
-                    case MENU -> super.renderBackground(graphics, mouseX, mouseY, partialTick);
-                    case BLUR -> renderBlurredBackground(partialTick);
-                    default -> {
-                    }
-                }
-            }
-        };
+        return new BlankScreen(background);
     }
 
     static void applyScale(Minecraft mc) {

@@ -17,18 +17,21 @@ if [ -n "$windows" ]; then
   python=(py -3)
   JAVA25=${JAVA25:-$PRISM/java/java-runtime-epsilon}
   JAVA21=${JAVA21:-$PRISM/java/java-runtime-delta}
+  JAVA17=${JAVA17:-$PRISM/java/java-runtime-gamma}
   PACK=${COMPAT_PACK:-$PRISM/instances/26.1.2/minecraft/shaderpacks/ComplementaryReimagined_r5.8.1.zip}
   limits=(--max-workers=1 "-Dorg.gradle.jvmargs=-Xmx1g" -PcompatHidden=true "-PgameHeap=${COMPAT_HEAP:-2500m}")
 else
   python=(python3)
   JAVA25=${JAVA25:-$HOME/shatter-ci/jdk25}
   JAVA21=${JAVA21:-$HOME/shatter-ci/jdk21}
+  JAVA17=${JAVA17:-$HOME/shatter-ci/jdk17}
   PACK=${COMPAT_PACK:-$HOME/shatter-ci/packs/ComplementaryReimagined_r5.8.1.zip}
   limits=(--max-workers=4)
 fi
 export JAVA_HOME=$JAVA25
 export ALSOFT_DRIVERS=null
 case $platform in
+  fabric-1.20.1) module=platform-1.20.1 key=1.20.1 label=1.20.1-fabric game=$JAVA17 ;;
   fabric-1.21.1) module=platform-1.21.1 key=1.21.1 label=1.21.1-fabric game=$JAVA21 ;;
   neoforge-1.21.1) module=platform-1.21.1-neoforge key=1.21.1-neoforge label=1.21.1-neoforge game=$JAVA21 ;;
   fabric-26.3) module=platform-26.3 key=26.3 label=26.3-fabric game= ;;
@@ -50,7 +53,7 @@ ours=
   --set "$set" --jar "$ours" --out "$out/mods.txt" > "$out/set.json" || exit 1
 args=("-I" "$TOOLS/init.gradle" ":$module:runCompat" "-Pmc=$key" "-PcompatMods=$out/mods.txt" "-PcompatMode=$mode")
 grep -q '/iris-' "$out/mods.txt" && args+=("-PcompatShaderPack=$PACK")
-[ "$platform" = fabric-1.21.1 ] && args+=("-Ploader_version=${COMPAT_LOADER:-0.20.1}")
+[[ "$platform" == fabric-1.2[01].1 ]] && args+=("-Ploader_version=${COMPAT_LOADER:-0.20.1}")
 [ -n "$game" ] && args+=("-PrunJavaHome=$game" "-Porg.gradle.java.installations.paths=$game")
 cd "$REPO" || exit 1
 start=$(date +%s)
