@@ -266,13 +266,13 @@ public final class Reassembly {
         ShardManager.Batch batch = active;
         active = null;
         OpenAssemble.stop();
-        if (!(batch.wave instanceof Wave wave) || !(batch.effect instanceof Gather gather)
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !(batch.wave instanceof Wave wave) || !(batch.effect instanceof Gather gather)
                 || !(gather.close.base() instanceof GlassEffect)) {
             ShardManager.drop(batch);
-            ShatterProfiler.openValue("open.reassemble.dropped", why);
+            ShatterProfiler.openValue("open.reassemble.dropped", mc.level == null ? "the world was left" : why);
             return false;
         }
-        Minecraft mc = Minecraft.getInstance();
         Vec3 camera = Mc26.camera().position();
         CameraSpace space = place(batch, batch.space(camera), camera);
         Quaternionf turn = space.rotation(new Quaternionf());

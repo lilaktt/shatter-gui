@@ -2,7 +2,12 @@ package net.shattergui.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
 import net.shattergui.ShatterGuiClient;
 import net.shattergui.capture.CapturePool;
 import net.shattergui.capture.ScreenCapture;
@@ -12,11 +17,14 @@ import net.shattergui.platform.impl.Mc26;
 import net.shattergui.shatter.Reassembly;
 import net.shattergui.shatter.ShardManager;
 
+import java.lang.reflect.Field;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
 final class ExitScenario {
     private static final int MAX_WAIT_TICKS = 200;
     private static final int RESPAWN_CLOSES = 0;
+    private static final int STOP_TIMEOUT_TICKS = 20 * 120;
 
     private static CloseCaptureScenario.Probe left;
 
@@ -34,18 +42,36 @@ final class ExitScenario {
     }
 
     static void run(ClientGameTestContext context, TestSingleplayerContext singleplayer, BiConsumer<Boolean, String> check,
-                    String name, boolean gathering) {
+                    String name) {
+        configure();
+        ExitScenario scenario = new ExitScenario(context, singleplayer, check, name);
+        scenario.dieAndRespawn();
+        scenario.leaveWithScreen();
+    }
+
+    static void otherWorlds(ClientGameTestContext context, BiConsumer<Boolean, String> check) {
+        Set<String> chosen = Set.of(System.getProperty("shatter.test.only", "").trim().split(","));
+        if (chosen.contains("exitgather")) {
+            configure();
+            try (TestSingleplayerContext world = context.worldBuilder().create()) {
+                context.waitTicks(20);
+                new ExitScenario(context, world, check, "exit_gather").gather();
+            }
+            context.waitTicks(5);
+            afterWorld(context, check);
+        }
+        if (chosen.contains("exitkick")) {
+            configure();
+            new ExitScenario(context, context.worldBuilder().create(), check, "exit_kick_gather").kick(true);
+            new ExitScenario(context, context.worldBuilder().create(), check, "exit_kick_pieces").kick(false);
+        }
+    }
+
+    private static void configure() {
         ShatterConfig config = ShatterConfig.get();
         config.effect = "glass";
         config.openEffect = ShatterConfig.OPEN_NONE;
         config.applyTo = ShatterConfig.APPLY_ALL;
-        ExitScenario scenario = new ExitScenario(context, singleplayer, check, name);
-        if (gathering) {
-            scenario.leaveWhileGathering();
-        } else {
-            scenario.dieAndRespawn();
-            scenario.leaveWithScreen();
-        }
     }
 
     static void afterWorld(ClientGameTestContext context, BiConsumer<Boolean, String> check) {
@@ -131,12 +157,70 @@ final class ExitScenario {
         expect(waves() == 0, "no pieces are around when the world is left");
     }
 
-    private void leaveWhileGathering() {
+    private void breakScreen() {
         open();
         context.runOnClient(mc -> Mc26.setScreen(null));
         context.waitTicks(4);
-        expect(waves() == 1, "pieces are in flight before the next screen opens");
+        expect(waves() == 1, "pieces are in flight before the world is left");
+    }
+
+    private void gather() {
+        breakScreen();
         left = open();
-        expect(context.computeOnClient(mc -> Reassembly.running()), "pieces gather into the screen when the world is left");
+        expect(gathering(), "pieces gather into the screen when the world is left");
+    }
+
+    private boolean gathering() {
+        return context.computeOnClient(mc -> Reassembly.running());
+    }
+
+    private boolean disconnected() {
+        return context.computeOnClient(mc -> Mc26.screen() instanceof DisconnectedScreen);
+    }
+
+    private void kick(boolean gathering) {
+        context.waitTicks(20);
+        if (gathering) {
+            gather();
+        } else {
+            breakScreen();
+        }
+        IntegratedServer server = context.computeOnClient(mc -> mc.getSingleplayerServer());
+        context.runOnClient(ExitScenario::playAsOnRemoteServer);
+        singleplayer.getServer().runOnServer(s -> s.getPlayerList().getPlayers().get(0).connection
+                .disconnect(Component.literal("Kicked by the game test")));
+        boolean before = false;
+        for (int i = 0; i < MAX_WAIT_TICKS && !disconnected(); i++) {
+            before = gathering ? gathering() : waves() == 1;
+            context.waitTick();
+        }
+        expect(before, gathering ? "the kick arrives while the pieces gather" : "the kick arrives while the pieces fly");
+        expect(disconnected(), "the kicked player sees the reason");
+        expect(context.computeOnClient(mc -> mc.level == null && mc.player == null), "the world is left completely");
+        context.takeScreenshot(name);
+        context.waitTicks(5);
+        expect(waves() == 0 && !gathering(), "the pieces are gone, effects " + waves());
+        if (gathering) {
+            afterWorld(context, check);
+        }
+        context.waitFor(mc -> server.isShutdown(), STOP_TIMEOUT_TICKS);
+        context.setScreen(TitleScreen::new);
+        context.waitTicks(5);
+        ShatterGuiClient.LOGGER.info("[ShatterTest] {}: kicked, pieces around before it {}", name, before);
+    }
+
+    private static void playAsOnRemoteServer(Minecraft mc) {
+        try {
+            set(mc, "singleplayerServer", null);
+            set(mc, "isLocalServer", false);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void set(Minecraft mc, String name, Object value) throws ReflectiveOperationException {
+        Field field = Minecraft.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(mc, value);
     }
 }

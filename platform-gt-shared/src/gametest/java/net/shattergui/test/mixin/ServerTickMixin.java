@@ -20,4 +20,9 @@ public abstract class ServerTickMixin {
     private void shatterTest$tickDone(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
         Lockstep.serverTickEnd();
     }
+
+    @Inject(method = "stopServer", at = @At("HEAD"))
+    private void shatterTest$stopped(CallbackInfo ci) {
+        Lockstep.serverStopped();
+    }
 }

@@ -141,6 +141,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         check(liveShards(context) == 0, "leaving the world must clear all shards");
         ExitScenario.afterWorld(context, this::check);
+        ExitScenario.otherWorlds(context, this::check);
 
         if (!failures.isEmpty()) {
             throw new AssertionError("Shatter GUI test failures:\n - " + String.join("\n - ", failures));
@@ -250,10 +251,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                     CloseCaptureScenario.run(context, this::check, prefix + "close_capture");
                 }
                 if (chosen.contains("exits")) {
-                    ExitScenario.run(context, singleplayer, this::check, prefix + "exits", false);
-                }
-                if (chosen.contains("exitgather")) {
-                    ExitScenario.run(context, singleplayer, this::check, prefix + "exit_gather", true);
+                    ExitScenario.run(context, singleplayer, this::check, prefix + "exits");
                 }
                 if (chosen.contains("flyframes")) {
                     FlyFramesScenario.run(context, this::check, "flyframe");

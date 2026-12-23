@@ -2,10 +2,19 @@
 
 ## Unreleased
 
-- Known: on Minecraft 26.1, 26.2 and 26.3, leaving the world while the pause menu is still gathering from its pieces (closed and
-  opened again within about a second, then "Save and Quit") can leave a glitched menu on the screen. Press Esc to get to the
-  title screen. It is rare, was there before this version too, and has not been seen on 1.20.1 and 1.21.1. The fix is planned
-  for the next version.
+- Fixed: on Minecraft 26.1, 26.2 and 26.3, leaving the world while an interface was still gathering from its pieces went wrong. If
+  the server kicked you or the connection dropped at that moment, the game crashed. With "Save and Quit" a glitched menu could stay
+  on the screen.
+
+### Leaving the world while pieces gather
+
+- It could happen when an interface was closed and opened again right away, so that its pieces flew back together, and the world
+  was left before they were done (within about a second). Minecraft 26.x removes the world first and changes the screen after
+  that, and the mod still tried to scatter the pieces in the world that was gone. Now the pieces are simply removed.
+- The bug was in the earlier versions for 26.x too. Minecraft 1.20.1 and 1.21.1 change the screen while the world still exists, so
+  they were not affected.
+- New game tests: `-PtestOnly=exits` (dying, respawning and leaving the world with a screen open), `exitgather` (leaving while the
+  pieces gather) and `exitkick` (being kicked while the pieces gather and while they fly).
 
 ## 0.2.3-beta — 2026-12-15
 
