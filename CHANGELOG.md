@@ -14,7 +14,7 @@
 - Fixed: while a screen gathers from its pieces or flies in from its block, the item list and the search field of REI no longer show
   up ready-made before the window. They now appear together with it.
 - Fixed: the same for the search field of JEI on Fabric 1.21.1 and for the whole item list of JEI on Fabric 1.20.1. They now also
-  break together with the screen.
+  break together with the screen. On Minecraft 26.1, 26.2 and 26.3, the lists of JEI now fly in from the block with the screen.
 - Known: the big map of Xaero's World Map still breaks into empty pieces (on 26.x only its icons are visible).
 - Known: on Minecraft 26.1, 26.2 and 26.3, with the gathering opening effect, the world is black while the big map of Xaero's World
   Map gathers.
@@ -34,7 +34,8 @@
   screen and drew all of them after it, at their final place. On 26.x the lists also ignored the fly-in for another reason: REI
   starts from a fresh position when it draws them. JEI on Fabric draws its search field (and on 1.20.1 its whole list) together
   with the background of the screen, which was drawn at once.
-- REI and JEI are now told to wait until the screen itself is drawn, and REI on 26.x follows the fly-in. This is a small optional
+- JEI on 26.x puts its lists back to their final place right before it draws them, which undid the fly-in.
+- REI and JEI are now told to wait until the screen itself is drawn, and on 26.x both follow the fly-in. This is a small optional
   hook for each of the two mods. Nothing changes when they are not installed.
 
 ### Item lists after a fly-in on 1.21.1 and 1.20.1
