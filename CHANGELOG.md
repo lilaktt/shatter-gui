@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Known: on Minecraft 26.1, 26.2 and 26.3, leaving the world while the pause menu is still gathering from its pieces (closed and
+  opened again within about a second, then "Save and Quit") can leave a glitched menu on the screen. Press Esc to get to the
+  title screen. It is rare, was there before this version too, and has not been seen on 1.20.1 and 1.21.1. The fix is planned
+  for the next version.
+
 ## 0.2.3-beta — 2026-12-15
 
 - New: NeoForge builds for Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Settings open from the mod list, since NeoForge has no Mod Menu.
