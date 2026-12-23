@@ -236,7 +236,9 @@ final class FunctionalRun {
             if (!open(c, row)) {
                 return;
             }
-            row.put("unlockTicks", unlock());
+            int flown = flight(name);
+            row.put("flightShots", flown);
+            row.put("unlockTicks", unlock() + flown);
             context.waitTicks(12);
             row.put("openEffects", opens() - opens);
             row.put("container", isContainer());
@@ -268,6 +270,16 @@ final class FunctionalRun {
             after(row);
             ShatterConfig.get().enabled = true;
         });
+    }
+
+    private int flight(String name) {
+        int ticks = 0;
+        while (ticks < 3 && context.computeOnClient(mc -> hidden())) {
+            ticks++;
+            shot(name + "_fly" + ticks);
+            context.waitTick();
+        }
+        return ticks;
     }
 
     private static void capture(Map<String, Object> row, Object previous, String name) {
@@ -311,6 +323,7 @@ final class FunctionalRun {
             context.waitTicks(4);
             shot(name + "_gather5");
             row.put("unlockTicks", unlock() + 4);
+            shot(name + "_landed");
             context.waitTicks(8);
             shot(name + "_gathered");
             row.put("openEffects", opens() - opens);

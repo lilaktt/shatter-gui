@@ -7,10 +7,12 @@ import sys
 FAILED = re.compile(r"Could not (draw|re-extract|capture) closing screen")
 GL_ERROR = re.compile(r"GL_INVALID|GL error")
 RESOLVED = ("modmenu", "keybinds", "xaero_minimap_settings", "xaero_waypoints")
-OVERLAYS = {"rei", "emi", "ipn"}
+OVERLAYS = {"rei", "emi", "ipn", "jei"}
 FEW_PIXELS = 1500
 FEW_CHANGES = 0.01
 MOVED = 5000
+EARLY = {"fly1": 0.03, "fly2": 0.12, "gather1": 0.03, "gather5": 0.12}
+ARRIVED = 0.95
 
 
 def segments(log):
@@ -50,6 +52,13 @@ def checks(run):
             continue
         if mods & OVERLAYS and image["overlay"] > FEW_PIXELS:
             yield f"{kind} {name}", "overlays in the shards", image["overlayLost"] <= FEW_PIXELS, f"lost {image['overlayLost']} of {image['overlay']}"
+        if mods & OVERLAYS and image["overlay"] > FEW_PIXELS and "tooltip" not in screen:
+            shares = image.get("ready", {})
+            for moment, limit in EARLY.items():
+                if moment in shares:
+                    yield f"{kind} {name}", f"not ready at {moment}", shares[moment] <= limit, f"{shares[moment]:.1%} of the overlay is already in place"
+            if "landed" in shares:
+                yield f"{kind} {name}", "there with the window", shares["landed"] >= ARRIVED, f"{shares['landed']:.1%} of the overlay is in place"
         if "emi" in mods and "movedAfterFlyIn" in image and "tooltip" in screen:
             yield f"{kind} {name}", "list in place after flying in", None, "tooltip of the hovered item covers the list"
         elif "emi" in mods and "movedAfterFlyIn" in image:

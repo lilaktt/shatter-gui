@@ -10,7 +10,6 @@ CELL = 20
 CHEST_LID = (800, 130, 1120, 320)
 ENCHANTING_BOOK = (840, 220, 1080, 300)
 MOVING_BLOCKS = {"_chest": CHEST_LID, "_enchanting": ENCHANTING_BOOK}
-JEI_SEARCH = (1380, 980, 1900, 1080)
 
 
 def load(path, mode="RGB"):
@@ -48,7 +47,16 @@ def boxes(mask, limit=8):
     return [b for _, b in sorted(found, reverse=True)[:limit]]
 
 
-def compare(shots, name, panel, skipped=()):
+def ready(shots, name, screen, overlay):
+    found = {}
+    for moment in ("fly1", "fly2", "fly3", "gather1", "gather5", "landed"):
+        file = shots / f"{name}_{moment}.png"
+        if file.exists():
+            found[moment] = round(float((overlay & ~differs(screen, load(file))).sum() / max(1, overlay.sum())), 4)
+    return found
+
+
+def compare(shots, name, panel):
     screen = load(shots / f"{name}_screen.png")
     capture = load(shots / f"{name}_capture.png", "RGBA")
     alpha = capture[..., 3:].astype(np.float32) / 255
@@ -76,10 +84,11 @@ def compare(shots, name, panel, skipped=()):
         outside[y0:y1, x0:x1] = False
         result["outsideContent"] = int((content & outside).sum())
         result["outsideLost"] = int((lost & outside).sum())
-        for left, top, right, bottom in (*skipped, *(box for screen_name, box in MOVING_BLOCKS.items() if name.endswith(screen_name))):
+        for left, top, right, bottom in (box for screen_name, box in MOVING_BLOCKS.items() if name.endswith(screen_name)):
             outside[top:bottom, left:right] = False
         result["overlay"] = int((content & outside).sum())
         result["overlayLost"] = int((lost & outside).sum())
+        result["ready"] = ready(shots, name, screen, content & outside)
         gathered = shots / f"{name}_gathered.png"
         if gathered.exists():
             result["movedAfterFlyIn"] = int((differs(screen, load(gathered)) & outside).sum())
@@ -119,14 +128,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for run in map(pathlib.Path, args.runs):
         rows = [json.loads(line) for line in (run / "results.jsonl").read_text("utf-8").splitlines()]
-        about = json.loads((run / "set.json").read_text("utf-8"))
-        skipped = [JEI_SEARCH] if about["platform"] == "fabric-1.21.1" and "jei" in about["mods"] else []
         found = {}
         for row in rows:
             name = row["id"]
             if row["kind"] != "cycle" or not (run / "shots" / f"{name}_capture.png").exists():
                 continue
-            result, *images = compare(run / "shots", name, row.get("panel"), skipped)
+            result, *images = compare(run / "shots", name, row.get("panel"))
             found[name] = result
             shots = run / "shots"
             sheet(*images, f"{run.name} {name} {row.get('screen')}", out / f"{run.name}__{name}.jpg",
