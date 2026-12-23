@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.shattergui.compat.overlay.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ReiEventsMixin",
+    "ReiOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

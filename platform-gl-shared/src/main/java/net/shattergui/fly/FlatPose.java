@@ -6,6 +6,7 @@ import org.joml.Matrix4f;
 
 public final class FlatPose {
     private static final Matrix4f UNMOVED = new Matrix4f();
+    private static final float EPSILON = 1e-5f;
 
     private final GuiGraphics graphics;
 
@@ -15,6 +16,10 @@ public final class FlatPose {
 
     public static FlatPose of(GuiGraphics graphics) {
         return new FlatPose(graphics);
+    }
+
+    public boolean moved() {
+        return !UNMOVED.equals(RenderSystem.getModelViewStack(), EPSILON);
     }
 
     public void push() {
