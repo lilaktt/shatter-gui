@@ -22,4 +22,9 @@ public abstract class WindowMixin {
             ci.cancel();
         }
     }
+
+    @Inject(method = "updateWindowMouseGrab", at = @At("HEAD"), cancellable = true)
+    private void shatterTest$leaveTheRealCursor(CallbackInfo ci) {
+        ci.cancel();
+    }
 }
