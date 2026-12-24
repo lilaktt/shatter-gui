@@ -70,6 +70,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             McTest.waitForChunksRender(singleplayer);
+            SettleScenario.command(singleplayer, "gamerule spawn_mobs false");
             context.waitTicks(20);
             check(closeCount(context) == closes, "level loading screen must not shatter");
             if (System.getProperty("shatter.test.only", "").contains("openperf")) {

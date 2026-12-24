@@ -11,3 +11,4 @@ new ChatScreen("", false) -> new ChatScreen("")
 mc.resizeGui() -> mc.resizeDisplay()
 getCurrentVersion().name() -> getCurrentVersion().getName()
 !image.isClosed() -> image != null
+"gamerule spawn_mobs false" -> "gamerule doMobSpawning false"
