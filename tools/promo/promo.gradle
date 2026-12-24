@@ -1,0 +1,49 @@
+sourceSets {
+    promo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        java.srcDir rootProject.file('tools/promo/src/java')
+        resources.srcDir rootProject.file('tools/promo/src/resources')
+    }
+}
+
+def promoRunDir = "build/run/promo"
+
+loom {
+    mods {
+        shatter_gui_promo {
+            sourceSet sourceSets.promo
+        }
+    }
+    runs {
+        clientPromo {
+            client()
+            name = "Client Promo"
+            source sourceSets.promo
+            runDir = promoRunDir
+            vmArg "-Dshatter.promo=true"
+            programArgs "--width", "1080", "--height", "1920", "--username", "ShatterPromo"
+            vmArg "-Dshatter.promo.scenes=${project.findProperty('promoScenes') ?: rootProject.file('tools/promo/scenes.json').absolutePath}"
+            vmArg "-Dshatter.promo.mouseLibrary=${project.findProperty('promoMouseLibrary') ?: rootProject.file('tools/promo/mouse-library.json').absolutePath}"
+            ["promoMode": "mode", "promoMod": "mod", "promoOut": "out", "promoSeed": "seed", "promoWorldSeed": "worldSeed",
+             "promoGuiScale": "guiScale", "promoCrf": "crf", "promoPreset": "preset", "promoBiomes": "biomes",
+             "promoScoutTimes": "scoutTimes", "promoFreshWorld": "freshWorld", "promoOnly": "only",
+             "promoMachine": "machine", "promoRun": "run", "shaderPack": "shaderPack"].each { prop, key ->
+                if (project.hasProperty(prop)) {
+                    vmArg "-Dshatter.promo.${key}=${project.property(prop)}"
+                }
+            }
+        }
+    }
+}
+
+tasks.matching { it.name == "runClientPromo" }.configureEach {
+    doFirst {
+        def dir = file(promoRunDir)
+        delete new File(dir, "saves"), new File(dir, "config/shatter_gui.json"), new File(dir, "config/shatter_gui"),
+                new File(dir, "config/iris.properties"), new File(dir, "mods")
+        def mods = new File(dir, "mods")
+        mods.mkdirs()
+        configurations.runMods.files.each { new File(mods, it.name).bytes = it.bytes }
+    }
+}

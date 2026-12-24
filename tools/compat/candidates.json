@@ -1,0 +1,39 @@
+{
+  "platforms": [
+    {"id": "fabric-1.21.1", "loader": "fabric", "mc": "1.21.1"},
+    {"id": "fabric-1.20.1", "loader": "fabric", "mc": "1.20.1"},
+    {"id": "neoforge-1.21.1", "loader": "neoforge", "mc": "1.21.1"},
+    {"id": "fabric-26.3", "loader": "fabric", "mc": "26.3"},
+    {"id": "fabric-26.2", "loader": "fabric", "mc": "26.2"},
+    {"id": "neoforge-26.3", "loader": "neoforge", "mc": "26.3"},
+    {"id": "neoforge-26.2", "loader": "neoforge", "mc": "26.2"},
+    {"id": "neoforge-26.1.2", "loader": "neoforge", "mc": "26.1.2"}
+  ],
+  "candidates": {
+    "sodium": ["sodium"],
+    "iris": ["iris"],
+    "sodium-extra": ["sodium-extra"],
+    "embeddium": ["embeddium"],
+    "jei": ["jei"],
+    "rei": ["rei"],
+    "emi": ["emi"],
+    "ipn": ["inventory-profiles-next"],
+    "mouse-tweaks": ["mouse-tweaks"],
+    "controlling": ["controlling"],
+    "xaero-minimap": ["xaeros-minimap"],
+    "xaero-worldmap": ["xaeros-world-map"],
+    "journeymap": ["journeymap"],
+    "modmenu": ["modmenu"],
+    "yacl": ["yacl"],
+    "cloth-config": ["cloth-config"],
+    "appleskin": ["appleskin"],
+    "jade": ["jade"],
+    "better-advancements": ["better-advancements"],
+    "shulkerboxtooltip": ["shulkerboxtooltip"],
+    "sophisticated-backpacks": ["sophisticated-backpacks", "sophisticated-backpacks-unoffical-fabric-port"],
+    "create": ["create", "create-fabric", "create-fly"],
+    "farmers-delight": ["farmers-delight", "farmers-delight-refabricated"],
+    "ae2": ["ae2"],
+    "spatial-gui": ["spatial-gui"]
+  }
+}

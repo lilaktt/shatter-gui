@@ -3,3 +3,7 @@ plugins {
 }
 
 apply from: rootProject.file('gradle/platform-gl.gradle')
+
+if (project.hasProperty('promo')) {
+    apply from: rootProject.file('tools/promo/promo.gradle')
+}

@@ -4,6 +4,7 @@ ResourceLocation.parse( -> new ResourceLocation(
 ResourceLocation.withDefaultNamespace( -> new ResourceLocation(
 .getTimer().getGameTimeDeltaPartialTick(false) -> .getFrameTime()
 .getTimer().getGameTimeDeltaPartialTick(true) -> .getFrameTime()
+.getTimer().getRealtimeDeltaTicks() -> .getDeltaFrameTime()
 camera.getPartialTickTime() -> net.minecraft.client.Minecraft.getInstance().getFrameTime()
 ConfirmLinkScreen.confirmLinkNow(parent, url) -> ConfirmLinkScreen.confirmLinkNow(url, parent, true)
 ConfirmLinkScreen.confirmLinkNow(this, url) -> ConfirmLinkScreen.confirmLinkNow(url, this, true)

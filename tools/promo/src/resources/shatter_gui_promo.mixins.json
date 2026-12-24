@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.shattergui.promo.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ContainerScreenAccessor",
+    "FovMixin",
+    "GlintClockMixin",
+    "KeyStateMixin",
+    "MinecraftFrameMixin",
+    "MouseHandlerInvoker",
+    "OpenAssembleClockMixin",
+    "PauseMixin",
+    "RealInputBlockMixin",
+    "RealMouseBlockMixin",
+    "ScreenShiftMixin",
+    "ServerGateMixin",
+    "TimerMixin",
+    "ToastBlockMixin",
+    "TooltipPositionMixin",
+    "WindowAccessor",
+    "WindowScaleMixin",
+    "WindowSizeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

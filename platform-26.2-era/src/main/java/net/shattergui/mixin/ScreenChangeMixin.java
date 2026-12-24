@@ -8,6 +8,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.shattergui.ScreenTransition;
+import net.shattergui.capture.ScreenCapture;
 import net.shattergui.render.FrameHooks;
 import net.shattergui.ui.preview.RealPreview;
 import org.spongepowered.asm.mixin.Final;
@@ -30,7 +31,7 @@ public abstract class ScreenChangeMixin {
 
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void shatterGui$blockFromPreview(Screen newScreen, CallbackInfo ci) {
-        if (RealPreview.blocksSetScreen(newScreen)) {
+        if (RealPreview.blocksSetScreen(newScreen) || ScreenCapture.takingSnapshot()) {
             ci.cancel();
         }
     }

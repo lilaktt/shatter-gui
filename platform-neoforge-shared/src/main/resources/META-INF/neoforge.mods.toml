@@ -27,6 +27,9 @@ config = "shatter_gui.mixins.json"
 [[mixins]]
 config = "shatter_gui.spatial.mixins.json"
 
+[[mixins]]
+config = "shatter_gui.overlays.mixins.json"
+
 [[dependencies.shatter_gui]]
 modId = "neoforge"
 type = "required"

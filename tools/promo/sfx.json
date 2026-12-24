@@ -1,0 +1,103 @@
+{
+  "indexes": ["1.21.1-17"],
+  "targetLufs": -16.0,
+  "ceilingDb": -4.0,
+  "crestDb": 11.0,
+  "sceneTail": 0.14,
+  "effects": {
+    "hook": "glass",
+    "chest_explosion": "explosion",
+    "furnace_burn": "burn",
+    "crafting_dissolve": "dissolve",
+    "enchanting_vortex": "vortex",
+    "pause_glass": "glass"
+  },
+  "recipes": {
+    "suck": {
+      "what": "short pull of air before the glass breaks",
+      "level": -24,
+      "before": 0.2,
+      "layers": [
+        {"sound": "random/glass3", "gain": -17, "pitch": 1.15, "reverse": true, "end": true, "pan": [-0.5, 0]},
+        {"sound": "mob/breeze/inhale1", "gain": -7, "pitch": 1.5, "from": 0.55, "end": true, "env": [[0, 0], [0.6, 0.35], [1, 1]], "pan": [0.4, 0]}
+      ]
+    },
+    "glass": {
+      "what": "glass break with a ringing tail",
+      "level": -14,
+      "layers": [
+        {"sound": "random/glass1", "gain": -6, "pitch": 1.0, "pan": [-0.25, -0.25]},
+        {"sound": "random/glass3", "gain": -8, "pitch": 0.86, "pan": [0.3, 0.3]},
+        {"sound": "random/glass2", "gain": -13, "pitch": 1.25, "at": 0.07, "pan": [0.55, 0.55]},
+        {"sound": "block/amethyst_cluster/break1", "gain": -5, "pitch": 1.0, "at": 0.02, "pan": [-0.5, -0.6]},
+        {"sound": "block/amethyst_cluster/break4", "gain": -8, "pitch": 1.2, "at": 0.12, "pan": [0.5, 0.6]}
+      ]
+    },
+    "explosion": {
+      "what": "burst and whistle of the flying pieces, slowed with the picture",
+      "level": -13,
+      "layers": [
+        {"sound": "mob/breeze/wind_burst1", "gain": -4, "pitch": 1.1, "pan": [0, 0]},
+        {"sound": "random/glass2", "gain": -10, "pitch": 0.9, "pan": [-0.3, -0.5]},
+        {"sound": "fireworks/launch1", "gain": -8, "pitch": 0.9, "pan": [-0.7, 0.7], "env": [[0, 1], [0.5, 0.8], [1, 0]], "dur": 1.2},
+        {"sound": "item/trident/throw1", "gain": -8, "pitch": 1.15, "at": 0.02, "pan": [0.6, -0.4]},
+        {"sound": "block/amethyst_cluster/break2", "gain": -2, "pitch": 1.5, "at": 0.06, "pan": [0.5, 0.2]},
+        {"sound": "item/trident/riptide2", "gain": -11, "pitch": 1.2, "at": 0.12, "pan": [-0.5, 0.5], "env": [[0, 0], [0.3, 1], [1, 0]], "dur": 1.2}
+      ]
+    },
+    "burn": {
+      "what": "ignition, then fire crackle that grows",
+      "level": -15,
+      "soften": [3000, 14000],
+      "layers": [
+        {"sound": "fire/ignite", "gain": -11, "pitch": 0.95, "pan": [-0.2, -0.2]},
+        {"sound": "fire/fire", "gain": 3, "pitch": 1.1, "from": 0.12, "dur": 1.3, "env": [[0, 0.25], [0.6, 1], [1, 1]], "pan": [-0.3, 0.3]},
+        {"sound": "fire/fire", "gain": 2, "pitch": 0.85, "from": 0.62, "at": 0.16, "dur": 1.2, "env": [[0, 0.1], [0.7, 1], [1, 1]], "pan": [0.5, -0.3]},
+        {"sound": "block/campfire/crackle3", "gain": 4, "pitch": 1.2, "from": 2.3, "at": 0.1, "dur": 1.2, "env": [[0, 0.2], [0.6, 1], [1, 1]], "pan": [0.6, 0.6]},
+        {"sound": "block/campfire/crackle5", "gain": 4, "pitch": 1.1, "from": 0.6, "at": 0.28, "dur": 1.0, "env": [[0, 0.3], [0.6, 1], [1, 1]], "pan": [-0.6, -0.6]}
+      ]
+    },
+    "dissolve": {
+      "what": "soft rustle and dust",
+      "level": -20,
+      "soften": [4000, 16000],
+      "layers": [
+        {"sound": "item/brush/brushing_sand1", "gain": -2, "pitch": 0.9, "pan": [0.5, 0.2]},
+        {"sound": "item/brush/brushing_sand2", "gain": -5, "pitch": 0.85, "at": 0.24, "pan": [0.2, -0.2]},
+        {"sound": "item/brush/brushing_sand3", "gain": -1, "pitch": 0.8, "at": 0.46, "pan": [-0.1, -0.5]},
+        {"sound": "item/brush/brush_sand_complete1", "gain": 3, "pitch": 0.9, "at": 0.1, "dur": 1.6, "pan": [0.6, -0.6]},
+        {"sound": "block/powder_snow/break1", "gain": 4, "pitch": 1.0, "at": 0.04, "pan": [0, 0]},
+        {"sound": "dig/sand1", "gain": -2, "pitch": 0.8, "at": 0.34, "pan": [-0.3, -0.3]}
+      ]
+    },
+    "vortex": {
+      "what": "whirling whistle that circles the head",
+      "level": -16,
+      "layers": [
+        {"sound": "item/trident/riptide1", "gain": -5, "pitch": 1.25, "pan": [0, 0], "spin": 1.6},
+        {"sound": "mob/breeze/inhale2", "gain": -3, "pitch": 1.3, "at": 0.05, "pan": [0, 0], "spin": -1.6},
+        {"sound": "fireworks/launch1", "gain": -14, "pitch": 1.1, "pan": [0, 0], "spin": 2.2, "dur": 1.0, "env": [[0, 0.4], [0.5, 1], [1, 0]]},
+        {"sound": "block/amethyst_cluster/break3", "gain": -8, "pitch": 1.3, "at": 0.08, "pan": [0.4, -0.4]}
+      ]
+    },
+    "wipe": {
+      "what": "short whoosh driven by the speed of the hook line",
+      "level": -19,
+      "motion": true,
+      "layers": [
+        {"sound": "mob/breeze/shoot", "gain": -8, "pitch": 1.5},
+        {"sound": "fireworks/launch1", "gain": -13, "pitch": 1.3}
+      ]
+    },
+    "assemble": {
+      "what": "quiet gathering of shards, denser and higher until the screen is whole",
+      "level": -27,
+      "grains": 15,
+      "gain": -17,
+      "pitch": [0.85, 1.5],
+      "sounds": ["block/amethyst_cluster/break2", "block/amethyst_cluster/break4", "random/glass2", "block/amethyst/step1", "block/amethyst/step5"],
+      "air": {"sound": "mob/breeze/inhale2", "gain": -19, "pitch": 1.2},
+      "seed": 11
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Shatter GUI (0.2.3-beta)
+# Shatter GUI (0.2.4-beta)
 
 ![Closing an interface: it flies back into its block](gifs/fly.gif)
 ![The vortex effect](gifs/vortex.gif)

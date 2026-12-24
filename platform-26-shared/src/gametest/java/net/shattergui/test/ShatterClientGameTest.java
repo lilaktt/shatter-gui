@@ -70,6 +70,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             McTest.waitForChunksRender(singleplayer);
+            SettleScenario.command(singleplayer, "gamerule spawn_mobs false");
             context.waitTicks(20);
             check(closeCount(context) == closes, "level loading screen must not shatter");
             if (System.getProperty("shatter.test.only", "").contains("openperf")) {
@@ -140,6 +141,8 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
         }
         context.waitTicks(5);
         check(liveShards(context) == 0, "leaving the world must clear all shards");
+        ExitScenario.afterWorld(context, this::check);
+        ExitScenario.otherWorlds(context, this::check);
 
         if (!failures.isEmpty()) {
             throw new AssertionError("Shatter GUI test failures:\n - " + String.join("\n - ", failures));
@@ -244,6 +247,15 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                     } else {
                         EscScenario.run(context, singleplayer, this::check, "flat");
                     }
+                }
+                if (chosen.contains("closecapture")) {
+                    CloseCaptureScenario.run(context, this::check, prefix + "close_capture");
+                }
+                if (chosen.contains("exits")) {
+                    ExitScenario.run(context, singleplayer, this::check, prefix + "exits");
+                }
+                if (chosen.contains("flyframes")) {
+                    FlyFramesScenario.run(context, this::check, "flyframe");
                 }
                 if (chosen.contains("backdrop")) {
                     if (spatial) {
@@ -382,6 +394,7 @@ public final class ShatterClientGameTest implements FabricClientGameTest {
                 spatial ? "spatial_bounds" : "bounds", ShatterClientGameTest::furnace);
         FlyScenario.run(context, singleplayer, this::check, context::takeScreenshot, spatial ? "spatial_fly" : "fly");
         EscScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");
+        CloseCaptureScenario.run(context, this::check, (spatial ? "spatial_" : "") + "close_capture");
         OnTopScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");
         SettleScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");
         BobScenario.run(context, singleplayer, this::check, spatial ? "spatial" : "flat");

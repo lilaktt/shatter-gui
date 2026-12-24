@@ -4,3 +4,4 @@
 mc.disconnect(new TitleScreen()); -> mc.clearLevel(new TitleScreen());
 .createWorldDimensions(), mc.screen); -> .createWorldDimensions());
 public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) { -> public void renderBackground(GuiGraphics graphics) {
+RESPAWN_CLOSES = 0 -> RESPAWN_CLOSES = 1

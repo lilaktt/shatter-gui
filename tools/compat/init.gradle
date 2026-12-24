@@ -1,0 +1,7 @@
+gradle.beforeProject { p ->
+    if (p.name.startsWith('platform-')) {
+        p.afterEvaluate {
+            p.apply from: new File(p.rootDir, 'tools/compat/compat.gradle')
+        }
+    }
+}

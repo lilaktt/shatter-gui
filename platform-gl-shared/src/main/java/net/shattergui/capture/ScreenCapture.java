@@ -15,6 +15,7 @@ import net.shattergui.fly.FlyTarget;
 import net.shattergui.mixin.AbstractContainerScreenAccessor;
 import net.shattergui.params.ParamValues;
 import net.shattergui.platform.impl.Mc26;
+import net.shattergui.render.FrameHooks;
 import net.shattergui.shatter.CameraPlane;
 import net.shattergui.shatter.ImageRect;
 import net.shattergui.shatter.PlaneBasis;
@@ -34,13 +35,18 @@ public final class ScreenCapture {
     }
 
     private record Capture(CameraSnapshot camera, ShatterEffect effect, ImageRect bounds, FlyTarget target,
-                           ParamValues params, boolean preview, Screen screen) {
+                           ParamValues params, boolean preview, Screen screen, Snapshot snapshot) {
+    }
+
+    private record Snapshot(Screen screen, CapturePool.Slot slot, ImageRect content) {
     }
 
     private static Screen pendingScreen;
     private static Capture pending;
     private static int waitedFrames;
 
+    private static Snapshot snapshot;
+    private static boolean takingSnapshot;
     private static boolean extracting;
     private static final float[] DRAWN = new float[4];
     private static ShardManager.Batch spawnedClose;
@@ -57,12 +63,63 @@ public final class ScreenCapture {
                                       boolean preview) {
         Camera camera = Mc26.camera();
         RenderTarget main = Mc26.mainTarget();
+        clearPending();
+        Snapshot ready = claimSnapshot(screen, effect);
         pendingScreen = screen;
         pending = new Capture(new CameraSnapshot(
                 camera.getPosition().x, camera.getPosition().y, camera.getPosition().z,
                 new Vector3f(camera.getLookVector()), new Vector3f(camera.getUpVector()), new Vector3f(camera.getLeftVector()),
-                Mc26.fov(camera), main.width, main.height), effect, guiBounds(screen), target, params, preview, screen);
+                Mc26.fov(camera), main.width, main.height), effect, guiBounds(screen), target, params, preview, screen, ready);
         waitedFrames = 0;
+    }
+
+    public static void takeSnapshot(Screen screen) {
+        if (snapshot != null && snapshot.screen() == screen) {
+            return;
+        }
+        dropSnapshot();
+        if (takingSnapshot || extracting || FrameHooks.insideFrame() || !RenderSystem.isOnRenderThread()) {
+            return;
+        }
+        long start = ShatterProfiler.now();
+        RenderTarget main = Mc26.mainTarget();
+        CapturePool.Slot slot = ShardManager.acquireSlot(main.width, main.height, TextureFormat.RGBA8);
+        if (slot == null) {
+            return;
+        }
+        float partialTick = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        takingSnapshot = true;
+        try {
+            if (GuiSpace.draw(() -> drawInto(slot.target(), screen, partialTick, main))) {
+                snapshot = new Snapshot(screen, slot, contentBounds(screen));
+            }
+        } finally {
+            takingSnapshot = false;
+            if (snapshot == null) {
+                CapturePool.release(slot);
+            }
+        }
+        ShatterProfiler.step("capture.snapshot (screen drawn before it closes, GPU only)", start);
+    }
+
+    public static boolean takingSnapshot() {
+        return takingSnapshot;
+    }
+
+    public static void dropSnapshot() {
+        if (snapshot != null) {
+            CapturePool.release(snapshot.slot());
+            snapshot = null;
+        }
+    }
+
+    private static Snapshot claimSnapshot(Screen screen, ShatterEffect effect) {
+        if (snapshot == null || snapshot.screen() != screen || effect.opens()) {
+            return null;
+        }
+        Snapshot ready = snapshot;
+        snapshot = null;
+        return ready;
     }
 
     public static void cancelPendingOpening() {
@@ -94,7 +151,13 @@ public final class ScreenCapture {
         long start = ShatterProfiler.now();
         Screen screen = pendingScreen;
         Capture capture = pending;
-        clearPending();
+        pendingScreen = null;
+        pending = null;
+        if (capture.snapshot() != null) {
+            ShatterProfiler.value("capture.contentBounds", describe(capture.snapshot().content(), capture.bounds()));
+            spawn(capture, capture.snapshot().slot(), capture.snapshot().content());
+            return;
+        }
 
         CapturePool.Slot slot = ShardManager.acquireSlot(main.width, main.height, TextureFormat.RGBA8);
         if (slot == null) {
@@ -109,6 +172,10 @@ public final class ScreenCapture {
         long measure = ShatterProfiler.now();
         ImageRect content = contentBounds(screen);
         ShatterProfiler.step("capture.contentBounds (" + describe(content, capture.bounds()) + ")", measure);
+        spawn(capture, slot, content);
+    }
+
+    private static void spawn(Capture capture, CapturePool.Slot slot, ImageRect content) {
         ShardManager.spawn(slot, new CameraPlane(capture.camera()), content, capture.camera().forward(),
                 capture.effect(), capture.target(), capture.params(), capture.preview(),
                 new ShardManager.OpenAnchor(PlaneBasis.flat(capture.camera()), PlaneBasis::flatNow, false),
@@ -252,6 +319,9 @@ public final class ScreenCapture {
     }
 
     private static void clearPending() {
+        if (pending != null && pending.snapshot() != null) {
+            CapturePool.release(pending.snapshot().slot());
+        }
         pendingScreen = null;
         pending = null;
     }

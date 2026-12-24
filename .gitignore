@@ -34,3 +34,11 @@ desktop.ini
 NOTES.md
 PROJECT_MAP.md
 dist/
+
+# Promo videos and frames (tools/promo)
+/promo-out/
+*.mp4
+__pycache__/
+/tools/promo/cursor/
+/tools/promo/mouse-library.json
+/tools/promo/record_mouse/recordings/

@@ -27,6 +27,7 @@ public final class FlyOpen {
     private static Vec3 fixedEnd;
     private static boolean startLogged;
     private static boolean drawingFlat;
+    private static boolean overlayInsideScreen;
     private static int duration;
     private static double startTime = Double.NaN;
     private static long ticks;
@@ -124,6 +125,21 @@ public final class FlyOpen {
     public static void popFlatTransform(GuiGraphicsExtractor graphics) {
         FlatPose.of(graphics).pop();
         drawingFlat = false;
+    }
+
+    public static boolean pushOverlayTransform(Screen s, GuiGraphicsExtractor graphics) {
+        boolean insideScreen = drawingFlat;
+        if (insideScreen && FlatPose.of(graphics).moved()) {
+            return false;
+        }
+        boolean pushed = pushFlatTransform(s, graphics);
+        overlayInsideScreen = insideScreen;
+        return pushed;
+    }
+
+    public static void popOverlayTransform(GuiGraphicsExtractor graphics) {
+        popFlatTransform(graphics);
+        drawingFlat = overlayInsideScreen;
     }
 
     public static boolean hidesPictureInPicture() {

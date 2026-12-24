@@ -4,6 +4,7 @@
   "package": "net.shattergui.test.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "FreeCursorMixin",
     "KeyboardHandlerInvoker",
     "MinecraftTickMixin",
     "MouseHandlerInvoker",

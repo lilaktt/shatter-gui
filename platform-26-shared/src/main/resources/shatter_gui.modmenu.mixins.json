@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.shattergui.compat.modmenu.mixin",
+  "plugin": "net.shattergui.compat.modmenu.ModMenuMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ModsScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

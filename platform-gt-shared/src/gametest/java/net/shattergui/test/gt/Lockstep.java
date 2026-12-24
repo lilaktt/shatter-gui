@@ -190,6 +190,10 @@ public final class Lockstep {
         }
     }
 
+    public static void serverStopped() {
+        gateServer(false);
+    }
+
     public static void serverTickStart(Consumer<BooleanSupplier> block) {
         if (serverGated && stepping()) {
             block.accept(Lockstep::takeServerPermit);

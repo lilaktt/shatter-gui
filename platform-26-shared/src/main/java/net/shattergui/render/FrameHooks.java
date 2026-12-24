@@ -9,10 +9,17 @@ import net.shattergui.debug.ShatterProfiler;
 import net.shattergui.ui.preview.RealPreview;
 
 public final class FrameHooks {
+    private static boolean insideFrame;
+
     private FrameHooks() {
     }
 
+    public static boolean insideFrame() {
+        return insideFrame;
+    }
+
     public static void frameStart() {
+        insideFrame = true;
         ShatterProfiler.frameStart();
         net.shattergui.shatter.EffectClock.frameStarted();
         OnTopPass.frameStart();
@@ -20,6 +27,7 @@ public final class FrameHooks {
     }
 
     public static void frameEnd() {
+        insideFrame = false;
         if (ShardRenderer.gatherShardsDrawn() > 0 || net.shattergui.fly.FlyOpen.running()) {
             ShatterProfiler.openEffectFrameDrawn();
         }
@@ -48,6 +56,8 @@ public final class FrameHooks {
     }
 
     public static boolean extractGui(GuiRenderState state, float partialTicks) {
+        insideFrame = true;
+        ScreenCapture.dropSnapshot();
         long start = System.nanoTime();
         boolean captured = ScreenCapture.extractPendingScreen(state, partialTicks);
         CloseWatchdog.step("capture: draw the closed screen", start);

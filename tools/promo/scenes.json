@@ -1,0 +1,166 @@
+{
+  "worldSeed": 20261213,
+  "template": "cherry_v1",
+  "spot": {"x": 240.5, "y": "~", "z": 2160.5},
+  "time": 4000,
+  "preset": "normal",
+  "quality": "high",
+  "params": {
+    "general.maxShards": 3000,
+    "glass.columns": 9,
+    "glass.rows": 6,
+    "glass.burst": 0.3,
+    "glass.spin": 0.45
+  },
+  "setup": [
+    "execute as @p at @p run fill ~-5 ~2 ~-9 ~14 ~16 ~9 minecraft:air replace minecraft:cherry_leaves",
+    "execute as @p at @p run fill ~-5 ~2 ~-9 ~14 ~16 ~9 minecraft:air replace minecraft:cherry_log"
+  ],
+  "items": [
+    "hotbar.0 minecraft:diamond_pickaxe",
+    "hotbar.1 minecraft:diamond_axe",
+    "hotbar.2 minecraft:torch 48",
+    "hotbar.3 minecraft:bread 14",
+    "hotbar.5 minecraft:cherry_sapling 9",
+    "hotbar.6 minecraft:water_bucket",
+    "hotbar.7 minecraft:lantern 7",
+    "hotbar.8 minecraft:cherry_log 64",
+    "inventory.0 minecraft:cherry_planks 3",
+    "inventory.1 minecraft:pink_petals 37",
+    "inventory.3 minecraft:oak_planks 4",
+    "inventory.5 minecraft:coal 23",
+    "inventory.7 minecraft:iron_ingot 18",
+    "inventory.9 minecraft:emerald 11",
+    "inventory.14 minecraft:redstone 42",
+    "inventory.16 minecraft:diamond_sword",
+    "inventory.18 minecraft:cooked_beef 12",
+    "inventory.20 minecraft:ender_pearl 5",
+    "inventory.23 minecraft:golden_apple 6",
+    "inventory.25 minecraft:lapis_lazuli 24",
+    "inventory.26 minecraft:amethyst_shard 16",
+    "armor.head minecraft:diamond_helmet",
+    "armor.chest minecraft:diamond_chestplate",
+    "armor.legs minecraft:diamond_leggings",
+    "armor.feet minecraft:diamond_boots"
+  ],
+  "scenes": [
+    {
+      "name": "cursor_test",
+      "screen": "inventory",
+      "yaw": 270, "pitch": 6,
+      "effect": "glass", "open": "none",
+      "keepOpen": true,
+      "lead": 0.2,
+      "actions": [
+        "wait 0.6 0.7",
+        "click inv:cherry_planks style=overshoot corr=0 label=long",
+        "wait 0.35 0.45",
+        "drag inv#20,inv#21,inv#22 style=undershoot corr=1",
+        "wait 0.4 0.5",
+        "shift inv:golden_apple style=direct corr=2 label=short",
+        "rest",
+        "wait 0.9 1.0"
+      ],
+      "after": 0
+    },
+    {
+      "name": "hook",
+      "screen": "inventory",
+      "vanilla": true,
+      "yaw": 282, "pitch": 5,
+      "effect": "glass", "open": "none",
+      "params": {"glass.burst": 0.18, "glass.gravity": 0.06},
+      "lead": 0.2,
+      "actions": [
+        "wait 0.5 0.55",
+        "mark clip_start",
+        "shift inv:golden_apple style=search corr=0",
+        "close"
+      ],
+      "zoom": {"to": 0.93, "seconds": 1.8, "tilt": -1.5},
+      "after": 1.4
+    },
+    {
+      "name": "chest_explosion",
+      "screen": "block",
+      "block": "minecraft:chest[facing={facing}]{Items:[{Slot:1b,id:\"minecraft:gold_ingot\",count:17},{Slot:4b,id:\"minecraft:diamond\",count:24},{Slot:7b,id:\"minecraft:emerald\",count:9},{Slot:10b,id:\"minecraft:amethyst_shard\",count:31},{Slot:13b,id:\"minecraft:cherry_sapling\",count:5},{Slot:16b,id:\"minecraft:redstone\",count:40},{Slot:20b,id:\"minecraft:golden_apple\",count:3},{Slot:22b,id:\"minecraft:ender_pearl\",count:8},{Slot:24b,id:\"minecraft:lapis_lazuli\",count:20}]}",
+      "yaw": 255, "blockDistance": 2.6,
+      "effect": "explosion", "open": "explosion",
+      "params": {"explosion.intensity": 1.25, "explosion.particles": 1.6},
+      "lead": 0.2,
+      "actions": [
+        "shift top:diamond",
+        "close"
+      ],
+      "slowmo": {"after": 0.07, "factor": 5, "rampIn": 0.18, "hold": 0.25, "rampOut": 0.35},
+      "zoom": {"to": 0.9, "seconds": 2.4, "tilt": -4},
+      "after": 2.6
+    },
+    {
+      "name": "furnace_burn",
+      "screen": "block",
+      "block": "minecraft:furnace[facing={facing}]{Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:12}]}",
+      "yaw": 290, "blockDistance": 2.6,
+      "effect": "burn", "open": "burn",
+      "params": {"burn.flameDensity": 1.8, "burn.smokeDensity": 0.3},
+      "lead": 0.2,
+      "actions": [
+        "shift inv:coal",
+        "close"
+      ],
+      "after": 1.05
+    },
+    {
+      "name": "crafting_dissolve",
+      "screen": "block",
+      "block": "minecraft:crafting_table",
+      "yaw": 235, "blockDistance": 2.6,
+      "effect": "dissolve", "open": "dissolve",
+      "params": {"dissolve.pixelSize": 6},
+      "lead": 0.2,
+      "actions": [
+        "click inv:cherry_log",
+        "click menu#5",
+        "close"
+      ],
+      "after": 1.05
+    },
+    {
+      "name": "enchanting_vortex",
+      "screen": "block",
+      "block": "minecraft:enchanting_table",
+      "yaw": 310, "blockDistance": 2.6,
+      "effect": "vortex", "open": "vortex",
+      "lead": 0.2,
+      "actions": [
+        "shift inv:diamond_sword",
+        "close"
+      ],
+      "after": 1.15
+    },
+    {
+      "name": "pause_glass",
+      "screen": "pause",
+      "yaw": 268, "pitch": 3,
+      "effect": "glass", "open": "glass",
+      "params": {"glass.columns": 10, "glass.rows": 7, "glass.burst": 0.35},
+      "lead": 0.2,
+      "actions": [
+        "button Back_to_Game"
+      ],
+      "zoom": {"to": 0.9, "seconds": 3.6, "tilt": -3},
+      "after": 3.9
+    }
+  ],
+  "montage": {
+    "output": "promo_v3_silent.mp4",
+    "title": {"lines": ["Minecraft GUIs,", "but they shatter"], "size": 98, "top": 150, "in": 6, "out": 6, "outEnd": 1.9},
+    "hook": {"scene": "hook", "before": 3, "vanillaFrames": 5, "wipeFrames": 18, "soft": 6, "line": 3, "lineAlpha": 0.9, "tail": 0.5},
+    "scenes": ["chest_explosion", "furnace_burn", "crafting_dissolve", "enchanting_vortex", "pause_glass"],
+    "trim": {"chest_explosion": {"before": 4, "after": 2.2}, "furnace_burn": {"before": 4}, "crafting_dissolve": {"before": 4}, "enchanting_vortex": {"before": 4}, "pause_glass": {"before": 4}},
+    "card": {"scene": "pause_glass", "startAfterClose": 0.8, "seconds": 2.0, "fade": 10,
+             "title": "Shatter GUI", "lines": ["Fabric \u00b7 NeoForge", "CurseForge \u00b7 Modrinth"],
+             "titleSize": 150, "lineSize": 46, "centerY": 0.46},
+    "cursorTest": {"scene": "cursor_test"}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.shattergui.promo.mixin.iris",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "IrisFrameCounterMixin",
+    "IrisTimerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

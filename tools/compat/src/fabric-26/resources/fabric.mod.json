@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "shatter_gui_compat",
+  "version": "1",
+  "name": "Shatter GUI compatibility check",
+  "environment": "client",
+  "entrypoints": {"fabric-client-gametest": ["net.shattergui.compatcheck.CompatRun"]},
+  "mixins": ["shatter_gui_compat.mixins.json"]
+}
